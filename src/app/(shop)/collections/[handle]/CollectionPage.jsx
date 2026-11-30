@@ -1,6 +1,15 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, LayoutGrid, ListFilter, SlidersHorizontal, X } from "lucide-react";
@@ -20,7 +29,7 @@ import {
   scrollToSaved,
 } from "@/lib/plpScroll";
 import { SORTS } from "@/lib/sorts";
-import { formatPrice } from "@/utils/formatPrice";
+import { cleanRange, priceChipLabel, priceStep, pricedPer } from "@/lib/priceFilter";
 
 /**
  * The collection page's interactive shell.
@@ -44,6 +53,10 @@ import { formatPrice } from "@/utils/formatPrice";
  * sort by relevance and price), `apiPath="/api/search"` for scroll-to-load, a `list` name for
  * analytics, and `intro` for the collection links above the grid. The search term rides in the URL
  * as `q`, so every filter link, the next-page fetch and "Clear all" carry it like any other param.
+ *
+ * `banner` sits above the grid and `inlineHelp` inside it, after the fourth row (or at the end of a
+ * shorter listing, and under the empty state when filters leave nothing). Search passes its
+ * "can't find it?" nudge through one or the other -- see SearchHelp.
  */
 export default function CollectionPage({
   handle,
@@ -59,6 +72,8 @@ export default function CollectionPage({
   list = `collection:${handle}`,
   crumb = title,
   intro = null,
+  banner = null,
+  inlineHelp = null,
 }) {
   const DEFAULT_SORT = sorts[0].value;
   const router = useRouter();
@@ -126,13 +141,24 @@ export default function CollectionPage({
     if (facet.type === "PRICE_RANGE") continue;
     for (const value of facet.values) {
       if (isChecked(facet.id, value.label)) {
-        applied.push({ facetId: facet.id, label: value.label, group: facet.label });
+        applied.push({
+          facetId: facet.id,
+          label: value.label,
+          display: value.display ?? value.label,
+          swatch: facet.kind === "colour" ? (value.swatch ?? null) : undefined,
+          group: facet.label,
+        });
       }
     }
   }
   const priceMin = Number(searchParams.get("price.gte")) || null;
   const priceMax = Number(searchParams.get("price.lte")) || null;
   const priceApplied = priceMin != null || priceMax != null;
+  // Which price the slider filters -- see priceFilter.js. Read off the first page: the unit is a
+  // property of the collection, not of how far down someone has scrolled.
+  const per = pricedPer(products);
+  const facetName = (facet) =>
+    facet.type === "PRICE_RANGE" && per ? `${facet.label} per ${per}` : facet.label;
   const appliedCount = applied.length + (priceApplied ? 1 : 0);
 
   /* -------------------------------------------------------- scroll to load more */
@@ -345,6 +371,11 @@ export default function CollectionPage({
   const desktop = useMediaQuery("(min-width: 1024px)");
   const cols = wide ? 4 : desktop ? 3 : 2;
   const recentAt = Math.min(cols * 2, all.length);
+  // Two rows below the recently-viewed strip, so the two blocks never sit back to back. Like the
+  // strip, it renders only after mount: its index depends on the column count, which the server
+  // cannot know, so a server-placed card would land in a different slot than the client's.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const helpAt = mounted ? Math.min(cols * 4, all.length) : -1;
   const count =
     totalCount != null ? totalCount : page?.hasNextPage ? `${all.length}+` : all.length;
 
@@ -405,7 +436,7 @@ export default function CollectionPage({
                     }
                     className="flex w-full cursor-pointer items-center justify-between py-4 text-left text-sm text-ink"
                   >
-                    {facet.label}
+                    {facetName(facet)}
                     <ChevronDown
                       size={15}
                       strokeWidth={1.5}
@@ -419,7 +450,14 @@ export default function CollectionPage({
                           facet={facet}
                           min={priceMin}
                           max={priceMax}
+                          per={per}
                           onCommit={setPrice}
+                        />
+                      ) : facet.kind === "colour" ? (
+                        <ColourGrid
+                          values={facet.values}
+                          isChecked={(label) => isChecked(facet.id, label)}
+                          onToggle={(label) => toggleValue(facet.id, label)}
                         />
                       ) : (
                         <ul className="space-y-2.5">
@@ -428,7 +466,7 @@ export default function CollectionPage({
                               <Checkbox
                                 checked={isChecked(facet.id, value.label)}
                                 onChange={() => toggleValue(facet.id, value.label)}
-                                label={value.label}
+                                label={value.display ?? value.label}
                                 count={value.count}
                               />
                             </li>
@@ -479,7 +517,8 @@ export default function CollectionPage({
                   key={`${chip.facetId}-${chip.label}`}
                   onRemove={() => toggleValue(chip.facetId, chip.label)}
                 >
-                  {chip.label}
+                  {chip.swatch !== undefined && <Dot swatch={chip.swatch} size="h-3 w-3" />}
+                  {chip.display}
                 </Chip>
               ))}
               {priceApplied && (
@@ -491,7 +530,7 @@ export default function CollectionPage({
                     navigate(params);
                   }}
                 >
-                  ₹{formatPrice(priceMin ?? 0)} – {priceMax ? `₹${formatPrice(priceMax)}` : "any"}
+                  <span className="num">{priceChipLabel(priceMin, priceMax, per)}</span>
                 </Chip>
               )}
               <button
@@ -504,17 +543,22 @@ export default function CollectionPage({
             </div>
           )}
 
+          {banner && all.length > 0 && <div className="mb-6">{banner}</div>}
+
           {all.length === 0 ? (
-            <div className="border border-line bg-surface px-6 py-16 text-center">
-              <p className="text-sm text-ink">Nothing matches these filters.</p>
-              <button
-                type="button"
-                onClick={clearAll}
-                className="mt-3 cursor-pointer text-sm text-action-ink underline underline-offset-4"
-              >
-                Clear all filters
-              </button>
-            </div>
+            <>
+              <div className="border border-line bg-surface px-6 py-16 text-center">
+                <p className="text-sm text-ink">Nothing matches these filters.</p>
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="mt-3 cursor-pointer text-sm text-action-ink underline underline-offset-4"
+                >
+                  Clear all filters
+                </button>
+              </div>
+              {inlineHelp && <div className="mt-6">{inlineHelp}</div>}
+            </>
           ) : (
             <div
               ref={grid}
@@ -525,10 +569,12 @@ export default function CollectionPage({
               {all.map((product, i) => (
                 <Fragment key={`${product.handle}-${i}`}>
                   {i === recentAt && <RecentlyViewedStrip className="my-2" />}
+                  {i === helpAt && i > 0 && inlineHelp}
                   <ProductCard product={product} priority={i < priorityCards} list={list} index={i} />
                 </Fragment>
               ))}
               {recentAt === all.length && <RecentlyViewedStrip className="my-2" />}
+              {helpAt === all.length && inlineHelp}
             </div>
           )}
 
@@ -541,7 +587,6 @@ export default function CollectionPage({
               </span>
             )}
           </div>
-
         </section>
       </div>
 
@@ -638,7 +683,7 @@ export default function CollectionPage({
                           : "text-subtle"
                       }`}
                     >
-                      {facet.label}
+                      {facetName(facet)}
                       {chosen > 0 && (
                         <span className="num flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] text-white">
                           {chosen}
@@ -660,7 +705,17 @@ export default function CollectionPage({
                         facet={facet}
                         min={priceMin}
                         max={priceMax}
+                        per={per}
                         onCommit={setPrice}
+                      />
+                    </div>
+                  ) : facet.kind === "colour" ? (
+                    <div key={facet.id} className="py-3">
+                      <ColourGrid
+                        values={facet.values}
+                        columns={3}
+                        isChecked={(label) => isChecked(facet.id, label)}
+                        onToggle={(label) => toggleValue(facet.id, label)}
                       />
                     </div>
                   ) : (
@@ -670,7 +725,7 @@ export default function CollectionPage({
                           <Checkbox
                             checked={isChecked(facet.id, value.label)}
                             onChange={() => toggleValue(facet.id, value.label)}
-                            label={value.label}
+                            label={value.display ?? value.label}
                             count={value.count}
                           />
                         </li>
@@ -725,6 +780,74 @@ function Checkbox({ checked, onChange, label, count }) {
   );
 }
 
+/**
+ * Colour as swatches: a dot per family, name and count under it. Colour is the one facet people
+ * pick by eye -- reading "Beige / Brown / Grey" down a list of twenty words is slower than seeing
+ * them. Same toggle and same URL params as the checkbox list; only the drawing differs.
+ */
+function ColourGrid({ values, isChecked, onToggle, columns = 4 }) {
+  return (
+    <ul className={`grid gap-x-1 gap-y-3 ${columns === 3 ? "grid-cols-3" : "grid-cols-4"}`}>
+      {values.map((value) => {
+        const on = isChecked(value.label);
+        return (
+          <li key={value.id}>
+            <button
+              type="button"
+              onClick={() => onToggle(value.label)}
+              aria-pressed={on}
+              aria-label={`${value.label}, ${value.count} products`}
+              className="group flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-sm py-1 text-center focus-visible:outline-2 focus-visible:outline-action"
+            >
+              <span
+                className={`relative grid place-items-center rounded-full ring-offset-2 ring-offset-background transition-shadow ${
+                  on ? "ring-2 ring-ink" : "group-hover:ring-1 group-hover:ring-line-strong"
+                }`}
+              >
+                <Dot swatch={value.swatch} size="h-7 w-7" />
+                {on && (
+                  <Check
+                    size={13}
+                    strokeWidth={3}
+                    className={`absolute ${isLight(value.swatch) ? "text-ink" : "text-white"}`}
+                  />
+                )}
+              </span>
+              <span
+                className={`text-[11px] leading-tight ${on ? "font-medium text-ink" : "text-subtle"}`}
+              >
+                {value.label}
+              </span>
+              <span className="num -mt-1 text-[10px] text-meta">{value.count}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A colour dot. Unknown colours (swatch null) get a hatched neutral rather than a guessed hue. */
+function Dot({ swatch, size }) {
+  return (
+    <span
+      aria-hidden
+      className={`block shrink-0 rounded-full border border-black/10 ${size}`}
+      style={{
+        background: swatch ?? "repeating-linear-gradient(45deg, #e6e1d9 0 3px, #faf8f5 3px 6px)",
+      }}
+    />
+  );
+}
+
+/** Whether a check mark on this swatch needs dark ink rather than white. */
+function isLight(swatch) {
+  if (!swatch || !swatch.startsWith("#")) return true;
+  const n = parseInt(swatch.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 160;
+}
+
 function Chip({ children, onRemove }) {
   return (
     <button
@@ -738,31 +861,87 @@ function Chip({ children, onRemove }) {
   );
 }
 
+/** useSyncExternalStore's subscribe for a value that never changes after mount. */
+function noop() {
+  return () => {};
+}
+
 /**
- * Price is committed on release rather than on drag: every change is a navigation, and pushing one
- * per pixel of thumb travel would queue a request per frame.
+ * Price: a slider for a rough range, and two boxes for an exact one -- on a ₹0–₹14,000 track one
+ * pixel is ~₹60, so "under ₹3,000" was not reachable by drag alone.
+ *
+ * Both commit, never stream: the slider on release, the boxes on Enter or leaving the field. Every
+ * change is a navigation, and pushing one per pixel of thumb travel would queue a request per frame.
+ *
+ * `per` names the price this filters ("sheet") when the cards show ₹/sq ft instead -- see
+ * priceFilter.js for why it cannot simply filter per sq ft.
  */
-function PriceFacet({ facet, min, max, onCommit }) {
+function PriceFacet({ facet, min, max, per, onCommit }) {
   const bounds = { min: Math.floor(facet.min), max: Math.ceil(facet.max) };
   const [range, setRange] = useState([min ?? bounds.min, max ?? bounds.max]);
+  const [typed, setTyped] = useState(null);
 
   useEffect(() => {
     setRange([min ?? bounds.min, max ?? bounds.max]);
+    setTyped(null);
   }, [min, max, bounds.min, bounds.max]);
 
+  // While a box is being typed in, it shows the raw text; otherwise the slider's value.
+  const shown = typed ?? range.map(String);
+
+  const commitTyped = () => {
+    if (!typed) return;
+    const [lo, hi] = cleanRange(typed[0], typed[1], bounds);
+    setTyped(null);
+    const next = [lo ?? bounds.min, hi ?? bounds.max];
+    if (next[0] === range[0] && next[1] === range[1]) return;
+    setRange(next);
+    onCommit(next, bounds);
+  };
+
+  const box = (i, label) => (
+    <label className="flex flex-1 items-center gap-1 rounded-sm border border-line bg-surface px-2.5 py-2 focus-within:border-ink">
+      <span className="text-xs text-subtle">₹</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label={`${label} price${per ? ` per ${per}` : ""}`}
+        value={shown[i]}
+        onChange={(e) => {
+          const next = [...shown];
+          next[i] = e.target.value.replace(/[^\d]/g, "");
+          setTyped(next);
+        }}
+        onBlur={commitTyped}
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        className="num w-full min-w-0 bg-transparent text-sm text-ink outline-none"
+      />
+    </label>
+  );
+
   return (
-    <div className="space-y-3 px-1">
+    <div className="space-y-4 px-1">
       <Slider
         min={bounds.min}
         max={bounds.max}
-        step={Math.max(1, Math.round((bounds.max - bounds.min) / 100))}
+        step={priceStep(bounds.min, bounds.max)}
         value={range}
-        onValueChange={setRange}
+        onValueChange={(next) => {
+          setTyped(null);
+          setRange(next);
+        }}
         onValueCommit={(next) => onCommit(next, bounds)}
       />
-      <p className="num text-center text-xs text-subtle">
-        ₹{formatPrice(range[0])} – ₹{formatPrice(range[1])}
-      </p>
+      <div className="flex items-center gap-2">
+        {box(0, "Minimum")}
+        <span className="text-xs text-subtle">to</span>
+        {box(1, "Maximum")}
+      </div>
+      {per && (
+        <p className="text-[11px] leading-snug text-subtle">
+          Price of one {per}. Product cards show the price per sq ft.
+        </p>
+      )}
     </div>
   );
 }

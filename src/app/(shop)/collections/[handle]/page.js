@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCollection } from "@/lib/collection";
+import { getCollection, toSearch } from "@/lib/collection";
 import CollectionPage from "./CollectionPage";
 
 /**
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params, searchParams }) {
   const { handle } = await params;
-  const search = new URLSearchParams(await searchParams).toString();
+  const search = toSearch(await searchParams);
 
   const collection = await getCollection({ handle, search });
   if (!collection) notFound();

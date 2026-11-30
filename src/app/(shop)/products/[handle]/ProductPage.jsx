@@ -474,9 +474,9 @@ export default function ProductPage({ product, reviews }) {
                 <p className="num text-sm text-ink">
                   ₹{formatPrice(variant.price)}
                   <span className="text-subtle">/{variant.packUnit}</span>
-                  {variant.pieces && (
-                    <span className="text-subtle"> ({variant.pieces} piece)</span>
-                  )}
+                  {/* No "(1 piece)" after it (user, 2026-11-30): next to "/sheet" it only repeated
+                      the unit. variant.pieces is still read (custom.pieces_per_pack) if a box of
+                      several tiles ever needs it back. */}
                 </p>
               )}
               {discount > 0 && (

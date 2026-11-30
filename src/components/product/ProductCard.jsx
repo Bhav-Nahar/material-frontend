@@ -42,14 +42,10 @@ import "swiper/css/pagination";
  * makes this work on a pale photograph -- a flat 60% white would just look washed out, but blurring
  * what is behind it creates an edge without a fill.
  *
- * LABELS (the tag, the stock note) stay solid charcoal: a label should be read, not seen through.
+ * LABELS on a photo (were the tag chip -- removed, see below) stay solid charcoal: read, not seen through.
  * Controls on the PAGE rather than on a photo (the rail arrows) stay solid white.
  */
 const CONTROL = "z-10 rounded-sm bg-surface/60 text-ink backdrop-blur-md";
-
-/** LABELS overlaid on the product photo. */
-const LABEL =
-  "z-10 rounded-sm bg-ink px-2 py-1 text-[11px] leading-none text-white sm:px-2.5 sm:py-1.5 sm:text-xs";
 
 /**
  * `list` and `index` are analytics only and both optional -- a card renders identically without
@@ -81,8 +77,6 @@ export default function ProductCard({ product, priority = false, list = "", inde
     [...guestItems, ...items].some((i) => i.productHandle === product.handle);
 
   const images = product.images ?? [];
-  // The card does not carry a made-to-order note at all -- the PDP is where lead time belongs.
-  const tag = product.tags?.find((t) => t !== "Made to order");
   const discount =
     product.comparePrice > product.price
       ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -211,16 +205,12 @@ export default function ProductCard({ product, priority = false, list = "", inde
           </Link>
         )}
 
-        {/* Merchandising tag, Material Depot's placement and weight: a SOLID chip in the top-left
-            corner, not an outline -- it is a label, not a control, and the fill is what makes it
-            read at a glance over a busy tile photograph. Theirs is brand brown with white type
-            ("Month's Favourite", "Trending in carts"); ours is charcoal, orange being reserved for
-            actions. Same charcoal as the controls -- position and shape tell them apart. */}
-        {tag && (
-          <span className={`${LABEL} pointer-events-none absolute left-2 top-2 font-medium`}>
-            {tag}
-          </span>
-        )}
+        {/* No tag chip for now (user, 2026-11-30). It showed the product's FIRST Shopify tag, and
+            laminate tags mix application, colour, finish and type -- so 349 of 515 laminates read
+            "Bathroom", which every laminate is. To bring it back, read a dedicated field (a
+            laminate-type metafield or a curated "Bestseller"/"New" tag), never tags[0]. The chip
+            was solid charcoal, top-left: z-10 rounded-sm bg-ink px-2 py-1 text-[11px] text-white
+            sm:px-2.5 sm:py-1.5 sm:text-xs. */}
 
         {/* SAVED STATE on the photo, CaratLane's PLP treatment: once a product is in the list the
             image dims under a scrim and says so, permanently -- not a flash that fades. In a
