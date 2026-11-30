@@ -59,6 +59,22 @@ function filterInput(id, value) {
 }
 
 /**
+ * A page's `searchParams` object -> a query string, keeping repeated keys repeated.
+ *
+ * Next hands a server page `{ "filter.p.m.custom.colour_family": ["Beige", "Black"] }` for two
+ * ticks in one facet. `new URLSearchParams(thatObject)` stringifies the array to "Beige,Black" --
+ * ONE value no product has -- so ticking a second value in any facet emptied the grid (user,
+ * 2026-11-29). Shopify itself ORs two values of the same filter; it was never asked to.
+ */
+export function toSearch(params) {
+  const out = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    for (const v of [].concat(value)) if (v != null) out.append(key, v);
+  }
+  return out.toString();
+}
+
+/**
  * URLSearchParams (or a query string) -> the `filters:` argument, plus the leftovers.
  *
  * Exported for the self-check: this mapping is the one piece of the page that can be wrong in a
@@ -147,6 +163,24 @@ const COLLECTION_QUERY = `
 `;
 
 /**
+ * Shopify reports the price range of the products it is RETURNING, so with "under ₹3,000" applied
+ * the slider's track became ₹0–₹3,000 and could never be widened again (2026-11-30). The track has
+ * to come from the same filters minus price: `fetchWide` asks again for one product without the
+ * price filter, only when one is set. A failure keeps the narrow track rather than the page.
+ */
+export async function withFullPriceTrack(facets, filters, fetchWide) {
+  if (!filters) return facets;
+  const unpriced = filters.filter((f) => !f.price);
+  if (unpriced.length === filters.length) return facets;
+  const wide = await fetchWide(unpriced).catch(() => null);
+  const track = (wide ?? [])
+    .filter((f) => f.type === "PRICE_RANGE")
+    .map(cleanFacet)
+    .find(Boolean);
+  return track ? facets.map((f) => (f.type === "PRICE_RANGE" ? track : f)) : facets;
+}
+
+/**
  * One page of a collection, with its facets.
  *
  * `cursor` paginates. Shopify's cursors are opaque and stable, so page 20 is as correct as page 2
@@ -200,6 +234,19 @@ export async function getCollection({
 
   const collection = data.collection;
   const page = collection.products;
+  const facets = await withFullPriceTrack(
+    (page.filters ?? []).map(cleanFacet).filter(Boolean),
+    withFacets && filters,
+    async (unpriced) =>
+      (
+        await storefront(
+          "getCollection",
+          COLLECTION_QUERY,
+          { handle, first: 1, after: null, sortKey: sort.key, reverse: sort.reverse, filters: unpriced, withFacets: true },
+          3600,
+        )
+      )?.collection?.products?.filters,
+  );
 
   return {
     handle,
@@ -209,7 +256,7 @@ export async function getCollection({
     seo: collection.seo ?? null,
     sort: sort.value,
     products: await attachRatings(mapProducts(page.nodes)),
-    facets: (page.filters ?? []).map(cleanFacet).filter(Boolean),
+    facets,
     pageInfo: page.pageInfo,
     totalCount: totalFrom(page.filters),
   };
@@ -258,10 +305,24 @@ export async function getSearch({ query, search = "", cursor = null, withFacets 
   const found = data?.search;
   if (!found) return null;
 
+  const facets = await withFullPriceTrack(
+    (found.productFilters ?? []).map(cleanFacet).filter(Boolean),
+    withFacets && filters,
+    async (unpriced) =>
+      (
+        await storefront(
+          "getSearch",
+          SEARCH_QUERY,
+          { q, first: 1, after: null, sortKey: sort.key, reverse: sort.reverse, filters: unpriced, withFacets: true },
+          300,
+        )
+      )?.search?.productFilters,
+  );
+
   return {
     sort: sort.value,
     products: await attachRatings(mapProducts(found.nodes.filter((n) => n?.handle))),
-    facets: (found.productFilters ?? []).map(cleanFacet).filter(Boolean),
+    facets,
     pageInfo: found.pageInfo ?? { hasNextPage: false, endCursor: null },
     // search() reports its own total, filters applied -- no need to add up facet counts.
     totalCount: found.totalCount ?? null,
@@ -319,12 +380,58 @@ export function cleanFacet(facet) {
   const values = facet.values.filter((v) => v.count > 0);
   if (values.length < 2) return null;
 
+  // "Thickness (mm)" -> group "Thickness", values "1.0 mm". The unit belongs on the value: it is
+  // what the shopper reads in the list AND in the applied chip, where a bare "1.0" says nothing
+  // (user, 2026-11-29). `label` stays Shopify's exact string -- it is the URL value and what
+  // filterInput sends back -- so only `display` changes.
+  const unit = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(facet.label);
+  const colour = /colou?r/i.test(facet.label);
+
   return {
     id: facet.id,
-    label: facet.label,
+    label: unit ? unit[1] : facet.label,
     type: facet.type,
-    values: values.map((v) => ({ id: v.id, label: v.label, count: v.count })),
+    kind: colour ? "colour" : "list",
+    values: values.map((v) => ({
+      id: v.id,
+      label: v.label,
+      display: unit ? `${v.label} ${unit[2]}` : v.label,
+      count: v.count,
+      ...(colour && { swatch: swatchFor(v.label) }),
+    })),
   };
+}
+
+/**
+ * A CSS background for a colour-family name. These are FAMILIES (the colour_family metafield), not
+ * exact shades, so each is a representative mid-tone, not any one product's colour. A name not
+ * listed gets null and the UI draws a neutral dot with the name beside it -- a wrong colour is
+ * worse than no colour.
+ */
+const SWATCHES = {
+  beige: "#d8c3a0",
+  black: "#1c1b19",
+  blue: "#3f6aa8",
+  brown: "#7a5134",
+  cream: "#efe6d2",
+  gold: "linear-gradient(135deg, #f3d77a, #b8902f)",
+  green: "#4f8a5b",
+  grey: "#9b9893",
+  gray: "#9b9893",
+  ivory: "#f4efe3",
+  multicolour: "conic-gradient(#c94b3b, #e8c547, #4f8a5b, #3f6aa8, #7d5aa6, #c94b3b)",
+  multicolor: "conic-gradient(#c94b3b, #e8c547, #4f8a5b, #3f6aa8, #7d5aa6, #c94b3b)",
+  orange: "#e07a2e",
+  pink: "#e6a2b4",
+  purple: "#7d5aa6",
+  red: "#b8322a",
+  silver: "linear-gradient(135deg, #f1f1f1, #a7a7a7)",
+  white: "#ffffff",
+  yellow: "#e8c547",
+};
+
+export function swatchFor(name) {
+  return SWATCHES[String(name).toLowerCase().replace(/[^a-z]/g, "")] ?? null;
 }
 
 /**

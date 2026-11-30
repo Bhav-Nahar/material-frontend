@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BookOpen, FileText, SearchX } from "lucide-react";
 
 import CollectionPage from "../collections/[handle]/CollectionPage";
-import { getSearch } from "@/lib/collection";
+import SearchHelp from "@/components/search/SearchHelp";
+import { getSearch, toSearch } from "@/lib/collection";
 import { predictiveSearch } from "@/lib/products";
 import { SEARCH_SORTS } from "@/lib/sorts";
 
@@ -21,6 +22,12 @@ import { SEARCH_SORTS } from "@/lib/sorts";
 
 export const revalidate = 300;
 
+/**
+ * Under this many results the "can't find it?" nudge goes ABOVE the grid -- a short list is the
+ * likeliest to be not-quite-it. At or over it, it waits inside the grid after the fourth row.
+ */
+const FEW_RESULTS = 8;
+
 export async function generateMetadata({ searchParams }) {
   const { q = "" } = await searchParams;
   return {
@@ -32,8 +39,8 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function SearchPage({ searchParams }) {
   const params = await searchParams;
-  const query = String(params.q ?? "").trim();
-  const search = new URLSearchParams(params).toString();
+  const query = String([].concat(params.q ?? "")[0]).trim();
+  const search = toSearch(params);
 
   const [found, result] =
     query.length >= 2
@@ -50,6 +57,11 @@ export default async function SearchPage({ searchParams }) {
   const filtered = [...new URLSearchParams(search).keys()].some((k) => k !== "q");
   const nothing = !result || (result.products.length === 0 && !filtered);
 
+  // Which nudge, by how the search went. Zero here means filters emptied a term that DID match --
+  // CollectionPage's "Clear all filters" state, with the inline card underneath it.
+  const total = result?.totalCount ?? result?.products.length ?? 0;
+  const help = total > 0 && total < FEW_RESULTS ? "banner" : "inline";
+
   if (!query || (nothing && collections.length === 0 && content.length === 0)) {
     return <Empty query={query} />;
   }
@@ -62,6 +74,7 @@ export default async function SearchPage({ searchParams }) {
             Results for <span className="text-action-ink">&ldquo;{query}&rdquo;</span>
           </h1>
           <CollectionLinks collections={collections} />
+          <SearchHelp query={query} size="empty" className="mt-6" />
         </div>
       ) : (
         <CollectionPage
@@ -77,6 +90,8 @@ export default async function SearchPage({ searchParams }) {
           apiPath="/api/search"
           list="search"
           intro={<CollectionLinks collections={collections} />}
+          banner={help === "banner" && <SearchHelp query={query} size="banner" />}
+          inlineHelp={help === "inline" && <SearchHelp query={query} size="inline" className="my-2" />}
         />
       )}
 
@@ -138,11 +153,18 @@ function Empty({ query }) {
           "Search"
         )}
       </h1>
-      <div className="mt-12 flex flex-col items-center py-8 text-center">
-        <SearchX size={26} strokeWidth={1.25} className="text-line-strong" aria-hidden="true" />
-        <p className="mt-4 text-sm text-subtle">
+      {query && <SearchHelp query={query} size="empty" className="mt-6" />}
+      {/* With a term, the charcoal card above already says "we couldn't find it" -- this block is
+          only the way on: a tip and the main categories. */}
+      <div
+        className={`flex flex-col items-center text-center ${query ? "mt-8 py-4" : "mt-12 py-8"}`}
+      >
+        {!query && (
+          <SearchX size={26} strokeWidth={1.25} className="text-line-strong" aria-hidden="true" />
+        )}
+        <p className={`text-sm text-subtle ${query ? "" : "mt-4"}`}>
           {query
-            ? `Nothing matched "${query}". Try a material, a room, or a finish.`
+            ? "Or try a material, a room, or a finish — or browse:"
             : "Type in the search box above to look across products, collections and guides."}
         </p>
         <ul className="mt-6 flex flex-wrap justify-center gap-2">

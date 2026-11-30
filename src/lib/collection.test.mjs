@@ -85,3 +85,65 @@ test("a facet that cannot narrow anything is dropped rather than rendered", () =
   };
   assert.equal(cleanFacet(freeEverything), null);
 });
+
+test("toSearch keeps two values of one facet as two params, not 'a,b'", async () => {
+  const { toSearch, readFilters } = await import("./collection.js");
+  const search = toSearch({
+    "filter.p.m.custom.colour_family": ["Beige", "Black"],
+    sort: "price-asc",
+  });
+  assert.equal(
+    search,
+    "filter.p.m.custom.colour_family=Beige&filter.p.m.custom.colour_family=Black&sort=price-asc",
+  );
+  const values = readFilters(search).filters.map((f) => f.productMetafield.value);
+  assert.deepEqual(values, ["Beige", "Black"]);
+  assert.equal(toSearch(undefined), "");
+});
+
+test("a unit in the facet name moves onto its values; the URL label is untouched", () => {
+  const f = cleanFacet({
+    id: "filter.v.m.custom.thickness_mm",
+    label: "Thickness (mm)",
+    type: "LIST",
+    values: [
+      { id: "a", label: "1.0", count: 410 },
+      { id: "b", label: "1.2", count: 6 },
+    ],
+  });
+  assert.equal(f.label, "Thickness");
+  assert.deepEqual(f.values.map((v) => [v.label, v.display]), [["1.0", "1.0 mm"], ["1.2", "1.2 mm"]]);
+});
+
+test("colour facets carry a swatch per value, null for a name we cannot paint", () => {
+  const f = cleanFacet({
+    id: "filter.p.m.custom.colour_family",
+    label: "Colour",
+    type: "LIST",
+    values: [
+      { id: "a", label: "Beige", count: 3 },
+      { id: "b", label: "Terracotta", count: 2 },
+    ],
+  });
+  assert.equal(f.kind, "colour");
+  assert.equal(f.values[0].swatch, "#d8c3a0");
+  assert.equal(f.values[1].swatch, null);
+});
+
+test("withFullPriceTrack swaps in the unfiltered price track only when price is filtered", async () => {
+  const { withFullPriceTrack } = await import("./collection.js");
+  const narrow = [{ id: "p", type: "PRICE_RANGE", label: "Price", min: 0, max: 3000 }, { id: "x" }];
+  const wide = [{ id: "p", type: "PRICE_RANGE", label: "Price", values: [{ input: '{"price":{"min":0,"max":13999}}' }] }];
+  let asked = null;
+  const fetchWide = async (f) => ((asked = f), wide);
+
+  const out = await withFullPriceTrack(narrow, [{ price: { max: 3000 } }, { a: 1 }], fetchWide);
+  assert.equal(out[0].max, 13999);
+  assert.deepEqual(asked, [{ a: 1 }]);
+  assert.equal(out[1].id, "x");
+
+  asked = null;
+  assert.equal(await withFullPriceTrack(narrow, [{ a: 1 }], fetchWide), narrow);
+  assert.equal(asked, null);
+  assert.equal(await withFullPriceTrack(narrow, [{ price: {} }], async () => { throw new Error(); }), narrow);
+});

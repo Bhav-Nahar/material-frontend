@@ -220,8 +220,8 @@ export function mapProduct(p) {
     seo: p.seo ?? {},
     media,
     collection,
-    // Only options with a real choice. One option renders as one row of variant buttons; two or
-    // more (Size AND Colour) render a row per option -- see VariantOptions.
+    // Only options with a real choice; each renders as its own row. A single-value option (one
+    // size) is shown as a fixed fact instead, read off variant.options -- see VariantOptions.
     options: (p.options ?? []).filter((o) => o.optionValues?.length > 1),
     variants,
     specs: {

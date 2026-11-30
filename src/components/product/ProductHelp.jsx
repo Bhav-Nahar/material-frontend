@@ -48,16 +48,18 @@ export default function ProductHelp({ product, variant }) {
     // panels above it than the "Explore our range" shelf that follows. Since the rhythm came down
     // (user, 2026-08-13) the two match on mobile and only part company at lg -- if the rhythm is
     // ever cut again, this wants to stay one step under it rather than follow.
+    // Charcoal (the ink colour), so it reads as the place to ask (user, 2026-11-29). A warm brown
+    // and a deep tint of the orange were both tried and rejected -- they looked muddy.
     <section aria-labelledby="product-help" className="container-main mt-6">
-      <div className="flex flex-col gap-6 rounded-sm border border-line bg-surface px-5 py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-8 lg:py-7">
+      <div className="flex flex-col gap-6 rounded-sm bg-ink px-5 py-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-8 lg:py-7">
         <div>
           <h2
             id="product-help"
-            className="font-display text-lg tracking-[-0.02em] text-ink lg:text-xl"
+            className="font-display text-lg tracking-[-0.02em] text-surface lg:text-xl"
           >
             Have a question? We’re here to help
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-subtle">
+          <p className="mt-2 text-sm leading-relaxed text-surface/65">
             Quantities, freight, or whether this suits your space — send us the room measurements and
             we will check the order before you place it.
           </p>
@@ -81,9 +83,9 @@ export default function ProductHelp({ product, variant }) {
 
           <a
             href={`tel:+${WHATSAPP_NUMBER}`}
-            className="flex items-center justify-center gap-2 rounded-sm border border-line-strong px-5 py-3.5 text-sm text-ink transition-colors hover:border-ink"
+            className="flex items-center justify-center gap-2 rounded-sm border border-surface/30 px-5 py-3.5 text-sm text-surface transition-colors hover:border-surface"
           >
-            <Phone size={15} strokeWidth={1.5} className="shrink-0 text-subtle" />
+            <Phone size={15} strokeWidth={1.5} className="shrink-0 text-surface/65" />
             <span className="num">{FOOTER_CONTACT.phone}</span>
           </a>
         </div>
