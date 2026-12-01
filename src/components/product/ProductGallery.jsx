@@ -254,7 +254,7 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
           <div
             ref={railRef}
             onScroll={onRailScroll}
-            className="no-scrollbar aspect-swatch flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+            className="no-scrollbar aspect-swatch flex w-full snap-x snap-mandatory overflow-x-auto overflow-y-clip overscroll-x-contain"
           >
             {images.map((img, i) => (
               <div key={img.url} className="w-full shrink-0 snap-center">
