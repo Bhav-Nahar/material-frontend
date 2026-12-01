@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
 
 /**
  * The products the customer has opened, newest first, persisted in localStorage via the root
@@ -31,5 +31,22 @@ const recentlyViewedSlice = createSlice({
 });
 
 export const { addRecentlyViewed, clearRecentlyViewed } = recentlyViewedSlice.actions;
+
+/**
+ * The trail, minus anything that is not a card this build wrote. localStorage is per ORIGIN, and
+ * the jewelry build persists to the same `persist:root` key -- so on a shared origin (both on
+ * localhost:3000) its entries rehydrate here with `images` as objects, which ProductCard turns
+ * into `[object Object]` React keys and empty `src`s. Read-time, not a persist migrate: migrate
+ * only runs when the stored version differs, and a stale entry can arrive with ours.
+ */
+const isCard = (p) =>
+  typeof p?.handle === "string" &&
+  Array.isArray(p.images) &&
+  p.images.every((src) => typeof src === "string" && src);
+
+export const selectRecentlyViewed = createSelector(
+  (state) => state.recentlyViewed?.products,
+  (products) => (Array.isArray(products) ? products.filter(isCard) : [])
+);
 
 export default recentlyViewedSlice.reducer;

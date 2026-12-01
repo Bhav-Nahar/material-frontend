@@ -40,10 +40,11 @@ const SEARCH_FADE = "transition-opacity duration-300";
 
 
 const SEARCH_PLACEHOLDERS = [
-  "Marble-look tiles",
-  "Anti-skid bathroom tiles",
+  "Matte laminates",
   "Wood-look laminates",
-  "Textured wallpaper",
+  "High gloss acrylic",
+  "Leather finish laminates",
+  "Fluted laminates",
 ];
 
 function SafeImage({ src, alt, fallback = null, ...props }) {
@@ -342,7 +343,7 @@ export default function MobileHeader({ menuData }) {
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search tiles, laminates, wallpaper"
+              placeholder="Search laminates"
               className="w-full h-full bg-transparent pl-10 pr-10 rounded-full text-sm outline-none relative z-20"
               value={searchQuery}
               onChange={handleSearchChange}
@@ -627,7 +628,7 @@ export default function MobileHeader({ menuData }) {
               </AccordionTrigger>
               <AccordionContent>
                 {col.type === "icon" && (
-                  <div className="grid grid-cols-3 gap-y-6 gap-x-2 pt-2">
+                  <div className="grid grid-cols-4 gap-y-4 gap-x-2.5 pt-2">
                     {col.items.map((item, i) => {
                       const iconPath = item.menuIcon || item.megaMenuImage || item.icon;
                       const isBlogOrPage = item.href?.includes("/blogs/") || item.href?.includes("/pages/");
@@ -639,20 +640,22 @@ export default function MobileHeader({ menuData }) {
                           onClick={() => setIsMenuOpen(false)}
                           className="flex flex-col items-center gap-2"
                         >
-                          <div className={cn(
-                            "relative flex items-center justify-center overflow-hidden",
-                            isBlogOrPage ? "w-20 h-20 rounded-lg" : "w-20 h-20"
-                          )}>
-                            <SafeImage
-                              src={iconPath}
-                              alt={item.label}
-                              className={cn(
-                                "w-full h-full",
-                                isBlogOrPage ? "object-cover" : "object-contain"
-                              )}
-                            />
+                          {/* Laminate swatch, cropped in on the sheet for studio shots (item.zoom). */}
+                          <div className="relative aspect-square w-full overflow-hidden rounded-sm bg-line">
+                            {iconPath && (
+                              <Image
+                                src={iconPath}
+                                alt=""
+                                fill
+                                sizes="80px"
+                                className={cn(
+                                  "object-cover",
+                                  !isBlogOrPage && item.zoom && "origin-[44%_50%] scale-[2.8]"
+                                )}
+                              />
+                            )}
                           </div>
-                          <span className="text-[13px] text-center font-normal leading-tight">{item.label}</span>
+                          <span className="text-xs text-center font-normal leading-tight">{item.label}</span>
                         </Link>
                       );
                     })}
@@ -840,18 +843,16 @@ export default function MobileHeader({ menuData }) {
                 className="bg-paper rounded-xl p-2 text-left flex items-center gap-2 active:bg-gray-200 transition-all border border-gray-50/50"
               >
                 <div className={cn(
-                  "relative shrink-0 overflow-hidden rounded-lg flex items-center justify-center p-1",
+                  "relative shrink-0 overflow-hidden rounded-sm bg-line",
                   isExpress ? "w-10 h-10" : "w-11 h-11"
                 )}>
                   {icon && (
                     <Image
                       src={icon}
-                      alt={label}
+                      alt=""
                       fill
-                      className={cn(
-                        "object-contain",
-                        isExpress ? "p-2" : "p-0.5"
-                      )}
+                      sizes="44px"
+                      className={cn("object-cover", item.zoom && "origin-[44%_50%] scale-[2.8]")}
                     />
                   )}
                 </div>

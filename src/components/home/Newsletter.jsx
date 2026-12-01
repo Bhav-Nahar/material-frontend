@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight, BadgePercent, PackageCheck, Sparkles } from "lucide-react";
 
 import { pushNewsletterSubscription } from "@/lib/gtm";
 
@@ -50,76 +51,91 @@ export default function Newsletter() {
   }
 
   return (
-    // Light band, where HelpMeChoose is a dark one. Two charcoal blocks on one page and neither
-    // reads as an interruption any more.
-    <section aria-labelledby="newsletter" className="border-y border-line bg-surface">
-      {/* Two columns from lg. Centred in a single narrow stack, the band was a fragment floating in
-          1,400px of empty paper -- the promise on one side and the field on the other fills the
-          width and reads as one exchange: here is what you get, here is where to put your email. */}
-      <div className="container-main grid gap-x-16 gap-y-4 py-10 lg:grid-cols-2 lg:items-center lg:py-12">
+    // A contained card, like the trade desk above it, rather than a full-bleed band (user,
+    // 2026-12-02: "better or cleaner"). Left: the question, one line of promise, and the three
+    // triggers as tags -- scannable where the old sentence had to be read. Right: ONE joined
+    // field-and-button, which reads as a single action instead of a form.
+    <section aria-labelledby="newsletter" className="container-main">
+      <div className="grid gap-6 rounded-sm border border-line bg-surface p-5 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16 lg:p-10">
         <div>
-          <h2 id="newsletter" className="text-xl lg:text-2xl">
+          <h2 id="newsletter" className="text-xl lg:text-3xl">
             Still deciding?
           </h2>
-          {/* PROMISES NO CADENCE, on purpose. This said "about once a month" and that is a promise
-              the shop is unlikely to keep: there is one live product and no catalogue to write
-              about yet. A list that goes quiet for eight months and then receives a blast gets
-              marked as spam, and the damage lands on the sending domain that order confirmations
-              and delivery updates depend on -- so the cost of the broken promise is not a lost
-              newsletter, it is transactional mail going to junk.
-              Everything named here is a TRIGGER (arrival, restock, price change) rather than a
-              schedule, so the promise is kept by an event happening, not by someone finding time
-              to write. Put a cadence back only when something is actually sending on one. */}
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-subtle">
-            Leave your email and we’ll tell you when something you’d want turns up — new arrivals,
-            restocks, price drops. No schedule, no spam.
+          {/* PROMISES NO CADENCE, on purpose: a list that goes quiet for months and then sends a
+              blast gets marked as spam, and that lands on the domain order confirmations use.
+              Everything named is a TRIGGER (arrival, restock, price change), not a schedule. */}
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-subtle">
+            We’ll email you only when there’s a reason to.
           </p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {TRIGGERS.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="flex items-center gap-1.5 rounded-sm border border-line bg-background px-2.5 py-1.5 text-xs text-ink"
+              >
+                <Icon aria-hidden size={14} strokeWidth={1.75} className="text-action-ink" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {status === "done" ? (
-          // Replaces the form rather than sitting under it: leaving an empty box on screen invites
-          // a second go at something already done.
-          <p className="text-sm font-medium text-ink">
-            You’re on the list. We’ll be in touch when there’s something worth the email — and not
-            before.
-          </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
-            <label htmlFor="newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="newsletter-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-              disabled={status === "loading"}
-              className="min-w-0 flex-1 rounded-sm border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={status === "loading"}
-              className="shrink-0 cursor-pointer rounded-sm bg-action px-6 py-3 text-sm font-medium text-on-action transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {/* "Keep me posted" answers the headline. "Sign up" answers nothing and reads as
-                  the start of a form with more fields behind it. */}
-              {status === "loading" ? "Signing up…" : "Keep me posted"}
-            </button>
-          </form>
-        )}
+        <div>
+          {status === "done" ? (
+            // Replaces the form rather than sitting under it: an empty box invites a second go.
+            <p role="status" className="rounded-sm border border-line bg-background px-4 py-3.5 text-sm text-ink">
+              <span className="font-medium">You’re on the list.</span> We’ll only write when
+              something turns up.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <label htmlFor="newsletter-email" className="mb-2 block text-xs font-medium text-ink">
+                Your email
+              </label>
+              {/* One bordered unit: the focus ring is on the whole, so field and button read as
+                  one control. */}
+              <div className="flex rounded-sm border border-line-strong bg-background p-1 transition-colors focus-within:border-ink">
+                <input
+                  id="newsletter-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  disabled={status === "loading"}
+                  className="min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder:text-meta focus:outline-none disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="group flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-action px-4 py-2.5 text-sm font-medium text-on-action transition-opacity hover:opacity-90 disabled:opacity-60 lg:px-5"
+                >
+                  {status === "loading" ? (
+                    "Signing up…"
+                  ) : (
+                    <>
+                      {/* "Keep me posted" answers the headline; "Sign up" answers nothing. */}
+                      Keep me posted
+                      <ArrowRight
+                        aria-hidden
+                        size={15}
+                        strokeWidth={1.75}
+                        className="transition-transform duration-300 ease-entrance group-hover:translate-x-0.5"
+                      />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
 
-        {/* Both live in the second column, under the form, so the fine print cannot be mistaken for
-            part of the promise on the left. */}
-        <div className="lg:col-start-2">
           {status === "error" && (
-            <p role="alert" className="mb-2 text-sm text-bad">
+            <p role="alert" className="mt-2 text-sm text-bad">
               That didn’t go through. Try again in a moment.
             </p>
           )}
-          <p className="text-xs text-subtle">
-            Unsubscribe any time.{" "}
+          <p className="mt-2.5 text-xs text-subtle">
+            No spam. Unsubscribe any time ·{" "}
             <Link
               href="/pages/privacy"
               prefetch={false}
@@ -133,3 +149,9 @@ export default function Newsletter() {
     </section>
   );
 }
+
+const TRIGGERS = [
+  { icon: Sparkles, label: "New designs" },
+  { icon: PackageCheck, label: "Back in stock" },
+  { icon: BadgePercent, label: "Price drops" },
+];

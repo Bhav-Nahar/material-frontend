@@ -24,7 +24,7 @@ export default function HomeFaqs() {
   if (HOME_FAQS.length === 0) return null;
 
   return (
-    <section aria-labelledby="home-faqs" className="container-main pb-4">
+    <section aria-labelledby="home-faqs" className="container-main">
       {/* A FIXED narrow left column, not a fraction of the width. At 1fr_1.7fr the heading got a
           500px column to hold three lines of text and left 400px of blank paper under it. The
           accordion takes everything that is left over instead.

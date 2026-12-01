@@ -105,10 +105,69 @@ export const ROOM_PICKS = {
 };
 
 /** Search overlay tiles, shown before a query is typed. */
-export const SEARCH_CATEGORIES = CATEGORIES.map((c) => ({
-  title: c.title,
-  image: c.image,
-  href: `/collections/${c.handle}`,
+/**
+ * The laminate range, in display order -- the ONE list the Shop by type grid, the search popup's
+ * category row and the Top selling shelf's tabs all read, so they cannot disagree.
+ *
+ * `image` is a fallback only: Shop by type prefers the collection's own image in Shopify, then its
+ * best seller's photo, then this. The fallbacks are each collection's first product photo as of
+ * 2026-12-01 (no collection carries an image yet). Upload a collection image in Shopify and it
+ * wins with no code change.
+ *
+ * `blurb` is merchandising copy, drafted from the product data -- edit freely. A type with
+ * `links` covers several thin collections in one card (11, 11 and 6 products at launch).
+ */
+export const LAMINATE_TYPES = [
+  {
+    title: "Solid Colour", handle: "solid-colour-laminates",
+    blurb: "Flat, even colour in matte and gloss",
+    image: `${CDN}/studio_77e826f1-3b64-414f-94a0-6ba01eec5e67.jpg?v=1793381217`,
+  },
+  {
+    title: "Acrylic", handle: "acrylic-laminate",
+    blurb: "Deep, glassy shine for shutters and wardrobes",
+    image: `${CDN}/studio_bd66b31a-a463-48d9-bb19-bbf25152c1e8.jpg?v=1795672883`,
+  },
+  {
+    title: "Polymer", handle: "polymer-laminates",
+    blurb: "Wood-grain and veneer textures",
+    image: `${CDN}/in-hand_1bfd807b-bf88-464f-8bb1-edf093402b60.jpg?v=1795119714`,
+  },
+  {
+    title: "Leather", handle: "leather-laminates",
+    blurb: "Embossed leather grain, soft matte feel",
+    image: `${CDN}/hand_25956900-287c-4c81-bcaf-53077d3365ee.jpg?v=1793651077`,
+  },
+  {
+    title: "ASA", handle: "asa-laminates",
+    blurb: "Matt, metallic and textured surfaces",
+    image: `${CDN}/hand_04b44d82-567e-4e07-918c-97d5693afb39.jpg?v=1794913354`,
+  },
+  {
+    title: "Digital Print", handle: "digital-laminates",
+    blurb: "Printed art and pattern designs",
+    image: `${CDN}/studio_87b16317-b04f-4105-9fbf-32ef9e86ebfb.jpg?v=1795771774`,
+  },
+  {
+    title: "Fluted, Linen & Fabric", handle: "fluted-laminates",
+    blurb: "Small-batch textured finishes",
+    links: [
+      ["Fluted", "fluted-laminates"],
+      ["Linen", "linen-laminates"],
+      ["Fabric", "fabric-laminates"],
+    ],
+  },
+  {
+    title: "Panels", handle: "panels",
+    blurb: "Decorative wall panels",
+  },
+];
+
+/** The search popup's category row: the six main types (they all have a photo to show). */
+export const SEARCH_CATEGORIES = LAMINATE_TYPES.slice(0, 6).map((t) => ({
+  title: t.title,
+  href: `/collections/${t.handle}`,
+  image: t.image,
 }));
 
 /** Keyed by UPPERCASE label, matching how the mobile menu looks these up. */
@@ -123,9 +182,9 @@ export const CATEGORY_IMAGES = Object.fromEntries(
  * §18 voice: specific, no filler. Terms are the ones a customer actually types.
  */
 export const POPULAR_SEARCHES = [
-  { term: "Marble-look tiles", href: "/collections/tiles?look=marble", category: "tiles" },
-  { term: "Anti-skid bathroom tiles", href: "/collections/tiles?slip=r11", category: "tiles" },
-  { term: "Wood-look laminates", href: "/collections/laminates?look=woodgrain", category: "laminates" },
-  { term: "600 × 600 floor tiles", href: "/collections/tiles?size=600x600", category: "tiles" },
-  { term: "Textured wallpaper", href: "/collections/wallpaper?pattern=plain", category: "wallpaper" },
-].map((p) => ({ ...p, image: CATEGORIES.find((c) => c.handle === p.category)?.image }));
+  { term: "Matte laminates", href: "/collections/laminates?filter.v.m.custom.finish=Matte&filter.v.m.custom.finish=Matt", type: "Solid Colour" },
+  { term: "Wood-look laminates", href: "/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden", type: "Polymer" },
+  { term: "High gloss acrylic", href: "/collections/acrylic-laminate", type: "Acrylic" },
+  { term: "Leather finish laminates", href: "/collections/leather-laminates", type: "Leather" },
+  { term: "Fluted laminates", href: "/collections/fluted-laminates", type: "ASA" },
+].map(({ type, ...p }) => ({ ...p, image: SEARCH_CATEGORIES.find((c) => c.title === type)?.image }));

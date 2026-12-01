@@ -55,7 +55,7 @@ export default async function TrendingCollections({ limit = 8 }) {
   if (collections.length === 0) return null;
 
   return (
-    <section aria-labelledby="trending-collections" className="container-main pb-6">
+    <section aria-labelledby="trending-collections" className="container-main">
       <h2 id="trending-collections" className="mb-6 text-center text-xl lg:mb-8 lg:text-2xl">
         Trending collections
       </h2>

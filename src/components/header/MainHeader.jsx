@@ -38,11 +38,11 @@ const getInitials = (name = "") =>
 
 
 const SEARCH_PLACEHOLDERS = [
-  "Marble-look tiles",
-  "Anti-skid bathroom tiles",
+  "Matte laminates",
   "Wood-look laminates",
-  "600 x 600 floor tiles",
-  "Textured wallpaper",
+  "High gloss acrylic",
+  "Leather finish laminates",
+  "Fluted laminates",
 ];
 
 export default function MainHeader() {

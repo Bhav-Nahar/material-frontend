@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/data/catalog";
+import { CATEGORIES, LAMINATE_TYPES } from "@/data/catalog";
 import { getMenu, transformMenuData } from "@/lib/menus";
 import { getCollectionProducts } from "@/lib/products";
 import CategoryProductTabs from "./CategoryProductTabs";
@@ -15,6 +15,38 @@ import CategoryProductTabs from "./CategoryProductTabs";
  * wallpaper are two more lines in page.js -- no new component. "New arrivals" is the same section
  * with a different heading for the same reason.
  */
+/**
+ * A shelf drawn from several sub-collections instead of one: `perGroup` best sellers from each,
+ * interleaved, each product stamped with its group so the tabs filter by collection rather than
+ * by tag. Laminates needs it at launch: with no sales history BEST_SELLING is arbitrary, and the
+ * first 24 of /collections/laminates were all digital prints. Keyed by the shelf's handle.
+ */
+const MIXES = {
+  laminates: LAMINATE_TYPES.slice(0, 6).map((t) => [t.title, t.handle]),
+};
+
+async function getMixedProducts(groups, first) {
+  const perGroup = Math.ceil(first / groups.length);
+  const lists = await Promise.all(
+    groups.map(async ([label, h]) =>
+      (await getCollectionProducts(h, perGroup)).map((p) => ({ ...p, shelfGroup: label }))
+    )
+  );
+  // Round-robin, so "All" opens on one of each type rather than a block of one type.
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < perGroup; i++) {
+    for (const list of lists) {
+      const p = list[i];
+      if (p && !seen.has(p.handle)) {
+        seen.add(p.handle);
+        out.push(p);
+      }
+    }
+  }
+  return { products: out.slice(0, first), tabs: groups.map(([label]) => label).filter((l) => out.some((p) => p.shelfGroup === l)) };
+}
+
 export default async function CategoryProducts({ handle, title, first = 24 }) {
   const category = CATEGORIES.find((c) => c.handle === handle);
   if (!category) return null;
@@ -24,6 +56,12 @@ export default async function CategoryProducts({ handle, title, first = 24 }) {
   // collection, and two `best-tiles` ids on one document is a duplicate-id bug that breaks the
   // aria-labelledby on whichever one loses.
   const headingId = heading.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+  if (MIXES[handle]) {
+    const { products, tabs } = await getMixedProducts(MIXES[handle], first);
+    if (products.length === 0) return null;
+    return <Shelf {...{ handle, heading, headingId, category, products, tabs }} />;
+  }
 
   const products = await getCollectionProducts(handle, first);
   if (products.length === 0) return null;
@@ -40,11 +78,15 @@ export default async function CategoryProducts({ handle, title, first = 24 }) {
   // rather than left for the customer to find.
   const tabs = looks.filter((look) => products.some((p) => hasTag(p, look)));
 
+  return <Shelf {...{ handle, heading, headingId, category, products, tabs }} />;
+}
+
+function Shelf({ handle, heading, headingId, category, products, tabs }) {
   return (
     // pt because both places this section is used sit under a full-bleed band that owns no outer
     // space -- the WhyMaterial strip above the top-selling shelf, the HelpMeChoose banner above
     // New arrivals. Everything else on the page is pb-only; see ShopByCategory.
-    <section aria-labelledby={headingId} className="container-main pt-6 pb-6">
+    <section aria-labelledby={headingId} className="container-main">
       <div className="mb-5 flex items-baseline justify-between gap-4 lg:mb-6">
         <h2 id={headingId} className="text-xl lg:text-2xl">
           {heading}

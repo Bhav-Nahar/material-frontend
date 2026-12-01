@@ -196,8 +196,10 @@ export default function Navbar({ hideTop, menuData }) {
 
                   menu.columns?.forEach(col => {
                     const title = col.title?.toLowerCase();
-                    const isByStyle = title?.includes("style");
-                    weights.push(isByStyle ? 2.2 : 1); 
+                    // The picture-led column ("Shop by type", the jewelry build's "Shop by style")
+                    // is the wide one, three across -- Lucira's hierarchy.
+                    const isByStyle = /style|type/.test(title ?? "");
+                    weights.push(isByStyle ? 2.6 : 1); 
                   });
 
                   for (let i = 0; i < cardCols; i++) {
@@ -323,49 +325,59 @@ export default function Navbar({ hideTop, menuData }) {
                       {/* TEXT COLUMNS (RESTORED ICON LOGIC) */}
                       {menu.columns?.map((col, i) => {
                         const title = col.title?.toLowerCase();
-                        const isGridCol = title?.includes("style");
+                        /* Lucira's spacing, in three weights (user, 2026-12-02):
+                             - the MAIN column (type): 48px swatches, three across, a 72px row pitch;
+                             - a swatch column (colour): 24px chips in a list, 40px pitch;
+                             - a text column (finish, thickness, size): words only, 40px pitch.
+                           Nothing touches: the air between rows is what makes 30 links scannable. */
+                        const isGridCol = /style|type/.test(title ?? "");
+                        const hasPics = col.type === "icon";
 
                         return (
-                          <div key={i} className={cn(isGridCol && "col-span-1")}>
-                            <h4 className="mb-6 font-semibold text-base leading-none text-black uppercase">
+                          <div key={i} className={cn(isGridCol && "pr-10")}>
+                            <h4 className="mb-5 text-sm font-semibold uppercase leading-none tracking-wide text-black">
                               {col.title}
                             </h4>
 
                             <ul className={cn(
-                              "text-[13px] font-medium text-zinc-500",
-                              isGridCol ? "grid grid-cols-2 gap-x-8 gap-y-4" : "space-y-5"
+                              "font-medium text-zinc-500",
+                              isGridCol ? "grid grid-cols-3 gap-x-6 gap-y-6" : "space-y-4"
                             )}>
                               {col.items.map((item, j) => {
                                 const isArticle = item.href?.includes("/blogs/") || item.href?.includes("/pages/");
+                                const pic = !isArticle && hasPics && (item.menuIcon || item.megaMenuImage || item.icon);
                                 return (
-                                  <li key={j} className={cn(
-                                    "hover:text-black transition-colors",
-                                    !isArticle && (item.menuIcon || item.megaMenuImage || (col.type === "icon" && item.icon))
-                                      ? "lg:mb-0"
-                                      : ""
-                                  )}>
+                                  <li key={j}>
                                     <Link
                                       href={item.href || "#"}
                                       prefetch={false}
                                       onClick={closeMenu}
-                                      className={cn(
-                                        "flex items-center gap-3 group",
-                                        isArticle && "py-0.5"
-                                      )}
+                                      className={cn("group flex items-center", isGridCol ? "gap-3.5" : "gap-3")}
                                     >
-                                      {(!isArticle && (item.menuIcon || item.megaMenuImage || (col.type === "icon" && item.icon))) ? (
-                                        <div className="relative h-16 w-16 shrink-0 flex items-center justify-center overflow-hidden rounded-full transition-all">
+                                      {/* Decorative -- the label beside it names the link. Studio shots
+                                          are cropped in on the sheet (item.zoom). */}
+                                      {pic ? (
+                                        <span
+                                          className={cn(
+                                            "relative shrink-0 overflow-hidden rounded-sm bg-line ring-1 ring-line",
+                                            isGridCol ? "h-12 w-12" : "h-6 w-6"
+                                          )}
+                                        >
                                           <Image
-                                            src={item.menuIcon || item.megaMenuImage || item.icon}
-                                            alt={item.label}
+                                            src={pic}
+                                            alt=""
                                             fill
+                                            sizes={isGridCol ? "48px" : "24px"}
                                             loading="lazy"
-                                            className="object-contain p-1 transition-opacity duration-300"
+                                            className={cn(
+                                              "object-cover transition-transform duration-500",
+                                              item.zoom ? "origin-[44%_50%] scale-[2.8] group-hover:scale-[3]" : "group-hover:scale-110"
+                                            )}
                                           />
-                                        </div>
+                                        </span>
                                       ) : null}
 
-                                      <span className="text-base font-medium text-zinc-900 group-hover:text-primary transition-colors">{item.label}</span>
+                                      <span className="text-sm text-zinc-900 transition-colors group-hover:text-primary">{item.label}</span>
                                     </Link>
                                   </li>
                                 );

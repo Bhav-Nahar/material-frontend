@@ -108,6 +108,37 @@ export async function getRatings() {
 }
 
 /**
+ * The shop's best recent reviews, for the homepage strip. The SAME cached request as getRatings
+ * (identical URL, so Next serves it from one fetch), run through the same summarize() the PDP uses
+ * -- published and visible only.
+ *
+ * Shown: 4 and 5 stars with something written. The strip is a highlight reel by design and the
+ * heading says "from N reviews" with the TRUE count and average across every rating, so the
+ * selection is not passed off as the whole picture.
+ *
+ * Our own end-to-end test reviews are left out by their wording ("test review", "please delete").
+ * They should be deleted in Judge.me; this only stops them reaching the homepage if they are not.
+ */
+const TEST_REVIEW = /\btest review\b|please delete|delete me/i;
+
+export async function getStoreReviews(limit = 8) {
+  if (!reviewsEnabled()) return null;
+  try {
+    const { reviews } = await judgeme("reviews", { per_page: 100 }, 3600);
+    const real = (reviews ?? []).filter((r) => !TEST_REVIEW.test(`${r.title ?? ""} ${r.reviewer?.name ?? ""} ${r.body ?? ""}`));
+    const summary = summarize(real);
+    return {
+      count: summary.count,
+      average: summary.average,
+      reviews: summary.reviews.filter((r) => r.rating >= 4 && r.body).slice(0, limit),
+    };
+  } catch (err) {
+    console.warn("[store reviews]", err.message);
+    return null;
+  }
+}
+
+/**
  * Ratings onto card products, non-destructively. Every product gets a `rating` key -- `{count,
  * average}` or null -- so a card never has to ask whether the field exists.
  *
@@ -271,6 +302,9 @@ export function summarize(reviews) {
       // an order was matched -- printing a "Verified purchase" badge against any other value would
       // be putting the shop's word behind something judge.me did not say.
       verified: r.verified === "buyer",
+      // Which product it is about -- the PDP ignores these, the homepage's review strip links them.
+      productTitle: r.product_title?.trim() || "",
+      productHandle: r.product_handle?.trim() || "",
       // BOTH SIZES, because the two places these appear want different ones (user, 2026-09-05).
       // `compact` is judge.me's thumbnail -- right for an 80px tile in the strip, and far too small
       // for the overlay, where it was painting a ~170px snapshot into a 660px panel and had nothing

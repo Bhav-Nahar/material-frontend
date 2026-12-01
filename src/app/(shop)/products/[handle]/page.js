@@ -7,7 +7,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ProductReviews from "@/components/product/ProductReviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import HomeFaqs from "@/components/home/HomeFaqs";
-import ShopByCategory from "@/components/home/ShopByCategory";
+import ShopByType from "@/components/home/ShopByType";
 import WhyMaterial from "@/components/home/WhyMaterial";
 import ProductPage from "./ProductPage";
 
@@ -166,7 +166,7 @@ export default async function Page({ params }) {
           `list` still says "rail:related" on purpose -- it is an analytics series with history
           behind it, and renaming it to match the markup would split the funnel in two. */}
       {related.length > 0 && (
-        <section className="container-main mt-6 lg:mt-8">
+        <section className="container-main mt-6 lg:mt-10">
           <h2 className="font-display text-lg tracking-[-0.02em] lg:text-xl">
             More from {product.collection?.title ?? product.category}
           </h2>
@@ -192,15 +192,15 @@ export default async function Page({ params }) {
           runs, under a heading that suits a product page. It cannot be empty (the categories are
           static) and it cannot lie (nothing here claims a product exists). When the catalogue grows,
           the rail above starts filling and this becomes the second way out rather than the only one. */}
-      <div className="mt-6 lg:mt-8">
-        <ShopByCategory title="Explore our range" />
+      <div className="mt-6 lg:mt-10">
+        <ShopByType title="Explore our range" />
       </div>
 
       {/* The questions a tile buyer asks before paying -- quantities, freight, breakage, returns.
           The SAME list as the homepage: they are the same questions, and a second hand-maintained
           copy would be the one that goes stale. Zero JavaScript (<details>), so a long PDP pays
           nothing for it. */}
-      <div className="mt-6 lg:mt-8">
+      <div className="mt-6 lg:mt-10">
         <HomeFaqs />
       </div>
 

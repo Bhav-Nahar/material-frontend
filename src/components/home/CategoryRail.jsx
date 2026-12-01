@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORIES } from "@/data/catalog";
+import { getTypes } from "./ShopByType";
+
+// Labels for an 84px tile: one short word each, so no name wraps to three lines.
+const SHORT = { "Fluted, Linen & Fabric": "Fluted", "Solid Colour": "Solid colour", "Digital Print": "Digital print" };
 
 /**
  * Mobile content rail above the hero — the jewelry build's MobileCategorySlider, in Material's
@@ -11,8 +15,16 @@ import { CATEGORIES } from "@/data/catalog";
  *
  * ponytail: plain CSS overflow scroll, no carousel library. Add snap/arrows only if asked.
  */
-export default function CategoryRail() {
-  if (CATEGORIES.length === 0) return null;
+export default async function CategoryRail() {
+  // Laminates only at launch (user, 2026-12-02): "All laminates" first, then every type, with the
+  // same live studio photo Shop by type picks -- not the old Tiles / Laminates / Wallpaper trio.
+  const all = CATEGORIES.find((c) => c.handle === "laminates");
+  const types = (await getTypes()).filter((t) => t.count > 0 && t.image);
+  const items = [
+    ...(all ? [{ title: "All laminates", handle: all.handle, image: all.image }] : []),
+    ...types.map((t) => ({ title: SHORT[t.title] ?? t.title, handle: t.handle, image: t.image, zoom: true })),
+  ];
+  if (items.length === 0) return null;
 
   return (
     <nav aria-label="Shop by category" className="block border-b border-line py-3 lg:hidden">
@@ -21,8 +33,8 @@ export default function CategoryRail() {
           header and the sections below it at tablet widths. The negative inset lets the row
           scroll edge to edge while the first swatch still lines up with the gutter. */}
       <ul className="container-main flex gap-3 overflow-x-auto no-scrollbar touch-pan-x">
-        {CATEGORIES.map((category) => (
-          <li key={category.handle} className="w-[84px] shrink-0">
+        {items.map((category) => (
+          <li key={category.handle} className="w-[76px] shrink-0">
             <Link
               href={`/collections/${category.handle}`}
               prefetch={false}
@@ -33,8 +45,8 @@ export default function CategoryRail() {
                   src={category.image}
                   alt=""
                   fill
-                  sizes="84px"
-                  className="object-cover"
+                  sizes="76px"
+                  className={category.zoom ? "origin-[44%_50%] scale-[2.8] object-cover" : "object-cover"}
                 />
               </span>
               <span className="text-center text-xs leading-tight text-ink">

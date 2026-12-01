@@ -16,7 +16,7 @@ export default async function Guides({ limit = 4 }) {
   if (articles.length === 0) return null;
 
   return (
-    <section aria-labelledby="home-guides" className="container-main pb-6">
+    <section aria-labelledby="home-guides" className="container-main">
       <div className="mb-6 flex items-end justify-between lg:mb-8">
         <h2 id="home-guides" className="text-xl lg:text-2xl">
           Guides
