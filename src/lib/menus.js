@@ -52,6 +52,8 @@ export function transformMenuData(shopifyMenuItems) {
       layout: layout,
       mobileBanner: getFileUrl(getMetafield(metafields, "custom", "mobile_menu_banner_image")),
       menuIcon: menuIcon,
+      // A studio shot (sheet against a wall) to be cropped in on -- set by scripts/generate-menu.mjs.
+      zoom: Boolean(item.zoom),
     };
 
     if (menuType === "mega") {
@@ -117,6 +119,7 @@ export function transformMenuData(shopifyMenuItems) {
                     icon: getFileUrl(getMetafield(sub.resource?.metafields?.nodes || [], "custom", "icon")),
                     megaMenuImage: getFileUrl(getMetafield(sub.resource?.metafields?.nodes || [], "custom", "mega_menu_image")),
                     menuIcon: getFileUrl(getMetafield(sub.resource?.metafields?.nodes || [], "custom", "menu_links_image_icon")) || sub.resource?.image?.url,
+                    zoom: Boolean(sub.zoom),
                 }));
 
                 // A column renders as icons only if its items actually HAVE icons. The jewelry

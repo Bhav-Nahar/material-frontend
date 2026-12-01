@@ -5,161 +5,9 @@
       "handle": "main-menu-official",
       "items": [
         {
-          "title": "Tiles",
-          "url": "https://texturehouse.in/collections/tiles",
-          "resource": {
-            "__typename": "Collection",
-            "handle": "tiles",
-            "productsCount": null,
-            "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/tiles.png?v=1786039457"
-            },
-            "metafields": {
-              "nodes": []
-            }
-          },
-          "items": [
-            {
-              "title": "Shop by room",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "Bathroom",
-                  "url": "https://texturehouse.in/collections/tiles?room=bathroom",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Kitchen",
-                  "url": "https://texturehouse.in/collections/tiles?room=kitchen",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Living room",
-                  "url": "https://texturehouse.in/collections/tiles?room=living",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Balcony",
-                  "url": "https://texturehouse.in/collections/tiles?room=balcony",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Outdoor",
-                  "url": "https://texturehouse.in/collections/tiles?room=outdoor",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            },
-            {
-              "title": "Shop by look",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "Marble",
-                  "url": "https://texturehouse.in/collections/tiles?look=marble",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Cement",
-                  "url": "https://texturehouse.in/collections/tiles?look=cement",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Wood-look",
-                  "url": "https://texturehouse.in/collections/tiles?look=wood",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Terrazzo",
-                  "url": "https://texturehouse.in/collections/tiles?look=terrazzo",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Zellige",
-                  "url": "https://texturehouse.in/collections/tiles?look=zellige",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            },
-            {
-              "title": "Shop by finish",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "Matte",
-                  "url": "https://texturehouse.in/collections/tiles?finish=matte",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Glossy",
-                  "url": "https://texturehouse.in/collections/tiles?finish=glossy",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Textured",
-                  "url": "https://texturehouse.in/collections/tiles?finish=textured",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Anti-skid",
-                  "url": "https://texturehouse.in/collections/tiles?slip=r11",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            },
-            {
-              "title": "Shop by size",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "300 × 600 mm",
-                  "url": "https://texturehouse.in/collections/tiles?size=300x600",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "600 × 600 mm",
-                  "url": "https://texturehouse.in/collections/tiles?size=600x600",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "800 × 800 mm",
-                  "url": "https://texturehouse.in/collections/tiles?size=800x800",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "1200 × 600 mm",
-                  "url": "https://texturehouse.in/collections/tiles?size=1200x600",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Laminates",
-          "url": "https://texturehouse.in/collections/laminates",
+          "title": "All Laminates",
+          "url": "https://material.in/collections/laminates",
+          "zoom": false,
           "resource": {
             "__typename": "Collection",
             "handle": "laminates",
@@ -173,82 +21,382 @@
           },
           "items": [
             {
-              "title": "Shop by look",
-              "url": "https://texturehouse.in#",
+              "title": "Shop by type",
+              "url": "https://material.in#",
               "resource": null,
               "items": [
                 {
-                  "title": "Woodgrain",
-                  "url": "https://texturehouse.in/collections/laminates?look=woodgrain",
-                  "resource": null,
+                  "title": "Solid colour",
+                  "url": "https://material.in/collections/solid-colour-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_77e826f1-3b64-414f-94a0-6ba01eec5e67.jpg?v=1793381217"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 },
                 {
-                  "title": "Solid colour",
-                  "url": "https://texturehouse.in/collections/laminates?look=solid",
-                  "resource": null,
+                  "title": "Acrylic",
+                  "url": "https://material.in/collections/acrylic-laminate",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_bd66b31a-a463-48d9-bb19-bbf25152c1e8.jpg?v=1795672883"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Polymer",
+                  "url": "https://material.in/collections/polymer-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_ad965fc8-f145-4c6e-a23c-5bc89d1720f9.jpg?v=1795117592"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Leather",
+                  "url": "https://material.in/collections/leather-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_faa1452a-ef16-4e59-a9f4-71ef9ab656ac.jpg?v=1793651078"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "ASA",
+                  "url": "https://material.in/collections/asa-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_1e91a9eb-bdaf-4e37-8bed-517a27e19d5a.jpg?v=1794913355"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Digital print",
+                  "url": "https://material.in/collections/digital-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_87b16317-b04f-4105-9fbf-32ef9e86ebfb.jpg?v=1795771774"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 },
                 {
                   "title": "Fluted",
-                  "url": "https://texturehouse.in/collections/laminates?look=fluted",
-                  "resource": null,
+                  "url": "https://material.in/collections/fluted-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_8491babb-49d4-476b-aef7-248666c4fcef.jpg?v=1794899342"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 },
                 {
-                  "title": "Stone-look",
-                  "url": "https://texturehouse.in/collections/laminates?look=stone",
-                  "resource": null,
+                  "title": "Linen",
+                  "url": "https://material.in/collections/linen-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_d7b4bb32-08f9-4e79-aa41-fe5d815e6de2.jpg?v=1794901048"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Fabric",
+                  "url": "https://material.in/collections/fabric-laminates",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_bca48d50-8a03-42cc-9e07-aa8af403fd23.jpg?v=1795676620"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 }
               ]
             },
             {
               "title": "Shop by finish",
-              "url": "https://texturehouse.in#",
+              "url": "https://material.in#",
               "resource": null,
               "items": [
                 {
                   "title": "Matte",
-                  "url": "https://texturehouse.in/collections/laminates?finish=matte",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Matte&filter.v.m.custom.finish=Matt",
                   "resource": null,
+                  "zoom": false,
                   "items": []
                 },
                 {
                   "title": "Gloss",
-                  "url": "https://texturehouse.in/collections/laminates?finish=gloss",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Gloss",
                   "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "High gloss",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=High+Gloss&filter.v.m.custom.finish=Mirror+Tuff+Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Suede & soft touch",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Suede&filter.v.m.custom.finish=Soft+Matt&filter.v.m.custom.finish=Velvet+Matt&filter.v.m.custom.finish=Silky",
+                  "resource": null,
+                  "zoom": false,
                   "items": []
                 },
                 {
                   "title": "Textured",
-                  "url": "https://texturehouse.in/collections/laminates?finish=textured",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Texture&filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.finish=Textured+Wood&filter.v.m.custom.finish=Textured+Stone",
                   "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Woodgrain",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Metallic",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Metallic&filter.v.m.custom.finish=Metallic+Matt&filter.v.m.custom.finish=Metallic+Gloss",
+                  "resource": null,
+                  "zoom": false,
                   "items": []
                 }
               ]
             },
             {
-              "title": "Shop by use",
-              "url": "https://texturehouse.in#",
+              "title": "Shop by colour",
+              "url": "https://material.in#",
               "resource": null,
               "items": [
                 {
-                  "title": "Wardrobe",
-                  "url": "https://texturehouse.in/collections/laminates?use=wardrobe",
-                  "resource": null,
+                  "title": "Grey",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio.jpg?v=1793380898"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 },
                 {
-                  "title": "Kitchen shutters",
-                  "url": "https://texturehouse.in/collections/laminates?use=kitchen",
-                  "resource": null,
+                  "title": "Brown",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1793381196"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
                   "items": []
                 },
                 {
-                  "title": "Wall panelling",
-                  "url": "https://texturehouse.in/collections/laminates?use=wall",
+                  "title": "Beige",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1793275725"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_14112d63-b429-4385-9e23-a41209dc5c84.jpg?v=1793381217"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1793274627"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1793381189"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_d69dce92-46bd-4e53-be5c-ae904f9f463f.jpg?v=1793381215"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1793275757"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=1.0",
                   "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "1.2 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=1.2",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "1.5 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=1.5",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "1.8 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=1.8",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "10 × 4 ft",
+                  "url": "https://material.in/collections/laminates?filter.v.option.size=10X4",
+                  "resource": null,
+                  "zoom": false,
                   "items": []
                 }
               ]
@@ -256,86 +404,16 @@
           ]
         },
         {
-          "title": "Wallpaper",
-          "url": "https://texturehouse.in/collections/wallpaper",
+          "title": "Solid Colour",
+          "url": "https://material.in/collections/solid-colour-laminates",
+          "zoom": true,
           "resource": {
             "__typename": "Collection",
-            "handle": "wallpaper",
+            "handle": "solid-colour-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/wallpaper.png?v=1786039458"
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1793381216"
             },
-            "metafields": {
-              "nodes": []
-            }
-          },
-          "items": [
-            {
-              "title": "Shop by room",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "Bedroom",
-                  "url": "https://texturehouse.in/collections/wallpaper?room=bedroom",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Living room",
-                  "url": "https://texturehouse.in/collections/wallpaper?room=living",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Children's room",
-                  "url": "https://texturehouse.in/collections/wallpaper?room=kids",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            },
-            {
-              "title": "Shop by pattern",
-              "url": "https://texturehouse.in#",
-              "resource": null,
-              "items": [
-                {
-                  "title": "Plain and textured",
-                  "url": "https://texturehouse.in/collections/wallpaper?pattern=plain",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Floral",
-                  "url": "https://texturehouse.in/collections/wallpaper?pattern=floral",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Geometric",
-                  "url": "https://texturehouse.in/collections/wallpaper?pattern=geometric",
-                  "resource": null,
-                  "items": []
-                },
-                {
-                  "title": "Mural",
-                  "url": "https://texturehouse.in/collections/wallpaper?pattern=mural",
-                  "resource": null,
-                  "items": []
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Stone",
-          "url": "https://texturehouse.in/collections/stone",
-          "resource": {
-            "__typename": "Collection",
-            "handle": "stone",
-            "productsCount": null,
-            "image": null,
             "metafields": {
               "nodes": []
             }
@@ -343,13 +421,16 @@
           "items": []
         },
         {
-          "title": "Wood",
-          "url": "https://texturehouse.in/collections/wood",
+          "title": "Acrylic",
+          "url": "https://material.in/collections/acrylic-laminate",
+          "zoom": true,
           "resource": {
             "__typename": "Collection",
-            "handle": "wood",
+            "handle": "acrylic-laminate",
             "productsCount": null,
-            "image": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_961d5f32-99bc-4dbb-b0ce-ffedc0ba5d4b.jpg?v=1795672883"
+            },
             "metafields": {
               "nodes": []
             }
@@ -357,13 +438,84 @@
           "items": []
         },
         {
-          "title": "Hardware",
-          "url": "https://texturehouse.in/collections/hardware",
+          "title": "Polymer",
+          "url": "https://material.in/collections/polymer-laminates",
+          "zoom": true,
           "resource": {
             "__typename": "Collection",
-            "handle": "hardware",
+            "handle": "polymer-laminates",
             "productsCount": null,
-            "image": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_bb89efd7-9140-49c4-bbfb-1c29311b80eb.jpg?v=1795117591"
+            },
+            "metafields": {
+              "nodes": []
+            }
+          },
+          "items": []
+        },
+        {
+          "title": "Leather",
+          "url": "https://material.in/collections/leather-laminates",
+          "zoom": true,
+          "resource": {
+            "__typename": "Collection",
+            "handle": "leather-laminates",
+            "productsCount": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_9230111a-688f-42ee-8045-132cf64b4803.jpg?v=1793651078"
+            },
+            "metafields": {
+              "nodes": []
+            }
+          },
+          "items": []
+        },
+        {
+          "title": "ASA",
+          "url": "https://material.in/collections/asa-laminates",
+          "zoom": true,
+          "resource": {
+            "__typename": "Collection",
+            "handle": "asa-laminates",
+            "productsCount": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_9e6c1295-fc47-4050-99ad-d6ae63ef5773.jpg?v=1794913354"
+            },
+            "metafields": {
+              "nodes": []
+            }
+          },
+          "items": []
+        },
+        {
+          "title": "Digital Print",
+          "url": "https://material.in/collections/digital-laminates",
+          "zoom": true,
+          "resource": {
+            "__typename": "Collection",
+            "handle": "digital-laminates",
+            "productsCount": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_b042e0dc-a686-4cc1-ba4d-6d84bda0e802.jpg?v=1795771773"
+            },
+            "metafields": {
+              "nodes": []
+            }
+          },
+          "items": []
+        },
+        {
+          "title": "Panels",
+          "url": "https://material.in/collections/panels",
+          "zoom": true,
+          "resource": {
+            "__typename": "Collection",
+            "handle": "panels",
+            "productsCount": null,
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/studio_a324220c-7265-440b-a6df-05029b6a5006.jpg?v=1796142504"
+            },
             "metafields": {
               "nodes": []
             }

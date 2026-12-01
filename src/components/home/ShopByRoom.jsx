@@ -1,79 +1,112 @@
-import { CATEGORIES, LOOK_IMAGES, ROOM_PICKS } from "@/data/catalog";
-import { getMenu, transformMenuData } from "@/lib/menus";
+import { PRODUCT_FIELDS, mapProducts, storefront } from "@/lib/products";
 import ShopByRoomPicker from "./ShopByRoomPicker";
 
 /**
- * Shop by room. The one cut on this page that goes ACROSS materials rather than slicing the same
- * three again -- nobody wakes up wanting laminate, they wake up doing their bathroom.
+ * Shop by room -- laminates, shown IN the room (user, 2026-12-02).
  *
- * Material Depot's "Start With a room end with a masterpiece" arrangement: the room is a selector,
- * not a link, and choosing one swaps a row of picks beneath it. Their headline keeps the
- * exclamation mark; §18 does not, so ours is "Shop by room".
+ * WHY NOT THE APPLICATION FILTER. custom.application looked like the obvious source, but every
+ * laminate carries every value (all 653 are Kitchen AND Bedroom AND Bathroom AND ...), so a "Kitchen"
+ * filter returns the whole catalogue and every room would show the same row. Measured 2026-12-02.
  *
- * Two sources, deliberately:
- *   - WHICH ROOMS EXIST comes from the menu's own "Shop by room" columns, so it cannot drift from
- *     the nav. Tiles contributes five, wallpaper three, overlapping on Living room; laminates has
- *     none (its equivalent column is "Shop by use").
- *   - WHAT SITS UNDER EACH ROOM comes from ROOM_PICKS, because it cannot be derived. The menu knows
- *     "bathroom" and "anti-skid" both exist and nothing more; only a person knows they go together.
- *     Deriving it instead -- every look of every category serving the room -- was the first thing I
- *     tried, and it gives all five tile rooms an identical row, which makes the selector look
- *     broken rather than useful.
+ * WHAT IS TRUE PER ROOM is the photography: most laminates come with rendered room shots, and the
+ * alt text names the room ("... – kitchen", "... – wardrobe", "... – tv unit", "... – bathroom").
+ * So a room here is "rooms finished in our laminates", each card that room in ONE real laminate,
+ * linking to that laminate. Nothing is curated by hand, and a room with no shots drops out.
+ *
+ * ONE request (see SOURCES), cached a day like the rest of the page.
  */
-export default async function ShopByRoom() {
-  const menu = transformMenuData(await getMenu());
+const ROOMS = [
+  { slug: "kitchen", label: "Kitchen", match: /kitchen$/i },
+  { slug: "wardrobe", label: "Wardrobe", match: /wardrobe$/i },
+  { slug: "tv-unit", label: "TV unit", match: /tv unit$/i },
+  { slug: "bathroom", label: "Bathroom", match: /bathroom$/i },
+];
 
-  const rooms = [];
-  for (const item of menu) {
-    for (const column of item.columns ?? []) {
-      if (!/room/i.test(column.title)) continue;
-      for (const sub of column.items) {
-        // The slug is the menu's own ?room= value -- the one the collection page will read.
-        const slug = new URLSearchParams(sub.href.split("?")[1] ?? "").get("room");
-        const picks = ROOM_PICKS[slug];
-        // No picks means nothing to show on selection, so the room is dropped rather than offered.
-        if (!slug || !picks?.length || rooms.some((r) => r.slug === slug)) continue;
+// Six per room: a phone swipes through them, a desktop shows the first four in a row.
+const PER_ROOM = 6;
 
-        rooms.push({
-          slug,
-          label: sub.label,
-          picks: picks.map(decorate),
-        });
+// One aliased request, one alias per type collection -- NOT the laminates collection's best
+// sellers: with no sales history yet that order is catalogue order, and its first 250 hold only
+// acrylic and ASA room shots, so every room came out as the same two kinds. Per collection, the kind
+// is also known for certain rather than guessed from a title.
+const SOURCES = [
+  ["acrylic-laminate", "Acrylic"],
+  ["asa-laminates", "ASA"],
+  ["polymer-laminates", "Polymer"],
+  ["solid-colour-laminates", "Solid colour"],
+];
+
+const QUERY = `
+  query ShopByRoom {
+    ${SOURCES.map(
+      ([handle], i) => `s${i}: collection(handle: "${handle}") {
+      products(first: 24, sortKey: BEST_SELLING) {
+        nodes {
+          ${PRODUCT_FIELDS}
+          roomShots: images(first: 12) { nodes { url altText } }
+        }
       }
-    }
+    }`
+    ).join("\n")}
   }
+`;
 
+/** The title without its code and size tail: "Deep Steel Blue AL0099 8 ft x 4 ft ..." -> "Deep Steel Blue". */
+const shortName = (title) => (title ?? "").split(/\s+[A-Z]{1,4}\d{2,}/)[0].trim() || title;
+
+async function getRooms() {
+  const data = await storefront("ShopByRoom", QUERY, {});
+  const sources = SOURCES.map(([, kind], i) => {
+    const nodes = data?.[`s${i}`]?.products?.nodes ?? [];
+    const cards = mapProducts(nodes);
+    return nodes.map((node, j) => ({ node, card: cards[j], kind }));
+  });
+
+  return ROOMS.map((room) => {
+    // One queue per kind, dealt round-robin, so a row mixes acrylic, ASA, polymer and solid colour.
+    const queues = sources.map((items) =>
+      items
+        .map(({ node, card, kind }) => {
+          const shot = node.roomShots?.nodes?.find((img) => room.match.test((img.altText ?? "").trim()));
+          return shot ? { ...card, kind, roomImage: shot.url } : null;
+        })
+        .filter(Boolean)
+    );
+    const picks = [];
+    while (picks.length < PER_ROOM && queues.some((q) => q.length)) {
+      for (const q of queues) if (q.length && picks.length < PER_ROOM) picks.push(q.shift());
+    }
+
+    return {
+      slug: room.slug,
+      label: room.label,
+      picks: picks.map((p) => ({
+        handle: p.handle,
+        title: shortName(p.title),
+        type: p.kind,
+        price: p.price,
+        unit: p.unit,
+        image: p.roomImage,
+      })),
+    };
+  }).filter((room) => room.picks.length > 0);
+}
+
+export default async function ShopByRoom() {
+  const rooms = await getRooms();
   if (rooms.length === 0) return null;
 
   return (
-    <section aria-labelledby="shop-by-room" className="container-main pb-6">
-      <h2 id="shop-by-room" className="mb-6 text-xl lg:mb-8 lg:text-2xl">
-        Shop by room
-      </h2>
+    <section aria-labelledby="shop-by-room" className="container-main">
+      {/* Centred over a subtitle, matching Shop by type -- the two are the page's two ways in. */}
+      <div className="mb-5 text-center lg:mb-8">
+        <h2 id="shop-by-room" className="text-xl lg:text-3xl">
+          Shop by room
+        </h2>
+        <p className="mt-1.5 text-sm text-subtle">See a laminate in the room before you pick it</p>
+      </div>
 
       <ShopByRoomPicker rooms={rooms} />
     </section>
   );
-}
-
-/**
- * A pick's category and its photo, both read off the collection its href points at.
- *
- * The CATEGORY is the point of this section and used to be invisible: a row reading "Backsplash
- * tiles / Kitchen shutters / Woodgrain laminates" spans all three materials, which is the one thing
- * Shop by room does that Shop by category cannot, and nothing on the card said so. It is an eyebrow
- * now.
- *
- * The photo falls back to the CATEGORY's rather than rotating -- a laminate photo under "Woodgrain
- * laminates" is true, where one under "Zellige wall tiles" would not be.
- */
-function decorate(pick) {
-  const handle = pick.href.split("?")[0].replace("/collections/", "");
-  const category = CATEGORIES.find((c) => c.handle === handle);
-
-  return {
-    ...pick,
-    material: category?.title ?? null,
-    image: LOOK_IMAGES[pick.label] ?? category?.image ?? CATEGORIES[0].image,
-  };
 }

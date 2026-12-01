@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useHasMounted } from "@/hooks/useHasMounted";
-import { clearRecentlyViewed } from "@/redux/features/recentlyViewed/recentlyViewedSlice";
+import { clearRecentlyViewed, selectRecentlyViewed } from "@/redux/features/recentlyViewed/recentlyViewedSlice";
 import { formatPrice } from "@/utils/formatPrice";
 
 /**
@@ -27,7 +27,7 @@ export default function RecentlyViewedStrip({ exclude = null, className = "" }) 
   const dispatch = useDispatch();
   const hasMounted = useHasMounted();
   const rehydrated = useSelector((state) => state._persist?.rehydrated);
-  const trail = useSelector((state) => state.recentlyViewed.products);
+  const trail = useSelector(selectRecentlyViewed);
   const rail = useRef(null);
 
   const products = trail.filter((p) => p.handle !== exclude);

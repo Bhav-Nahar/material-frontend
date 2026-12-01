@@ -27,7 +27,12 @@ export default function CategoryProductTabs({ products, tabs = [] }) {
   const shown =
     active === ALL
       ? products
-      : products.filter((p) => (p.tags ?? []).some((t) => t.toLowerCase() === active.toLowerCase()));
+      : products.filter(
+          (p) =>
+            // A mixed shelf stamps each product with the collection it came from; that is the tab.
+            p.shelfGroup === active ||
+            (!p.shelfGroup && (p.tags ?? []).some((t) => t.toLowerCase() === active.toLowerCase()))
+        );
 
   return (
     <div>

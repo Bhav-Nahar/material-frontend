@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { addRecentlyViewed } from "@/redux/features/recentlyViewed/recentlyViewedSlice";
+import { addRecentlyViewed, selectRecentlyViewed } from "@/redux/features/recentlyViewed/recentlyViewedSlice";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { toCardProduct } from "@/lib/product";
 import ProductRail from "./ProductRail";
@@ -33,11 +33,11 @@ import ProductRail from "./ProductRail";
  * leave out, and the trail shown whole under its own `title`. A first-time visitor has no trail, so
  * the section is simply absent for them.
  */
-export default function RecentlyViewed({ product = null, title = "Recently viewed", className = "mt-6 lg:mt-8" }) {
+export default function RecentlyViewed({ product = null, title = "Recently viewed", className = "mt-6 lg:mt-10" }) {
   const dispatch = useDispatch();
   const hasMounted = useHasMounted();
   const rehydrated = useSelector((state) => state._persist?.rehydrated);
-  const products = useSelector((state) => state.recentlyViewed.products);
+  const products = useSelector(selectRecentlyViewed);
 
   useEffect(() => {
     if (rehydrated && product) dispatch(addRecentlyViewed(toCardProduct(product)));
