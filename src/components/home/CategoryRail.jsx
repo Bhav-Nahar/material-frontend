@@ -32,7 +32,12 @@ export default async function CategoryRail() {
           (clamp(1rem, 3vw, 2.5rem)), so a fixed 16px here left the rail 7px outboard of the
           header and the sections below it at tablet widths. The negative inset lets the row
           scroll edge to edge while the first swatch still lines up with the gutter. */}
-      <ul className="container-main flex gap-3 overflow-x-auto no-scrollbar touch-pan-x">
+      {/* NO touch-pan-x (user, 2026-12-02: the page "would not scroll" with a thumb on this row).
+          touch-action: pan-x tells the browser a finger here may ONLY pan sideways, so a vertical
+          swipe that starts on the rail scrolls nothing. Default touch-action lets the browser pick
+          the axis from the gesture. overflow-y-clip keeps the row from being a vertical scroll
+          port at all. Same recipe on every sideways row -- see ProductRail. */}
+      <ul className="container-main flex gap-3 overflow-x-auto overflow-y-clip no-scrollbar">
         {items.map((category) => (
           <li key={category.handle} className="w-[76px] shrink-0">
             <Link

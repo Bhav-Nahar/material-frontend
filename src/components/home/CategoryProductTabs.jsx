@@ -37,7 +37,7 @@ export default function CategoryProductTabs({ products, tabs = [] }) {
   return (
     <div>
       {options.length > 0 && (
-        <div className="mb-6 flex gap-6 overflow-x-auto no-scrollbar border-b border-line lg:mb-8 lg:gap-8">
+        <div className="mb-6 flex gap-6 overflow-x-auto overflow-y-clip no-scrollbar border-b border-line lg:mb-8 lg:gap-8">
           {options.map((tab) => (
             <button
               key={tab}

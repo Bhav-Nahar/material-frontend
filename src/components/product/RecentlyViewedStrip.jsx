@@ -75,7 +75,7 @@ export default function RecentlyViewedStrip({ exclude = null, className = "" }) 
 
       <ul
         ref={rail}
-        className="no-scrollbar -mx-4 mt-3.5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 lg:-mx-0 lg:gap-4 lg:px-0"
+        className="no-scrollbar -mx-4 mt-3.5 flex snap-x snap-proximity gap-3 overflow-x-auto overflow-y-clip px-4 lg:-mx-0 lg:gap-4 lg:px-0"
       >
         {products.map((p) => (
           <li key={p.handle} className="w-[38%] shrink-0 snap-start sm:w-[24%] lg:w-[17%] xl:w-[14%]">

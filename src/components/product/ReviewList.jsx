@@ -73,7 +73,7 @@ export default function ReviewList({ reviews, distribution }) {
           photo chip this row is wider than 390px, and a stack of chip rows pushes the first review
           off the screen. no-scrollbar is the site's own utility -- see globals.css. */}
       <div
-        className={`no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 ${
+        className={`no-scrollbar -mx-1 flex gap-2 overflow-x-auto overflow-y-clip px-1 pb-1 ${
           filterable ? "" : "hidden"
         }`}
       >

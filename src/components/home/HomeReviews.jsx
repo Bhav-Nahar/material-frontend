@@ -35,7 +35,7 @@ export default async function HomeReviews() {
       </div>
 
       {/* Phone: a sideways row, the next card peeking. Desktop: three across, the rest scroll. */}
-      <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar touch-pan-x lg:gap-5">
+      <ul className="flex snap-x snap-proximity gap-3 overflow-x-auto overflow-y-clip no-scrollbar lg:gap-5">
         {data.reviews.map((r) => (
           <li
             key={r.id}

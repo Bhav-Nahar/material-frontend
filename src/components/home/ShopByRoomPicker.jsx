@@ -23,7 +23,7 @@ export default function ShopByRoomPicker({ rooms }) {
 
   return (
     <div>
-      <ul className="flex justify-start gap-2 overflow-x-auto no-scrollbar touch-pan-x sm:justify-center">
+      <ul className="flex justify-start gap-2 overflow-x-auto overflow-y-clip no-scrollbar sm:justify-center">
         {rooms.map((room) => {
           const isActive = room.slug === active.slug;
           const Icon = ROOM_ICONS[room.slug];
@@ -49,7 +49,7 @@ export default function ShopByRoomPicker({ rooms }) {
       <ul
         key={active.slug}
         aria-label={`Laminates in a ${active.label.toLowerCase()}`}
-        className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar touch-pan-x animate-in fade-in duration-300 lg:mt-7 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible"
+        className="mt-5 flex snap-x snap-proximity gap-3 overflow-x-auto overflow-y-clip no-scrollbar animate-in fade-in duration-300 lg:mt-7 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible"
       >
         {active.picks.map((pick, i) => (
           <li key={pick.handle} className={`w-[72%] shrink-0 snap-start sm:w-[45%] lg:w-auto ${i >= 4 ? "lg:hidden" : ""}`}>
