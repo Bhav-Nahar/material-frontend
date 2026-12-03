@@ -23,5 +23,10 @@
   // No "images" binding on purpose: product photos go through the Shopify CDN loader
   // (next.config.mjs), so Cloudflare Images would bill for resizing Shopify already does.
 
+  // texturehouse.in, created and kept by deploys. www is not a Worker domain: a Cloudflare
+  // Redirect Rule sends it to the bare domain with a 301.
+  "routes": [{ "pattern": "texturehouse.in", "custom_domain": true }],
+  "workers_dev": true,
+
   "observability": { "enabled": true }
 }
