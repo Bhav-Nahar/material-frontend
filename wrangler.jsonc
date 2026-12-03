@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "texture-house-frontend",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+
+  // Lets the cache queue call back into this same Worker to regenerate a page.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "texture-house-frontend" }],
+
+  // Rendered pages for `revalidate`. Create once: npx wrangler r2 bucket create texture-house-frontend-cache
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "texture-house-frontend-cache" }
+  ],
+
+  // Background regeneration of stale pages (open-next.config.ts: doQueue).
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+
+  // No "images" binding on purpose: product photos go through the Shopify CDN loader
+  // (next.config.mjs), so Cloudflare Images would bill for resizing Shopify already does.
+
+  "observability": { "enabled": true }
+}
