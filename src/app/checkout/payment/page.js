@@ -283,8 +283,10 @@ export default function PaymentPage() {
             try {
               const stashed = JSON.parse(window.localStorage.getItem(GTM_PURCHASE_KEY) || "null");
               if (stashed) {
-                stashed.transaction_id = response.razorpay_payment_id;
-                stashed.order_name = done.orderName || "";
+                // The Shopify order number, so GA4's orders line up with Shopify's one for one.
+                // The Razorpay id is kept beside it for reconciling against the gateway.
+                stashed.transaction_id = done.orderName || response.razorpay_payment_id;
+                stashed.payment_id = response.razorpay_payment_id;
                 window.localStorage.setItem(GTM_PURCHASE_KEY, JSON.stringify(stashed));
               }
             } catch {
@@ -376,7 +378,11 @@ export default function PaymentPage() {
         JSON.stringify(
           gtmCheckout({
             items,
-            value: payableNow,
+            // Revenue is the ORDER, not what moved through Razorpay today. On part-COD the advance
+            // is a fraction of it and the balance is collected at the door; reporting the advance
+            // made every part-COD order look like a small one. `amount_paid` keeps the advance.
+            value: orderTotal,
+            amount_paid: payableNow,
             coupon: appliedCoupon?.code,
             affiliation: "Texture House",
             payment_type: paymentMode === "ppcod" ? "Partial COD" : "Razorpay",
@@ -384,7 +390,6 @@ export default function PaymentPage() {
             // goods total, never added. Same arithmetic as the summary above this button.
             tax: gstAmount,
             shipping: unloading.amount,
-            order_total: orderTotal,
           }),
         ),
       );

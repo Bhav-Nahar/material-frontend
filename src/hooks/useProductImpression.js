@@ -1,107 +1,60 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { gtmItem, pushProductImpression } from "@/lib/gtm";
 
 /**
- * productImpression, for the products a customer has ACTUALLY SEEN.
+ * productImpression (GA4 view_item_list), fired when a LIST LOADS -- not when a card is clicked,
+ * and not card-by-card as it scrolls into view.
  *
- * The jewelry build fires one impression event for every product in the listing the moment the data
- * lands -- 48 items on the first page, another 48 on each infinite-scroll fetch, all of them
- * reported as viewed while 44 of them are still a thousand pixels below the fold. Every
- * view-to-click rate computed off that is wrong, and wrong in the direction that makes a bad
- * listing look like a bad product.
+ * Every card registers itself as it mounts. Cards that mount together -- a collection's first
+ * page, a rail, the next infinite-scroll page -- land inside one short window and go out as ONE
+ * event per list. So:
  *
- * So: an IntersectionObserver per card, one shared instance, and a card counts as seen when half
- * of it is in the viewport. Scrolling down fires the next batch as the next row arrives.
+ *   collection / search page load   one event with the first page of products
+ *   infinite scroll fetches more    one event with only the NEW products
+ *   home page load                  one event per rail, each under its own item_list_name
  *
- * BATCHED, not one event per card. A grid row entering the viewport is four cards crossing the
- * threshold within a frame of each other; without the flush timer that is four dataLayer pushes
- * and four tag fires for one scroll. The queue drains 400ms after the last card arrives, so a
- * continuous scroll reports whole rows and a fast flick reports one event, not thirty.
+ * A product is reported once per list per page view. Coming back to the same collection later is
+ * a new page view and reports again, which is what it is.
  *
- * ponytail: threshold only, no dwell timer -- half the card in view is the signal, and a "must
- * remain visible for 1s" rule needs a per-card timer plus cancellation on the way out for an event
- * nobody is measuring engagement time from. Add the timer if impressions ever need to mean
- * attention rather than exposure.
+ * Hooks rather than a push from each page: every listing in this store renders ProductCard with a
+ * `list`, so this is the one place that cannot be forgotten by the next listing someone adds.
  */
 
-const FLUSH_MS = 400;
-const VISIBLE_RATIO = 0.5;
+const FLUSH_MS = 300;
+/** GA4 drops items past 200 in one event. */
+const MAX_ITEMS = 200;
 
-/** handle -> the pending item, so a card re-crossing the threshold cannot queue twice. */
+/** listName -> Map(handle -> item), waiting for the flush. */
 const queue = new Map();
-/** Everything already reported for the current page. Cleared on navigation, below. */
+/** `${list}:${handle}` already reported on this page view. */
 const seen = new Set();
 let flushTimer = null;
-let observer = null;
 let lastPath = "";
-
-/** The DOM node a card registered with, and the payload to send when it is seen. */
-const registry = new WeakMap();
 
 const flush = () => {
   flushTimer = null;
-  if (queue.size === 0) return;
-  const batch = [...queue.values()];
+  for (const [, items] of queue) {
+    const all = [...items.values()].sort((a, b) => a.index - b.index);
+    for (let i = 0; i < all.length; i += MAX_ITEMS) {
+      pushProductImpression(all.slice(i, i + MAX_ITEMS));
+    }
+  }
   queue.clear();
-  // One list name per batch: cards from two different lists cannot be in one batch, because a
-  // rail and a grid are never both crossing the threshold in the same 400ms window on any layout
-  // this store has. If that ever stops being true, group by listName here.
-  pushProductImpression(
-    batch.map((entry, i) => gtmItem(entry.product, i)),
-    batch[0].listName,
-  );
-};
-
-const getObserver = () => {
-  if (observer) return observer;
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const item = registry.get(entry.target);
-        if (!item) continue;
-
-        // A card is reported once per LIST per page. The same product in a grid and in the
-        // "recently viewed" rail below it are two impressions, which is what they are.
-        const key = `${item.listName}:${item.product?.handle}`;
-        if (seen.has(key)) {
-          observer.unobserve(entry.target);
-          continue;
-        }
-        seen.add(key);
-        queue.set(key, item);
-        // Nothing more to learn from this node; a card cannot be impressed twice.
-        observer.unobserve(entry.target);
-      }
-
-      if (queue.size > 0 && flushTimer === null) {
-        flushTimer = setTimeout(flush, FLUSH_MS);
-      }
-    },
-    { threshold: VISIBLE_RATIO },
-  );
-  return observer;
 };
 
 /**
- * Attach the returned ref to a card's root element.
- *
- * @param {object} product a card product -- whatever mapProducts / toCardProduct returns
+ * @param {object} product  a card product -- whatever mapProducts returns
  * @param {string} listName which listing this card is in, e.g. "collection:subway-tiles"
- * @returns {import("react").RefObject} ref for the card's outermost node
+ * @param {number} index    0-based position in that listing
  */
-export function useProductImpression(product, listName = "") {
-  const ref = useRef(null);
-
+export function useProductImpression(product, listName = "", index = 0) {
   useEffect(() => {
-    const node = ref.current;
-    if (!node || !product?.handle) return;
+    if (!product?.handle) return;
 
-    // A new page is a new set of impressions. Same product, same list, different visit -- and
-    // without this reset a customer returning to a collection reports nothing at all.
+    // A new page is a new set of impressions. Same product, same list, different visit.
     const path = `${window.location.pathname}${window.location.search}`;
     if (path !== lastPath) {
       lastPath = path;
@@ -109,11 +62,13 @@ export function useProductImpression(product, listName = "") {
       queue.clear();
     }
 
-    registry.set(node, { product, listName });
-    const io = getObserver();
-    io.observe(node);
-    return () => io.unobserve(node);
-  }, [product, listName]);
+    const key = `${listName}:${product.handle}`;
+    if (seen.has(key)) return;
+    seen.add(key);
 
-  return ref;
+    if (!queue.has(listName)) queue.set(listName, new Map());
+    queue.get(listName).set(product.handle, gtmItem({ ...product, listName }, index));
+
+    if (flushTimer === null) flushTimer = setTimeout(flush, FLUSH_MS);
+  }, [product, listName, index]);
 }

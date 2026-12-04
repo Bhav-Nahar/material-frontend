@@ -6,6 +6,9 @@ import GlobalAuthModal from '@/components/auth/GlobalAuthModal';
 import { Toaster } from 'sonner';
 import CaptureAttribution from '@/components/common/CaptureAttribution';
 import ScrollToTop from '@/components/ScrollToTop';
+// The container id. Defaults to the Texture House container; NEXT_PUBLIC_GTM_ID overrides it, and
+// is read at BUILD time -- set it as a Cloudflare build variable, not a runtime secret.
+import { GTM_ID } from '@/lib/gtm';
 
 import './globals.css';
 
@@ -67,7 +70,6 @@ export const viewport = {
  * GlobalAuthModal stays: checkout can still need a login, and it renders nothing until something
  * calls openLogin(). ReduxProvider stays for the obvious reason -- the cart is Redux state.
  */
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 export default function RootLayout({ children }) {
   return (

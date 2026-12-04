@@ -26,7 +26,7 @@ import CheckoutHelp from "@/components/checkout/CheckoutHelp";
 import { CATEGORIES } from "@/data/catalog";
 import { WHATSAPP_NUMBER } from "@/data/footer";
 import { buildWhatsappLink } from "@/lib/whatsapp";
-import { gtmItem, gtmItems, pushAddToWishlist, pushViewCart } from "@/lib/gtm";
+import { gtmCheckout, gtmItem, pushAddToWishlist, pushViewCart } from "@/lib/gtm";
 import { syncCart } from "@/redux/features/cart/cartSlice";
 import { openAuthModal } from "@/redux/features/user/userSlice";
 import { useAuth } from "@/hooks/useAuth";
@@ -106,7 +106,7 @@ export default function CartPage() {
   }, [dispatch]);
 
   /**
-   * viewCart, once, when there is a cart to have viewed.
+   * viewCart (GA4 view_cart), once per page load, when there is a cart to have viewed.
    *
    * Fired from the PAGE rather than from the syncCart listener that owns addToCart/removeFromCart:
    * the header, the shipping step and the payment step all sync the cart on mount, and "the cart
@@ -118,18 +118,9 @@ export default function CartPage() {
   useEffect(() => {
     if (viewedRef.current || !hasMounted || loading || items.length === 0) return;
     viewedRef.current = true;
-    pushViewCart({
-      currency: "INR",
-      cart_total: totalAmount,
-      // Pre-discount, so a container can read what the coupon took off without recomputing it.
-      subtotal,
-      discount_amount: saving,
-      coupon: appliedCoupon?.code || "NA",
-      total_quantity: totalQuantity,
-      total_product: items.length,
-      items: gtmItems(items),
-    });
-  }, [hasMounted, loading, items, totalAmount, subtotal, saving, appliedCoupon, totalQuantity]);
+    // Same shape as every checkout step: GA4's { currency, value, coupon?, items }.
+    pushViewCart(gtmCheckout({ items, value: totalAmount, coupon: appliedCoupon?.code }));
+  }, [hasMounted, loading, items, totalAmount, appliedCoupon]);
 
   // The slice rehydrates from localStorage, so rendering it before mount disagrees with the
   // server-rendered shell -- same guard as ProductCard's wishlist.
