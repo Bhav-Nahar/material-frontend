@@ -6,13 +6,13 @@
  * that nothing references another brand's assets.
  */
 
-const CDN = "https://cdn.shopify.com/s/files/1/0778/7636/3401/files";
+const CDN = "https://cdn.shopify.com/s/files/1/0783/9472/0342/files";
 
 /** Live categories. Keep in step with src/data/menu-data.json (npm run menu). */
 export const CATEGORIES = [
-  { title: "Tiles", handle: "tiles", image: `${CDN}/tiles.png?v=1786039457` },
-  { title: "Laminates", handle: "laminates", image: `${CDN}/Laminates.png?v=1786039520` },
-  { title: "Wallpaper", handle: "wallpaper", image: `${CDN}/wallpaper.png?v=1786039458` },
+  { title: "Tiles", handle: "tiles", image: `${CDN}/tiles.jpg` },
+  { title: "Laminates", handle: "laminates", image: `${CDN}/Laminates.jpg` },
+  { title: "Wallpaper", handle: "wallpaper", image: `${CDN}/wallpaper.jpg` },
 ];
 
 /**

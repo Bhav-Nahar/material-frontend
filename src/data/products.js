@@ -25,10 +25,10 @@
  *
  * Delete this file once the catalogue is live.
  */
-const CDN = "https://cdn.shopify.com/s/files/1/0778/7636/3401/files";
-const TILE = `${CDN}/tiles.png?v=1786039457`;
-const LAMINATE = `${CDN}/Laminates.png?v=1786039520`;
-const PAPER = `${CDN}/wallpaper.png?v=1786039458`;
+const CDN = "https://cdn.shopify.com/s/files/1/0783/9472/0342/files";
+const TILE = `${CDN}/tiles.jpg`;
+const LAMINATE = `${CDN}/Laminates.jpg`;
+const PAPER = `${CDN}/wallpaper.jpg`;
 
 export const PLACEHOLDER_PRODUCTS = [
   // Tiles -- ten, covering all five looks, so the look tabs have something to filter.

@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ORIGIN = 'https://material.in';
-const CDN = 'https://cdn.shopify.com/s/files/1/0778/7636/3401/files';
+const CDN = 'https://cdn.shopify.com/s/files/1/0783/9472/0342/files';
 
 // Laminates only, for launch (user, 2026-12-01): tiles, wallpaper, stone, wood and hardware are
 // out of the nav until they are stocked -- the tiles/wallpaper blocks are in git history.
@@ -35,7 +35,7 @@ const COLOUR = 'filter.p.m.custom.colour_family';
 const CATEGORIES = [
   {
     title: 'All Laminates', handle: 'laminates',
-    image: `${CDN}/Laminates.png?v=1786039520`,
+    image: `${CDN}/Laminates.jpg`,
     groups: {
       'Shop by type': [
         ['Solid colour','/collections/solid-colour-laminates'],

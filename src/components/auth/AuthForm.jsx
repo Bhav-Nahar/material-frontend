@@ -29,7 +29,7 @@ import ScratchCard from "./ScratchCard";
 // on Shopify's CDN, already goes through shopifyLoader (so no Vercel image-optimisation cost), and it
 // is the room the customer was just looking at.
 const LOGIN_IMAGE = {
-  src: "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/homepage-1.png?v=1786038909",
+  src: "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/homepage-1.jpg?v=1786038909",
   alt: "Living room with large-format porcelain floor tiles and a fluted wood panel wall",
 };
 

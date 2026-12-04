@@ -12,8 +12,8 @@
 export const BANNER_SLIDES = [
   {
     id: "terra-collection",
-    desktopImage: "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/homepage-1.png?v=1786038909",
-    mobileImage: "https://cdn.shopify.com/s/files/1/0778/7636/3401/files/homepagemobile.png?v=1786038953",
+    desktopImage: "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/homepage-1.jpg?v=1786038909",
+    mobileImage: "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/homepagemobile.jpg?v=1786038953",
     // §10: describe the scene and where the material is, not "Banner 1".
     alt: "Living room with large-format porcelain floor tiles, a fluted wood panel wall and patterned wallpaper",
     url: "/collections/tiles",

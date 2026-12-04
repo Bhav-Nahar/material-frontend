@@ -27,7 +27,7 @@ const DOMAIN = env.SHOPIFY_STORE_DOMAIN;
 const TOKEN = env.SHOPIFY_ADMIN_TOKEN;
 const VERSION = env.SHOPIFY_API_VERSION ?? "2026-01";
 const HANDLE = "wood-floor-tile-nordic-honey-1200x200";
-const CDN = "https://cdn.shopify.com/s/files/1/0778/7636/3401/files";
+const CDN = "https://cdn.shopify.com/s/files/1/0783/9472/0342/files";
 
 async function gql(query, variables = {}) {
   const r = await fetch(`https://${DOMAIN}/admin/api/${VERSION}/graphql.json`, {
@@ -140,8 +140,8 @@ await gql(
   {
     productId: product.id,
     media: [
-      { originalSource: `${CDN}/tiles.png?v=1786039457`, alt: "Nordic honey wood-look floor tile laid in a living room", mediaContentType: "IMAGE" },
-      { originalSource: `${CDN}/Laminates.png?v=1786039520`, alt: "Nordic honey plank detail", mediaContentType: "IMAGE" },
+      { originalSource: `${CDN}/tiles.jpg`, alt: "Nordic honey wood-look floor tile laid in a living room", mediaContentType: "IMAGE" },
+      { originalSource: `${CDN}/Laminates.jpg`, alt: "Nordic honey plank detail", mediaContentType: "IMAGE" },
     ],
   },
 );
