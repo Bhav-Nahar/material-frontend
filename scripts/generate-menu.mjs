@@ -22,70 +22,58 @@ const CDN = 'https://cdn.shopify.com/s/files/1/0783/9472/0342/files';
 // Laminates only, for launch (user, 2026-12-01): tiles, wallpaper, stone, wood and hardware are
 // out of the nav until they are stocked -- the tiles/wallpaper blocks are in git history.
 //
-// "All laminates" is the one mega menu; every type after it is a plain link to its own Shopify
-// collection, so the bar itself reads as the range. Finish/colour/thickness/size links are facets
-// on /collections/laminates using the filters configured in Search & Discovery. A TAG filter is
-// not configured there -- Shopify silently ignores it and returns everything -- so nothing here
-// filters by tag.
+// The bar: All Laminates, then each type as its own item. Every item has the same dropdown
+// (user, 2026-12-05): Shop by finish / colour / thickness / size, scoped to THAT collection --
+// "Matte" under Solid Colour opens /collections/solid-colour-laminates?filter...=Matte. All Laminates
+// also keeps Shop by type. Links are facets using the filters configured in Search & Discovery. A
+// TAG filter is not configured there -- Shopify silently ignores it and returns everything -- so
+// nothing here filters by tag.
 //
-// Counts as of 2026-12-01: laminates 653; solid colour 120, acrylic 121, polymer 156, leather 67,
-// ASA 134, digital 39, fluted 11, linen 11, fabric 6, panels 0 (being stocked).
+// "Whichever is available": each collection's links are checked against ITS live facet counts and
+// dropped if nothing matches. So Leather shows only the finishes leather comes in, and a type made
+// in one size still shows that one size.
 const FINISH = 'filter.v.m.custom.finish';
 const COLOUR = 'filter.p.m.custom.colour_family';
+const THICKNESS = 'filter.v.m.custom.thickness_mm';
+const SIZE = 'filter.v.option.size';
+
+// The finish metafield is loose ("Matt" and "Matte", "Velvet" and "Velvet Matt"), so a menu finish
+// is a GROUP of raw values -- repeating the param ORs them. Every raw value in use on 2026-12-05 is
+// in exactly one group; a new raw value shows up in the script's output as "not in any group".
+const FINISH_GROUPS = [
+  ['Matte', ['Matte', 'Matt', 'Solid Matt']],
+  ['Gloss', ['Gloss']],
+  ['High gloss', ['High Gloss', 'Mirror Tuff Gloss', 'Mirror']],
+  ['Soft touch', ['Suede', 'Soft Matt', 'Velvet Matt', 'Velvet', 'Silky']],
+  ['Textured', ['Texture', 'Textured Matte', 'Textured decorative', 'Textured Stone', 'Textured Wood']],
+  ['Woodgrain', ['Synchro Wooden', 'Veneer Wood']],
+  ['Metallic', ['Metallic', 'Metallic Matt', 'Metallic Gloss']],
+];
+// Neutrals first (most of the range), then warm to cool. Labels are the metafield's own values.
+const COLOUR_ORDER = ['White', 'Beige', 'Grey', 'Black', 'Brown', 'Gold', 'Green', 'Blue', 'Pink', 'Purple', 'Red', 'Orange', 'Yellow', 'Multicolour'];
+
+const TYPES = [
+  ['Solid colour','/collections/solid-colour-laminates'],
+  ['Acrylic','/collections/acrylic-laminate'],
+  ['Polymer','/collections/polymer-laminates'],
+  ['Leather','/collections/leather-laminates'],
+  ['ASA','/collections/asa-laminates'],
+  ['Digital print','/collections/digital-laminates'],
+  ['Fluted','/collections/fluted-laminates'],
+  ['Linen','/collections/linen-laminates'],
+  ['Fabric','/collections/fabric-laminates'],
+];
+
+// Groups are filled per collection from its live facets (see shopBy below).
 const CATEGORIES = [
-  {
-    title: 'All Laminates', handle: 'laminates',
-    image: `${CDN}/Laminates.jpg`,
-    groups: {
-      'Shop by type': [
-        ['Solid colour','/collections/solid-colour-laminates'],
-        ['Acrylic','/collections/acrylic-laminate'],
-        ['Polymer','/collections/polymer-laminates'],
-        ['Leather','/collections/leather-laminates'],
-        ['ASA','/collections/asa-laminates'],
-        ['Digital print','/collections/digital-laminates'],
-        ['Fluted','/collections/fluted-laminates'],
-        ['Linen','/collections/linen-laminates'],
-        ['Fabric','/collections/fabric-laminates'],
-      ],
-      // The finish metafield holds both "Matt" (44) and "Matte" (204), and "Gloss" beside
-      // "High Gloss" -- repeating the param ORs the values, so one link covers the spelling split.
-      'Shop by finish': [
-        ['Matte',`${FINISH}=Matte&${FINISH}=Matt`],
-        ['Gloss',`${FINISH}=Gloss`],
-        ['High gloss',`${FINISH}=High+Gloss&${FINISH}=Mirror+Tuff+Gloss`],
-        ['Suede & soft touch',`${FINISH}=Suede&${FINISH}=Soft+Matt&${FINISH}=Velvet+Matt&${FINISH}=Silky`],
-        ['Textured',`${FINISH}=Texture&${FINISH}=Textured+Matte&${FINISH}=Textured+Wood&${FINISH}=Textured+Stone`],
-        ['Woodgrain',`${FINISH}=Synchro+Wooden`],
-        ['Metallic',`${FINISH}=Metallic&${FINISH}=Metallic+Matt&${FINISH}=Metallic+Gloss`],
-      ],
-      'Shop by colour': [
-        ['Grey',`${COLOUR}=Grey`], ['Brown',`${COLOUR}=Brown`], ['Beige',`${COLOUR}=Beige`],
-        ['Green',`${COLOUR}=Green`], ['White',`${COLOUR}=White`], ['Black',`${COLOUR}=Black`],
-        ['Blue',`${COLOUR}=Blue`], ['Gold',`${COLOUR}=Gold`],
-      ],
-      // Thickness is a variant metafield (thickness_mm); counts 2026-12-02: 1 mm 449, 1.2 mm 16,
-      // 1.5 mm 121, 1.8 mm 67.
-      'Shop by thickness': [
-        ['1 mm','filter.v.m.custom.thickness_mm=1.0'],
-        ['1.2 mm','filter.v.m.custom.thickness_mm=1.2'],
-        ['1.5 mm','filter.v.m.custom.thickness_mm=1.5'],
-        ['1.8 mm','filter.v.m.custom.thickness_mm=1.8'],
-      ],
-      'Shop by size': [
-        ['8 × 4 ft','filter.v.option.size=8X4'],
-        ['10 × 4 ft','filter.v.option.size=10X4'],
-      ],
-    },
-  },
-  { title: 'Solid Colour', handle: 'solid-colour-laminates', groups: {} },
-  { title: 'Acrylic', handle: 'acrylic-laminate', groups: {} },
-  { title: 'Polymer', handle: 'polymer-laminates', groups: {} },
-  { title: 'Leather', handle: 'leather-laminates', groups: {} },
-  { title: 'ASA', handle: 'asa-laminates', groups: {} },
-  { title: 'Digital Print', handle: 'digital-laminates', groups: {} },
-  // Empty on 2026-12-01; products are being added (user). Shows an empty listing until then.
-  { title: 'Panels', handle: 'panels', groups: {} },
+  { title: 'All Laminates', handle: 'laminates', image: `${CDN}/Laminates.jpg`, types: true },
+  { title: 'Solid Colour', handle: 'solid-colour-laminates' },
+  { title: 'Acrylic', handle: 'acrylic-laminate' },
+  { title: 'Polymer', handle: 'polymer-laminates' },
+  { title: 'Leather', handle: 'leather-laminates' },
+  { title: 'ASA', handle: 'asa-laminates' },
+  { title: 'Digital Print', handle: 'digital-laminates' },
+  { title: 'Panels', handle: 'panels' },
 ];
 
 /* ---------------------------------------------------------------- pictures (user, 2026-12-02)
@@ -195,6 +183,97 @@ const asResource = (pic) =>
 
 const leaf = (title, url, pic) => ({ title, url, resource: asResource(pic), zoom: pic?.zoom ?? false, items: [] });
 
+// ---------------------------------------------------------------- live facets -> Shop-by groups
+const FACETS_QUERY = `
+  query MenuFacets($handle: String!) {
+    collection(handle: $handle) { products(first: 1) { filters { id values { label count } } } }
+  }`;
+
+const q = (key, values) => values.map((v) => `${key}=${encodeURIComponent(v).replace(/%20/g, '+')}`).join('&');
+const stray = new Set();
+
+/** One collection's Shop-by groups, from its own facet counts. Offline: no groups (types only). */
+async function shopBy(handle) {
+  const data = await gql(FACETS_QUERY, { handle });
+  const facets = Object.fromEntries(
+    (data?.collection?.products?.filters ?? []).map((f) => [f.id, Object.fromEntries(f.values.map((v) => [v.label, v.count]))]),
+  );
+  const count = (id, label) => facets[id]?.[label] ?? 0;
+  const values = (id) => Object.keys(facets[id] ?? {}).filter((v) => count(id, v) > 0);
+
+  values(FINISH).filter((r) => !FINISH_GROUPS.some(([, g]) => g.includes(r))).forEach((r) => stray.add(r));
+  const finish = FINISH_GROUPS
+    .map(([label, raw]) => [label, raw.filter((r) => count(FINISH, r) > 0)])
+    .filter(([, raw]) => raw.length)
+    .map(([label, raw]) => [label, q(FINISH, raw)]);
+
+  const colour = [...COLOUR_ORDER, ...values(COLOUR).filter((c) => !COLOUR_ORDER.includes(c)).sort()]
+    .filter((c) => count(COLOUR, c) > 0)
+    .map((c) => [c, q(COLOUR, [c])]);
+
+  // "1.0" -> "1 mm", thinnest first.
+  const thickness = values(THICKNESS)
+    .sort((a, b) => Number(a) - Number(b))
+    .map((t) => [`${Number(t)} mm`, q(THICKNESS, [t])]);
+
+  // "8X4" -> "8 × 4 ft", smallest sheet first.
+  const area = (v) => v.split(/x/i).reduce((x, y) => Number(x) * Number(y));
+  const size = values(SIZE)
+    .filter((v) => /^\d+(\.\d+)?X\d+(\.\d+)?$/i.test(v))
+    .sort((a, b) => area(a) - area(b))
+    .map((v) => [v.replace(/^([\d.]+)X([\d.]+)$/i, '$1 × $2 ft'), q(SIZE, [v])]);
+
+  // The "View all" card's fact line: "120 designs · 8 × 4 ft · 1 mm". Products counted from the
+  // availability facet (in stock + out of stock = every product in the collection).
+  const designs = Object.values(facets['filter.v.availability'] ?? {}).reduce((a, b) => a + b, 0);
+  const mmRange = thickness.length > 1 ? `${thickness[0][0].replace(' mm', '')}–${thickness.at(-1)[0]}` : thickness[0]?.[0];
+  const facts = [
+    designs ? `${designs} designs` : null,
+    size.length === 1 ? size[0][0] : size.length > 1 ? `${size.length} sizes` : null,
+    mmRange || null,
+  ].filter(Boolean).join(' · ');
+
+  const groups = Object.fromEntries(
+    [['Shop by finish', finish], ['Shop by colour', colour], ['Shop by thickness', thickness], ['Shop by size', size]]
+      // Even a single choice is shown (user, 2026-12-05): "Shop by size: 8 × 4 ft" under Acrylic still
+      // tells a shopper the sheet size at a glance, though the link shows the same products as View all.
+      .filter(([, links]) => links.length > 0),
+  );
+  return { groups, facts };
+}
+
+for (const c of CATEGORIES) {
+  const { groups, facts } = await shopBy(c.handle);
+  c.groups = { ...(c.types ? { 'Shop by type': TYPES } : {}), ...groups };
+  c.facts = facts;
+}
+if (stray.size) console.warn(`finish values not in any group (not in the menu): ${[...stray].join(', ')}`);
+
+// The "View all" card's photo: a ROOM LOOK of the collection's best seller (a kitchen or TV wall
+// in that laminate), not a studio shot cropped to a colour block. Product galleries carry these as
+// alt text "... – room look – TV unit". A collection's own Shopify image wins when it has one.
+const ROOM_QUERY = `
+  query MenuRoom($handle: String!) {
+    collection(handle: $handle) {
+      image { url }
+      products(first: 30, sortKey: BEST_SELLING) { nodes { images(first: 20) { nodes { url altText width height } } } }
+    }
+  }`;
+const ROOM_PREF = [/room look – tv unit/i, /room look – kitchen/i, /room look – wardrobe/i, /room look/i];
+const usedRoom = new Set();
+async function roomLook(handle) {
+  const c = (await gql(ROOM_QUERY, { handle }))?.collection;
+  if (!c) return null;
+  if (c.image?.url) return c.image.url;
+  const imgs = c.products.nodes.flatMap((p) => p.images.nodes);
+  for (const re of ROOM_PREF) {
+    const hit = imgs.find((i) => re.test(i.altText ?? '') && !usedRoom.has(clean(i.url)));
+    if (hit) { usedRoom.add(clean(hit.url)); return hit.url; }
+  }
+  return null;
+}
+
+const colourSwatch = new Map();
 const items = [];
 for (const c of CATEGORIES) {
   // The bar's own icon (used by the phone menu's first screen): the category's image if it has
@@ -218,9 +297,21 @@ for (const c of CATEGORIES) {
           // by definition, where an acrylic named "Light Blue Grey" can be a pale marble print
           // that says nothing in its title. The whole range is the fallback for a colour solid
           // colour does not carry.
-          pic =
-            (await picture('solid-colour-laminates', filters, { preferCollectionImage: false, word: label })) ??
-            (await picture(c.handle, filters, { preferCollectionImage: false, word: label }));
+          // Solid colour first under EVERY item, types included: a swatch has to read as its label,
+          // and the types' own colour tags are loose -- leather LL0071 is tagged both Gold and Blue,
+          // and leather names carry no colour word to rank by. The swatch shows the colour; the
+          // link still filters that type.
+          // One swatch per colour, picked once and reused in every dropdown: "Blue" looks the same
+          // under All Laminates and under Leather, and later dropdowns do not get the leftovers.
+          if (!colourSwatch.has(label)) {
+            let found = null;
+            for (const h of ['solid-colour-laminates', 'laminates']) {
+              found = await picture(h, filters, { preferCollectionImage: false, word: label });
+              if (found) break;
+            }
+            colourSwatch.set(label, found);
+          }
+          pic = colourSwatch.get(label);
         }
         // Finish, thickness and size stay TEXT (user, 2026-12-02): the menu follows Lucira's
         // hierarchy -- one picture-led column (type), small swatches for colour, words for the rest.
@@ -239,7 +330,13 @@ for (const c of CATEGORIES) {
       handle: c.handle,
       productsCount: null,
       image: own ? { url: own.url } : null,
-      metafields: { nodes: [] },
+      // Read by lib/menus.js as the dropdown's banner: its picture and its subtitle.
+      metafields: {
+        nodes: [
+          ...((room) => (room ? [{ namespace: 'custom', key: 'banner_image', value: room }] : []))(await roomLook(c.handle)),
+          ...(c.facts ? [{ namespace: 'custom', key: 'menu_subtitle', value: c.facts }] : []),
+        ],
+      },
     },
     items: groups,
   });

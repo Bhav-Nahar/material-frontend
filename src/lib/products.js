@@ -241,7 +241,7 @@ const PREDICTIVE_SEARCH = `
  * ponytail: no retry, no client-side cache layer. `revalidate` already means one request a day for
  * the shelves; search passes a shorter window.
  */
-export async function storefront(label, query, variables, revalidate = 86400, { throwOnError = false } = {}) {
+export async function storefront(label, query, variables, revalidate = 86400, { throwOnError = false, tags } = {}) {
   const fail = (message) => {
     console.warn(`[${label}] ${message}`);
     if (throwOnError) throw new Error(`[${label}] ${message}`);
@@ -259,7 +259,8 @@ export async function storefront(label, query, variables, revalidate = 86400, { 
         "X-Shopify-Storefront-Access-Token": TOKEN,
       },
       body: JSON.stringify({ query, variables }),
-      next: { revalidate },
+      // `tags` lets /api/revalidate refresh one kind of data on demand (e.g. "projects" on an admin save).
+      next: tags ? { revalidate, tags } : { revalidate },
     });
   } catch (err) {
     return fail(`request failed: ${err.message}`);

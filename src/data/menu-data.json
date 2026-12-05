@@ -13,10 +13,16 @@
             "handle": "laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/Laminates.jpg?v=1786039520"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/Laminates.jpg"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "767 designs · 2 sizes · 1–2 mm"
+                }
+              ]
             }
           },
           "items": [
@@ -31,7 +37,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77e826f1-3b64-414f-94a0-6ba01eec5e67.jpg?v=1793381217"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_981cd1fc-a803-43ab-ba76-169b4ed2ea56.jpg?v=1796321203"
                     },
                     "metafields": {
                       "nodes": []
@@ -46,7 +52,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_bd66b31a-a463-48d9-bb19-bbf25152c1e8.jpg?v=1795672883"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_bd66b31a-a463-48d9-bb19-bbf25152c1e8.jpg?v=1796321668"
                     },
                     "metafields": {
                       "nodes": []
@@ -61,7 +67,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_ad965fc8-f145-4c6e-a23c-5bc89d1720f9.jpg?v=1795117592"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_bb89efd7-9140-49c4-bbfb-1c29311b80eb.jpg?v=1796321566"
                     },
                     "metafields": {
                       "nodes": []
@@ -76,7 +82,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_faa1452a-ef16-4e59-a9f4-71ef9ab656ac.jpg?v=1793651078"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f65abcfd-0d65-42c5-92d7-39b9fe9d2775.jpg?v=1796321813"
                     },
                     "metafields": {
                       "nodes": []
@@ -91,7 +97,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_1e91a9eb-bdaf-4e37-8bed-517a27e19d5a.jpg?v=1794913355"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_101ef21b-5a07-4f6d-a403-cad87b31340c.jpg?v=1796321550"
                     },
                     "metafields": {
                       "nodes": []
@@ -106,7 +112,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_87b16317-b04f-4105-9fbf-32ef9e86ebfb.jpg?v=1795771774"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_984f4cfc-964b-4326-ab84-9d6121dccd57.jpg?v=1796321753"
                     },
                     "metafields": {
                       "nodes": []
@@ -121,7 +127,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_8491babb-49d4-476b-aef7-248666c4fcef.jpg?v=1794899342"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_8491babb-49d4-476b-aef7-248666c4fcef.jpg?v=1796321502"
                     },
                     "metafields": {
                       "nodes": []
@@ -136,7 +142,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d7b4bb32-08f9-4e79-aa41-fe5d815e6de2.jpg?v=1794901048"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d7b4bb32-08f9-4e79-aa41-fe5d815e6de2.jpg?v=1796321510"
                     },
                     "metafields": {
                       "nodes": []
@@ -151,7 +157,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_bca48d50-8a03-42cc-9e07-aa8af403fd23.jpg?v=1795676620"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_16167650-2740-4dd8-9b60-942faba3e6fc.jpg?v=1796321672"
                     },
                     "metafields": {
                       "nodes": []
@@ -169,7 +175,7 @@
               "items": [
                 {
                   "title": "Matte",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Matte&filter.v.m.custom.finish=Matt",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Matte&filter.v.m.custom.finish=Matt&filter.v.m.custom.finish=Solid+Matt",
                   "resource": null,
                   "zoom": false,
                   "items": []
@@ -183,28 +189,28 @@
                 },
                 {
                   "title": "High gloss",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=High+Gloss&filter.v.m.custom.finish=Mirror+Tuff+Gloss",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=High+Gloss&filter.v.m.custom.finish=Mirror+Tuff+Gloss&filter.v.m.custom.finish=Mirror",
                   "resource": null,
                   "zoom": false,
                   "items": []
                 },
                 {
-                  "title": "Suede & soft touch",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Suede&filter.v.m.custom.finish=Soft+Matt&filter.v.m.custom.finish=Velvet+Matt&filter.v.m.custom.finish=Silky",
+                  "title": "Soft touch",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Suede&filter.v.m.custom.finish=Soft+Matt&filter.v.m.custom.finish=Velvet+Matt&filter.v.m.custom.finish=Velvet&filter.v.m.custom.finish=Silky",
                   "resource": null,
                   "zoom": false,
                   "items": []
                 },
                 {
                   "title": "Textured",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Texture&filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.finish=Textured+Wood&filter.v.m.custom.finish=Textured+Stone",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Texture&filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.finish=Textured+decorative&filter.v.m.custom.finish=Textured+Stone&filter.v.m.custom.finish=Textured+Wood",
                   "resource": null,
                   "zoom": false,
                   "items": []
                 },
                 {
                   "title": "Woodgrain",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden&filter.v.m.custom.finish=Veneer+Wood",
                   "resource": null,
                   "zoom": false,
                   "items": []
@@ -224,27 +230,12 @@
               "resource": null,
               "items": [
                 {
-                  "title": "Grey",
-                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Grey",
+                  "title": "White",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=White",
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1793380898"
-                    },
-                    "metafields": {
-                      "nodes": []
-                    }
-                  },
-                  "zoom": true,
-                  "items": []
-                },
-                {
-                  "title": "Brown",
-                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Brown",
-                  "resource": {
-                    "__typename": "Collection",
-                    "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1793381196"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
                     },
                     "metafields": {
                       "nodes": []
@@ -259,7 +250,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1793275725"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
                     },
                     "metafields": {
                       "nodes": []
@@ -269,27 +260,12 @@
                   "items": []
                 },
                 {
-                  "title": "Green",
-                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Green",
+                  "title": "Grey",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Grey",
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_14112d63-b429-4385-9e23-a41209dc5c84.jpg?v=1793381217"
-                    },
-                    "metafields": {
-                      "nodes": []
-                    }
-                  },
-                  "zoom": true,
-                  "items": []
-                },
-                {
-                  "title": "White",
-                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=White",
-                  "resource": {
-                    "__typename": "Collection",
-                    "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1793274627"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
                     },
                     "metafields": {
                       "nodes": []
@@ -304,7 +280,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1793381189"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
                     },
                     "metafields": {
                       "nodes": []
@@ -314,12 +290,12 @@
                   "items": []
                 },
                 {
-                  "title": "Blue",
-                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Blue",
+                  "title": "Brown",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Brown",
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d69dce92-46bd-4e53-be5c-ae904f9f463f.jpg?v=1793381215"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
                     },
                     "metafields": {
                       "nodes": []
@@ -334,7 +310,127 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1793275757"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Red",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Red",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_656479bf-532b-462a-b77b-eb3858aa4ce0.jpg?v=1796321724"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Multicolour",
+                  "url": "https://material.in/collections/laminates?filter.p.m.custom.colour_family=Multicolour",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_0546bf3a-845d-4f2f-aa78-7e7bcfa2b0e4.jpg?v=1796321765"
                     },
                     "metafields": {
                       "nodes": []
@@ -377,6 +473,13 @@
                   "resource": null,
                   "zoom": false,
                   "items": []
+                },
+                {
+                  "title": "2 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=2.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
                 }
               ]
             },
@@ -412,13 +515,245 @@
             "handle": "solid-colour-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1793381216"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d69dce92-46bd-4e53-be5c-ae904f9f463f.jpg?v=1796321203"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "banner_image",
+                  "value": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/room_7f63316e-8b6e-429b-93a2-e9d7179ce1b1.jpg?v=1796321203"
+                },
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "120 designs · 8 × 4 ft · 1 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Gloss",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.m.custom.finish=Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "High gloss",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.m.custom.finish=High+Gloss&filter.v.m.custom.finish=Mirror+Tuff+Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Soft touch",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.m.custom.finish=Suede&filter.v.m.custom.finish=Velvet+Matt&filter.v.m.custom.finish=Silky",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1 mm",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.m.custom.thickness_mm=1.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/solid-colour-laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "Acrylic",
@@ -429,13 +764,253 @@
             "handle": "acrylic-laminate",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_961d5f32-99bc-4dbb-b0ce-ffedc0ba5d4b.jpg?v=1795672883"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_1b432b92-a47c-4c3a-b6fb-ff8f39682e9e.jpg?v=1796321668"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "banner_image",
+                  "value": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/room_735f85fd-a600-4e21-b2a9-236fef5e870d.jpg?v=1796321652"
+                },
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "121 designs · 8 × 4 ft · 1.5 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Gloss",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.v.m.custom.finish=Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "High gloss",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.v.m.custom.finish=Mirror",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1.5 mm",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.v.m.custom.thickness_mm=1.5",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/acrylic-laminate?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "Polymer",
@@ -446,13 +1021,304 @@
             "handle": "polymer-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_bb89efd7-9140-49c4-bbfb-1c29311b80eb.jpg?v=1795117591"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_ad965fc8-f145-4c6e-a23c-5bc89d1720f9.jpg?v=1796321566"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "banner_image",
+                  "value": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/room_d12931d8-fc8e-4cb8-a1b8-cf6fbe39f945.jpg?v=1796321434"
+                },
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "156 designs · 2 sizes · 1 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "High gloss",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.finish=High+Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Soft touch",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.finish=Soft+Matt",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Textured",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.finish=Textured+Stone&filter.v.m.custom.finish=Textured+Wood",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Woodgrain",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.finish=Synchro+Wooden&filter.v.m.custom.finish=Veneer+Wood",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Metallic",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.finish=Metallic",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Red",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Red",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_656479bf-532b-462a-b77b-eb3858aa4ce0.jpg?v=1796321724"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/polymer-laminates?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1 mm",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.m.custom.thickness_mm=1.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "10 × 4 ft",
+                  "url": "https://material.in/collections/polymer-laminates?filter.v.option.size=10X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "Leather",
@@ -463,13 +1329,278 @@
             "handle": "leather-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_9230111a-688f-42ee-8045-132cf64b4803.jpg?v=1793651078"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d90c2aaa-4141-44b8-84bc-2ced322b1ea7.jpg?v=1796321813"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "86 designs · 2 sizes · 1.5–1.8 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Red",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Red",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_656479bf-532b-462a-b77b-eb3858aa4ce0.jpg?v=1796321724"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/leather-laminates?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1.5 mm",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.thickness_mm=1.5",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "1.8 mm",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.thickness_mm=1.8",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "10 × 4 ft",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.option.size=10X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "ASA",
@@ -480,13 +1611,275 @@
             "handle": "asa-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_9e6c1295-fc47-4050-99ad-d6ae63ef5773.jpg?v=1794913354"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_697fcde6-fa0b-4825-a10b-7ef6b43f4143.jpg?v=1796321550"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "banner_image",
+                  "value": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/room_7a19869b-152a-4a6f-b910-06dc2df386be.jpg?v=1796321550"
+                },
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "134 designs · 8 × 4 ft · 1 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.m.custom.finish=Matt&filter.v.m.custom.finish=Solid+Matt",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Gloss",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.m.custom.finish=Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Textured",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.m.custom.finish=Texture",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Metallic",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.m.custom.finish=Metallic+Matt&filter.v.m.custom.finish=Metallic+Gloss",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Red",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Red",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_656479bf-532b-462a-b77b-eb3858aa4ce0.jpg?v=1796321724"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/asa-laminates?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1 mm",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.m.custom.thickness_mm=1.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/asa-laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "Digital Print",
@@ -497,13 +1890,249 @@
             "handle": "digital-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_b042e0dc-a686-4cc1-ba4d-6d84bda0e802.jpg?v=1795771773"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_db0d30f7-23c2-4954-a636-04a28f58a11b.jpg?v=1796321750"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "60 designs · 8 × 4 ft · 1 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/digital-laminates?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Multicolour",
+                  "url": "https://material.in/collections/digital-laminates?filter.p.m.custom.colour_family=Multicolour",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_0546bf3a-845d-4f2f-aa78-7e7bcfa2b0e4.jpg?v=1796321765"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "1 mm",
+                  "url": "https://material.in/collections/digital-laminates?filter.v.m.custom.thickness_mm=1.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 4 ft",
+                  "url": "https://material.in/collections/digital-laminates?filter.v.option.size=8X4",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         },
         {
           "title": "Panels",
@@ -514,13 +2143,220 @@
             "handle": "panels",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a324220c-7265-440b-a6df-05029b6a5006.jpg?v=1796142504"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e203ce8d-55bd-4027-8bae-8c045a8f3036.jpg?v=1796321878"
             },
             "metafields": {
-              "nodes": []
+              "nodes": [
+                {
+                  "namespace": "custom",
+                  "key": "menu_subtitle",
+                  "value": "75 designs · 8 × 2 ft · 2 mm"
+                }
+              ]
             }
           },
-          "items": []
+          "items": [
+            {
+              "title": "Shop by colour",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "White",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=White",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f84b040d-33b5-4644-a64d-dedeccc3e109.jpg?v=1796321127"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Beige",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Beige",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2df2a632-038b-4458-9efa-cac4861564c7.jpg?v=1796321178"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Grey",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Grey",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Brown",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Brown",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_fd89a8b2-b0ae-4553-bc80-b2a836ad2234.jpg?v=1796321195"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Gold",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Gold",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_5ac3d534-44a6-449a-9056-db8bcdf0237f.jpg?v=1796321182"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Green",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Green",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_77850d43-39c2-45a0-98d4-5282ee7af139.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Blue",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Blue",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a7bf063c-aaa4-4bca-83e1-a9ce98456e87.jpg?v=1796321203"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Pink",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Pink",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_2bfdb47c-a600-42d7-90a2-990f9fe9e5ef.jpg?v=1796321170"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Purple",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Purple",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_a6bc10da-dccc-4ec5-b95e-b3866088a224.jpg?v=1796321194"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Orange",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Orange",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_210b2ada-35cd-4fc1-9e90-6ddea2de47a4.jpg?v=1796321760"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Yellow",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Yellow",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7e214263-7f22-4389-ba23-9dcf337372ab.jpg?v=1796321626"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by thickness",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "2 mm",
+                  "url": "https://material.in/collections/panels?filter.v.m.custom.thickness_mm=2.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by size",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "8 × 2 ft",
+                  "url": "https://material.in/collections/panels?filter.v.option.size=8X2",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            }
+          ]
         }
       ]
     }

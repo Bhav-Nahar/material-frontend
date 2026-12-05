@@ -179,6 +179,13 @@ export default function Navbar({ hideTop, menuData }) {
                 const featuredCol = hasFeaturedItems ? 1 : 0;
                 const cardCols = menu.cards?.length || 0;
 
+                const typePanel =
+                  menu.type === "mega" &&
+                  menu.columns?.length > 0 &&
+                  !menu.columns.some((c) => /style|type/i.test(c.title ?? "")) &&
+                  !hasFeaturedItems &&
+                  cardCols === 0;
+
                 const isImageOnly =
                   menu.type === "image-grid" ||
                   (baseCols === 0 && cardCols > 0);
@@ -197,9 +204,9 @@ export default function Navbar({ hideTop, menuData }) {
                   menu.columns?.forEach(col => {
                     const title = col.title?.toLowerCase();
                     // The picture-led column ("Shop by type", the jewelry build's "Shop by style")
-                    // is the wide one, three across -- Lucira's hierarchy.
+                    // is the wide one, three across -- Lucira's hierarchy. Colour is two across.
                     const isByStyle = /style|type/.test(title ?? "");
-                    weights.push(isByStyle ? 2.6 : 1); 
+                    weights.push(isByStyle ? 2.6 : /colou?r/.test(title ?? "") ? 1.7 : 1);
                   });
 
                   for (let i = 0; i < cardCols; i++) {
@@ -207,6 +214,16 @@ export default function Navbar({ hideTop, menuData }) {
                   }
 
                   gridTemplate = weights.map(w => `minmax(0, ${w}fr)`).join(" ");
+
+                  // A TYPE's panel (Solid Colour, Acrylic...) has a few short columns and no type
+                  // grid. Spread over the full width they leave 600px gaps, so they get fixed
+                  // widths, and the type's own "View all" card fills the right.
+                  if (typePanel) {
+                    gridTemplate = [
+                      ...menu.columns.map((col) => (/colou?r/i.test(col.title ?? "") ? "380px" : "220px")),
+                      "minmax(0, 1fr)",
+                    ].join(" ");
+                  }
                 }
 
                 /* IMAGE GRID */
@@ -341,7 +358,11 @@ export default function Navbar({ hideTop, menuData }) {
 
                             <ul className={cn(
                               "font-medium text-zinc-500",
-                              isGridCol ? "grid grid-cols-3 gap-x-6 gap-y-6" : "space-y-4"
+                              isGridCol
+                                ? "grid grid-cols-3 gap-x-6 gap-y-6"
+                                : /colou?r/.test(title ?? "")
+                                  ? "grid grid-cols-2 gap-x-6 gap-y-4"
+                                  : "space-y-4"
                             )}>
                               {col.items.map((item, j) => {
                                 const isArticle = item.href?.includes("/blogs/") || item.href?.includes("/pages/");
@@ -386,6 +407,37 @@ export default function Navbar({ hideTop, menuData }) {
                           </div>
                         );
                       })}
+
+                      {/* "View all": the type's room look (or full studio shot), its name, the
+                          facts that set it apart, one action. */}
+                      {typePanel && menu.banner?.image && (
+                        <Link
+                          href={menu.href}
+                          prefetch={false}
+                          onClick={closeMenu}
+                          className="group block w-full max-w-[300px] self-start justify-self-end"
+                        >
+                          <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-zinc-100">
+                            <Image
+                              src={menu.banner.image}
+                              alt=""
+                              fill
+                              sizes="300px"
+                              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            />
+                          </div>
+                          <p className="mt-3 font-display text-lg normal-case leading-tight tracking-[-0.01em] text-ink">
+                            {menu.label}
+                          </p>
+                          {menu.banner.subtitle && (
+                            <p className="mt-1 text-xs normal-case text-meta">{menu.banner.subtitle}</p>
+                          )}
+                          <span className="mt-3 inline-flex items-center gap-2 border-b border-ink pb-0.5 text-sm font-medium normal-case text-ink transition-colors group-hover:border-primary group-hover:text-primary">
+                            View all {menu.label}
+                            <ArrowRight size={15} strokeWidth={1.5} className="transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </Link>
+                      )}
 
                       {/* CARDS (UNCHANGED UI) */}
                       {menu.cards?.map((card, i) => (

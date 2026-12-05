@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Menu, Search, Heart, ShoppingBag, Home, X, ChevronRight, ChevronLeft, User as UserIcon, LogOut, MessageCircle, Package, Store, ChevronDown } from "lucide-react";
+import { Menu, Search, Heart, ShoppingBag, Home, X, ChevronRight, ChevronLeft, User as UserIcon, LogOut, MessageCircle, Package, Store, ChevronDown, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -621,6 +621,24 @@ export default function MobileHeader({ menuData }) {
   const renderSubMenu = (activeItem) => {
     return (
       <div className="flex flex-col px-4 py-2">
+        {/* Every type now opens this screen instead of its collection (the finish/colour/thickness/
+            size dropdowns), so the collection itself is the first thing on it. */}
+        {activeItem.href && activeItem.href !== "#" && (
+          <Link
+            href={activeItem.href}
+            prefetch={false}
+            onClick={() => setIsMenuOpen(false)}
+            className="mt-2 flex items-center justify-between gap-3 rounded-sm bg-paper px-4 py-3"
+          >
+            <span>
+              <span className="block text-sm font-semibold">View all {activeItem.label}</span>
+              {activeItem.banner?.subtitle && (
+                <span className="mt-0.5 block text-xs text-meta">{activeItem.banner.subtitle}</span>
+              )}
+            </span>
+            <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+          </Link>
+        )}
         <Accordion type="multiple" className="w-full" defaultValue={activeItem.columns?.map((_, i) => `item-${i}`)}>
           {activeItem.columns?.map((col, idx) => (
             <AccordionItem key={idx} value={`item-${idx}`} className="border-none">
