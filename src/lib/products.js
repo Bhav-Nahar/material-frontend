@@ -144,14 +144,34 @@ export async function predictiveSearch(term, limit = 6) {
 }
 
 /**
+ * Collections that hold the WHOLE range (or nothing a shopper browses). Every laminate sits in
+ * `laminates` AND in its own type -- `leather-laminates`, `digital-laminates`... -- and Shopify
+ * lists `laminates` first, so "the product's first collection" meant "all laminates".
+ */
+const BROAD_COLLECTIONS = new Set(["laminates", "frontpage"]);
+
+/**
+ * The collection that says what a product IS: its type collection (Leather Laminates) rather than
+ * the catch-all (Laminates). Falls back to the first collection when it is only in a broad one.
+ * Used for the breadcrumb, the "More from ..." shelf and the Similar items drawer, so all three
+ * agree on what "this kind of laminate" means.
+ */
+export function typeCollection(nodes) {
+  const list = nodes ?? [];
+  return list.find((c) => !BROAD_COLLECTIONS.has(c.handle)) ?? list[0] ?? null;
+}
+
+/**
  * "View similar" -- Lucira's drawer (card icon and PDP pill), for one product.
  *
- * SAME CATEGORY ONLY: a laminate's similar items are laminates. Shopify's RELATED recommendations
- * first (they learn from the store and include related products set by hand in Search &
- * Discovery), kept only when they share the product type; then best sellers OF THAT TYPE to fill
- * -- on a small catalogue the recommendations alone are one or two, and a drawer that opens nearly
- * empty is worse than no button. The first version filled from the product's first collection,
- * which for a laminate in a mixed collection meant tiles and mosaics (2026-10-20).
+ * SAME TYPE COLLECTION ONLY: a digital laminate's similar items are digital laminates. Shopify's
+ * RELATED recommendations first (they learn from the store and include related products set by
+ * hand in Search & Discovery), kept only when they sit in the same type collection; then that
+ * collection's best sellers to fill -- on a small catalogue the recommendations alone are one or
+ * two, and a drawer that opens nearly empty is worse than no button.
+ *
+ * It used to match on productType, but every product's type is "Laminates", so a digital laminate
+ * was shown leather and solid colours (2026-12-05).
  *
  * Fetched only when a drawer opens (via /api/similar), never with the page: it is a click, not a
  * shelf, and its payload would otherwise be paid by every visitor for the few who ask.
@@ -159,37 +179,34 @@ export async function predictiveSearch(term, limit = 6) {
 export async function getSimilar(id, limit = 12) {
   if (!String(id || "").startsWith("gid://shopify/Product/")) return [];
   const first = await storefront("getSimilar", SIMILAR_QUERY, { id }, 3600);
-  const type = first?.product?.productType || "";
-  const sameType = type
-    ? await storefront(
-        "getSimilarFill",
-        SAME_TYPE_QUERY,
-        { q: `product_type:"${type.replace(/"/g, "")}"`, first: limit + 1 },
-        3600,
-      )
-    : null;
+  const handle = typeCollection(first?.product?.collections?.nodes)?.handle;
+  if (!handle) return [];
+  const fill = await storefront("getSimilarFill", SAME_COLLECTION_QUERY, { handle, first: limit + 1 }, 3600);
+  const inCollection = (p) => p.collections?.nodes?.some((c) => c.handle === handle);
   const seen = new Set();
   const nodes = [
-    ...(first?.productRecommendations ?? []).filter((p) => !type || p.productType === type),
-    ...(sameType?.products?.nodes ?? []),
+    ...(first?.productRecommendations ?? []).filter(inCollection),
+    ...(fill?.collection?.products?.nodes ?? []),
   ].filter((p) => p && p.id !== id && !seen.has(p.id) && seen.add(p.id));
   return attachRatings(mapProducts(nodes.slice(0, limit)));
 }
 
 const SIMILAR_QUERY = `
   query Similar($id: ID!) {
-    product(id: $id) { productType }
+    product(id: $id) { collections(first: 10) { nodes { handle } } }
     productRecommendations(productId: $id, intent: RELATED) {
-      productType
+      collections(first: 10) { nodes { handle } }
       ${PRODUCT_FIELDS}
     }
   }
 `;
 
-const SAME_TYPE_QUERY = `
-  query SimilarFill($q: String!, $first: Int!) {
-    products(first: $first, query: $q, sortKey: BEST_SELLING) {
-      nodes { ${PRODUCT_FIELDS} }
+const SAME_COLLECTION_QUERY = `
+  query SimilarFill($handle: String!, $first: Int!) {
+    collection(handle: $handle) {
+      products(first: $first, sortKey: BEST_SELLING) {
+        nodes { ${PRODUCT_FIELDS} }
+      }
     }
   }
 `;

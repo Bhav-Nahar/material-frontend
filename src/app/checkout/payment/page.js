@@ -337,7 +337,10 @@ export default function PaymentPage() {
         pushPaymentFailure(
           gtmCheckout({
             items,
-            value: payableNow,
+            // The order total, like every other checkout event; what Razorpay tried to take is
+            // `amount_charged` (the advance on part-COD).
+            value: orderTotal,
+            amount_charged: payableNow,
             coupon: appliedCoupon?.code,
             payment_type: paymentMode === "ppcod" ? "Partial COD" : "Razorpay",
             error_code: response?.error?.code || "",
@@ -355,12 +358,12 @@ export default function PaymentPage() {
       pushAddPaymentInfo(
         gtmCheckout({
           items,
-          // What is being charged NOW. On part-payment that is the advance, not the order total --
-          // the balance is collected at the door and is not this transaction.
-          value: payableNow,
+          // The ORDER total, on every payment mode -- the same value as begin_checkout, add_shipping_info
+          // and purchase. On part-COD the advance is only what moves through Razorpay now; sending it
+          // here made Meta and Google Ads read a ₹7,630 order as a ₹1,526 one.
+          value: orderTotal,
           coupon: appliedCoupon?.code,
           payment_type: paymentMode === "ppcod" ? "Partial COD" : "Razorpay",
-          order_total: orderTotal,
         }),
       );
 
