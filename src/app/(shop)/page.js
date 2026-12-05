@@ -6,6 +6,7 @@ import HomeReviews from "@/components/home/HomeReviews";
 import HeroBanner from "@/components/home/HeroBanner";
 import HomeFaqs from "@/components/home/HomeFaqs";
 import Newsletter from "@/components/home/Newsletter";
+import OurWork from "@/components/home/OurWork";
 import ShopByType from "@/components/home/ShopByType";
 import TradeDesk from "@/components/home/TradeDesk";
 import ShopByRoom from "@/components/home/ShopByRoom";
@@ -64,6 +65,9 @@ export default function Home() {
       {/* Reading, not shopping -- so it sits after the last shelf and before the FAQs, which are
           the other block here that answers a question instead of selling. Absent until the first
           guide is published in Shopify. */}
+      {/* Real installs, before the reading: proof of how the sheets look in a room, each linked to the
+          product. Absent until a project is published from material-admin (Website → Our work). */}
+      <OurWork />
       <Guides />
       <HomeFaqs />
       {/* Last thing before the footer: the page has run out of shelves, and this is the one ask

@@ -1,5 +1,6 @@
 import { storefront } from '@/lib/products';
 import { BLOG_HANDLE } from '@/lib/blog';
+import { getProjects } from '@/lib/projects';
 
 /**
  * The list of URLs we are asking to be indexed.
@@ -149,6 +150,8 @@ export default async function sitemap() {
 
   // The home page changes when the catalogue does, so its lastmod is the newest product's -- not
   // "now", which would tell Google it changed on every fetch.
+  const projects = await getProjects();
+
   const newest = products.reduce((max, p) => (p.updatedAt > max ? p.updatedAt : max), '');
 
   return [
@@ -160,5 +163,14 @@ export default async function sitemap() {
     ...entries(products, '/products'),
     ...entries(pages, '/pages'),
     ...entries(articles, '/blog', 'publishedAt'),
+    // /our-work only once a project is live (the page is an empty "on their way" note until then).
+    // Its images are the project photos, so they can show up in Google Images.
+    ...(projects.length
+      ? [{
+          url: `${SITE}/our-work`,
+          lastModified: lastModified(projects.reduce((max, p) => (p.updatedAt > max ? p.updatedAt : max), '')),
+          images: projects.flatMap((p) => p.photos.map((ph) => ph.url)).slice(0, 1000),
+        }]
+      : []),
   ];
 }
