@@ -1,6 +1,6 @@
 // Relative rather than "@/" so the coverage maths below can be exercised under plain
 // `node --test` without a bundler -- see product.test.mjs.
-import { storefront, mapProducts, PRODUCT_FIELDS } from "./products.js";
+import { storefront, mapProducts, PRODUCT_FIELDS, typeCollection } from "./products.js";
 import { attachRatings } from "./reviews.js";
 
 /**
@@ -32,9 +32,9 @@ const PRODUCT_QUERY = `
       featuredImage { url altText width height }
       # 50, not 12: a product in several colours carries every colour's photos here.
       images(first: 50) { nodes { url altText width height } }
-      # The first collection a product sits in names the middle of the breadcrumb, the way
-      # Material Depot's reads Home / Tiles / Subway & Backsplash.
-      collections(first: 1) { nodes { title handle } }
+      # The product's TYPE collection (Leather Laminates, not the catch-all Laminates) names the
+      # middle of the breadcrumb and feeds the "More from ..." shelf -- see typeCollection.
+      collections(first: 10) { nodes { title handle } }
       options { name optionValues { name } }
       variants(first: 25) {
         nodes {
@@ -200,7 +200,7 @@ export function mapProduct(p) {
   const shared = media.filter((img) => !claimed.has(key(img)));
   for (const v of variants) if (v.gallery.length) v.gallery = [...v.gallery, ...shared];
 
-  const collection = p.collections?.nodes?.[0] ?? null;
+  const collection = typeCollection(p.collections?.nodes);
 
   return {
     id: p.id,
