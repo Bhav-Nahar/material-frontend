@@ -54,7 +54,18 @@ function Capture() {
   const user = useSelector((state) => state.user.user);
   const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
 
+  /**
+   * Once per URL. React Strict Mode (on in next.config) runs every effect twice on mount in
+   * development, and pushToDataLayer only dedups pageView -- so marketingData went out twice on
+   * every landing. A ref survives Strict Mode's remount, so keying on the URL here stops both,
+   * and also any re-run caused by a searchParams object that changed identity but not content.
+   */
+  const lastUrlRef = useRef(null);
   useEffect(() => {
+    const url = `${pathname}?${searchParams?.toString() ?? ""}`;
+    if (lastUrlRef.current === url) return;
+    lastUrlRef.current = url;
+
     saveUtmsFromUrl(searchParams);
 
     pushPageView({

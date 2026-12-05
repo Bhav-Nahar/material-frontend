@@ -296,7 +296,7 @@ export default function ReviewForm({ productGid, handle, initialRating = 0, plai
               className="sr-only"
             />
             <p className="mt-1.5 text-[11px] text-subtle">
-              Up to {MAX_PHOTOS}. A photo of the tile laid is worth more than anything you can
+              Up to {MAX_PHOTOS}. A photo of the laminate in place is worth more than anything you can
               write.
             </p>
           </>

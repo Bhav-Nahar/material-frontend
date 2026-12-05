@@ -3,10 +3,11 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useId } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import shopifyLoader from "@/utils/shopifyLoader";
+import { gtmPromotion, pushPromoClick, pushPromoView } from "@/lib/gtm";
 
 import "swiper/css";
 import "swiper/css/navigation";
@@ -15,7 +16,12 @@ import "swiper/css/pagination";
 /** One slide's markup, shared by the single-banner and carousel paths so they cannot drift. */
 function SlideBody({ slide, index }) {
   return (
-    <Link prefetch={false} href={slide.url || "/"} className="block w-full">
+    <Link
+      prefetch={false}
+      href={slide.url || "/"}
+      className="block w-full"
+      onClick={() => pushPromoClick(gtmPromotion(slide, index))}
+    >
       <div className="relative w-full">
         {/* Desktop Image */}
         <div className="media-bed relative hidden aspect-hero w-full lg:block">
@@ -73,6 +79,25 @@ export default function HeroBanner({ slides = [] }) {
   const id = useId().replace(/:/g, "");
   const paginationElClass = `pagination-${id}`;
 
+  /**
+   * promoView (GA4 view_promotion): the first banner as the page loads, then each further slide
+   * the first time the carousel shows it. Once per slide per page view -- a 5-second autoplay
+   * looping for a minute is not twelve views of the same campaign.
+   */
+  const seenRef = useRef(new Set());
+  const viewSlide = useCallback(
+    (index) => {
+      const slide = slides?.[index];
+      if (!slide || seenRef.current.has(index)) return;
+      seenRef.current.add(index);
+      pushPromoView([gtmPromotion(slide, index)]);
+    },
+    [slides],
+  );
+  // A video banner replaces the carousel and shows only itself, wherever it sits in the list.
+  const firstShown = Math.max(0, (slides ?? []).findIndex((slide) => slide.type === "video"));
+  useEffect(() => viewSlide(firstShown), [viewSlide, firstShown]);
+
   // Desktop 123/44 = 2.7955 (CaratLane, measured live). Mobile 1:1 square.
   const bannerHeightClasses = "w-full";
 
@@ -88,9 +113,9 @@ export default function HeroBanner({ slides = [] }) {
         <div className={`relative w-full overflow-hidden ${bannerHeightClasses}`}>
           <Link 
             prefetch={false} 
-            href={videoSlide.url || '/'} 
+            href={videoSlide.url || '/'}
             className="block w-full"
-           
+            onClick={() => pushPromoClick(gtmPromotion(videoSlide, firstShown))}
           >
             <div className="relative w-full">
               {/* Desktop Video */}
@@ -174,6 +199,7 @@ export default function HeroBanner({ slides = [] }) {
             clickable: true,
           }}
           className="w-full"
+          onSlideChange={(swiper) => viewSlide(swiper.realIndex)}
         >
           {slides.map((slide, index) => (
             <SwiperSlide key={slide.id || index}>

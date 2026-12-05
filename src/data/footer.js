@@ -9,7 +9,7 @@
  */
 
 /** §18 voice: what we do, not how we feel about it. */
-export const FOOTER_TAGLINE = "Tiles, laminates and wallpaper, held in stock and delivered across Mumbai.";
+export const FOOTER_TAGLINE = "Surfaces you can feel. Laminates crafted for spaces that tell your story.";
 
 export const FOOTER_COLUMNS = [
   {
@@ -37,7 +37,7 @@ export const FOOTER_COLUMNS = [
  * The phone is real (given by the merchant); the email and address are still PLACEHOLDERS.
  */
 export const FOOTER_CONTACT = {
-  email: "hello@texturehouse.in", // PLACEHOLDER
+  email: "bhav.nahar@gmail.com",
   phone: "+91 70210 52482",
   address: "Mumbai, Maharashtra", // PLACEHOLDER
 };
@@ -51,10 +51,12 @@ export const FOOTER_CONTACT = {
 export const WHATSAPP_NUMBER = FOOTER_CONTACT.phone.replace(/\D/g, "");
 
 /**
- * PLACEHOLDER -- empty until the real handles are known, which hides the block.
- * Shape: { label, href }. Icons are looked up by label in Footer.jsx.
+ * Shape: { label, handle, href }. Icons are looked up by label in Footer.jsx; `handle` is the
+ * text shown beside the icon.
  */
-export const FOOTER_SOCIALS = [];
+export const FOOTER_SOCIALS = [
+  { label: "Instagram", handle: "@texturehouse.in", href: "https://www.instagram.com/texturehouse.in/" },
+];
 
 export const FOOTER_LEGAL = [
   { label: "Privacy policy", href: "/pages/privacy" },

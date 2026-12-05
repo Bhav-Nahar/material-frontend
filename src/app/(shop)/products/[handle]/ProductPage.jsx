@@ -82,16 +82,17 @@ export default function ProductPage({ product, reviews }) {
   const [note, setNote] = useState(null);
 
   /**
-   * productView, once per product AND once per variant switched to.
+   * productView (GA4 view_item), once per PAGE LOAD.
    *
-   * Per variant rather than per page, because on this store the variant IS the price -- a 600x600
-   * and a 800x1200 of the same tile are different SKUs at different rates per sq ft, and reporting
-   * only the one that happened to be in stock first says nothing about what the customer priced.
-   * Keyed on the variant id so React's own re-renders (area typed, wastage ticked, sheet opened)
-   * cost nothing.
+   * On the variant the page opened on, and not again when the customer switches size or finish:
+   * view_item counts product page views, and re-firing on every switch made a customer comparing
+   * three sizes look like three product views. What they eventually chose shows up in
+   * add_to_cart. Keyed on the handle, so a client-side hop to another product is a new view.
    */
+  const viewedRef = useRef(null);
   useEffect(() => {
-    if (!variant) return;
+    if (!variant || viewedRef.current === product.handle) return;
+    viewedRef.current = product.handle;
     pushProductView(gtmProductItem(product, variant));
   }, [product, variant]);
 

@@ -70,7 +70,7 @@ export default function ProductDetails({ product, variant }) {
           items={[
             "Delivered across Mumbai and the MMR.",
             "Freight depends on weight and floor, so it is quoted at checkout before you pay rather than added afterwards.",
-            "Tiles travel badly and some breakage is normal — this is what the 10% overage covers. Photograph anything cracked before it is moved.",
+            "Check the sheets when they arrive and photograph any chipped edge or corner before they are moved.",
             variant.inStock
               ? "This size is held in stock."
               : "This size is made to order; we confirm the lead time before you pay.",

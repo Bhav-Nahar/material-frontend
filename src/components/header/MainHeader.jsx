@@ -21,6 +21,7 @@ import {
   clearWishlist,
 } from "@/redux/features/wishlist/wishlistSlice";
 import { useDebounce } from "@/hooks/useDebounce";
+import { markCartOpenedFromHeader } from "@/lib/gtm";
 import { apiFetch, fetchSearchResults } from "@/lib/api";
 
 const getInitials = (name = "") =>
@@ -451,6 +452,7 @@ export default function MainHeader() {
           <Link
             href="/checkout/cart"
             prefetch={false}
+            onClick={() => markCartOpenedFromHeader(pathname)}
             aria-label={`Cart, ${cartCount} items`}
             className="relative group p-1"
           >

@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
+import { markCartOpenedFromHeader } from "@/lib/gtm";
 import { apiFetch, fetchSearchResults } from "@/lib/api";
 import { transformMenuData } from "@/lib/menus";
 import { CATEGORY_IMAGES, SEARCH_CATEGORIES, POPULAR_SEARCHES } from "@/data/catalog";
@@ -599,7 +600,7 @@ export default function MobileHeader({ menuData }) {
 
   const getMenuTitle = () => {
     const activeItem = getActiveItem();
-    return activeItem ? (activeItem.label || activeItem.title) : <Wordmark className="w-6" />;
+    return activeItem ? (activeItem.label || activeItem.title) : <Wordmark imgClassName="h-7" />;
   };
 
   const handleBack = () => {
@@ -987,7 +988,7 @@ export default function MobileHeader({ menuData }) {
                       </>
                     ) : (
                       <SheetTitle className="flex items-center">
-                        <Wordmark />
+                        <Wordmark imgClassName="h-8" />
                       </SheetTitle>
                     )}
                   </div>
@@ -1004,7 +1005,7 @@ export default function MobileHeader({ menuData }) {
                         <Icon as={UserIcon} />
                       </button>
                     )}
-                    <Link href="/checkout/cart" prefetch={false} onClick={() => setIsMenuOpen(false)} className="relative p-1">
+                    <Link href="/checkout/cart" prefetch={false} onClick={() => { markCartOpenedFromHeader(pathname); setIsMenuOpen(false); }} className="relative p-1">
                       <Icon as={ShoppingBag} />
                       {cartCount > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">
@@ -1049,19 +1050,18 @@ export default function MobileHeader({ menuData }) {
 
           <Link href="/" prefetch={false} className="flex items-center shrink-0">
             {isProductPage ? (
-              // ONE wordmark behind an animating clip. The wrapper's width is the whole
-              // animation: 160px shows TEXTURE HOUSE entire (measured at text-xl), 12px leaves
-              // exactly the T -- the first letter IS the logo-mark, so there is no second
-              // element to cross-fade and nothing to mis-position. The previous version
-              // stacked two unpositioned wordmarks here and clipped both mid-word.
+              // ONE logo behind an animating clip. The wrapper's width is the whole animation:
+              // at h-9 the compact lockup is 93px wide, and its TH house symbol is the first
+              // 30px -- so 30px leaves exactly the symbol, which IS the logo-mark. No second
+              // element to cross-fade and nothing to mis-position.
               <span
                 className={cn("relative block h-9 overflow-hidden", SEARCH_EASE)}
-                style={{ width: isSearchExpanded ? 12 : 160 }}
+                style={{ width: isSearchExpanded ? 30 : 93 }}
               >
-                <Wordmark className="h-9 whitespace-nowrap" />
+                <Wordmark imgClassName="h-9" />
               </span>
             ) : (
-              <Wordmark />
+              <Wordmark imgClassName="h-9" />
             )}
           </Link>
         </div>
@@ -1148,7 +1148,7 @@ export default function MobileHeader({ menuData }) {
               )}
             </button>
           )}
-          <Link href="/checkout/cart" prefetch={false} aria-label={`Cart, ${cartCount} items`} className="relative p-1">
+          <Link href="/checkout/cart" prefetch={false} onClick={() => markCartOpenedFromHeader(pathname)} aria-label={`Cart, ${cartCount} items`} className="relative p-1">
             <Icon as={ShoppingBag} />
             {cartCount > 0 && (
               <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">

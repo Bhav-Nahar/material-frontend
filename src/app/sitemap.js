@@ -19,21 +19,30 @@ import { BLOG_HANDLE } from '@/lib/blog';
  * WHY NO priority/changeFrequency. Google has said since 2023 that it ignores both. They exist in
  * the protocol, cost a line each to invent, and would be maintained forever for no reader.
  *
- * ponytail: first 250 products/collections, 100 articles -- one page of results each, which is what
- * one request buys. The store has nothing near those numbers. Paginate with `pageInfo`/`after` when
- * a count actually approaches the cap; until then the cursor loop is code that can only be wrong.
- * A sitemap must not exceed 50,000 URLs, so the real ceiling is far above these anyway.
+ * PRODUCTS ARE PAGED. The store has ~840 and one Storefront page is 250, so the first request
+ * carries everything else plus the first 250 products, and a cursor loop fetches the rest. (It used
+ * to stop at 250 -- two thirds of the catalogue was missing from the sitemap.)
+ *
+ * IMAGES: each product lists up to 5 of its photos (an image sitemap), which is how Google Images
+ * finds laminate swatches rather than waiting to stumble on them.
+ *
+ * LEFT OUT: collections with no products (tiles, wallpaper, stone and Shopify's own `frontpage`
+ * render an empty grid -- thin pages Google marks "Crawled, not indexed"), and Shopify pages that
+ * a static route already covers (`faqs`), which would otherwise be listed twice.
  */
+
+const PRODUCT_FIELDS = `
+  pageInfo { hasNextPage endCursor }
+  nodes { handle updatedAt images(first: 5) { nodes { url } } }
+`;
 
 const SITEMAP_QUERY = `
   query Sitemap($blog: String!) {
     # No query: filter -- "published_status" is an Admin-API-only field; the Storefront API already
     # returns only what is published to this channel.
-    products(first: 250) {
-      nodes { handle updatedAt }
-    }
+    products(first: 250) { ${PRODUCT_FIELDS} }
     collections(first: 250) {
-      nodes { handle updatedAt }
+      nodes { handle updatedAt products(first: 1) { nodes { id } } }
     }
     pages(first: 50) {
       nodes { handle updatedAt }
@@ -46,17 +55,29 @@ const SITEMAP_QUERY = `
   }
 `;
 
+const MORE_PRODUCTS_QUERY = `
+  query SitemapProducts($after: String!) {
+    products(first: 250, after: $after) { ${PRODUCT_FIELDS} }
+  }
+`;
+
+/** Hard stop for the cursor loop: 40 x 250 = 10,000 products, far under the 50,000-URL limit. */
+const MAX_PRODUCT_PAGES = 40;
+
 /**
- * A day, matching the catalogue's own cache in lib/products.js. A sitemap that regenerates faster
- * than the pages it points at is describing something that isn't there yet.
+ * An hour. The sitemap is rebuilt from Shopify on request, so this is only how long a copy is
+ * served before the next rebuild -- a product added in Shopify reaches the sitemap within an hour
+ * or two (stale-while-revalidate: the first fetch after expiry still gets the old copy). The pages
+ * it lists are safe to point at that soon: product and collection pages render on demand for any
+ * published handle. Cost: ~5 Storefront requests an hour (one per 250 products).
  *
  * Written out as a literal below in `export const revalidate` as well as being held here: Next
  * parses segment config exports STATICALLY, so `export const revalidate = REVALIDATE` fails the
  * build with "Invalid segment configuration export" even though the value is a constant. The two
  * have to be kept the same by hand; there is no way to reference one from the other.
  */
-const REVALIDATE = 86400;
-export const revalidate = 86400;
+const REVALIDATE = 3600;
+export const revalidate = 3600;
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
@@ -68,7 +89,10 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
  * /pages/faqs is here and NOT covered by the pages(first: 50) block: it is its own route file that
  * reads a Shopify page and reshapes it into an FAQ, so Shopify's own handle for it would 404.
  */
-const STATIC_ROUTES = ['/', '/blog', '/pages/faqs'];
+const STATIC_ROUTES = ['/', '/pages/faqs'];
+
+/** Shopify's built-in homepage collection: not a page anyone browses. */
+const HIDDEN_COLLECTIONS = new Set(['frontpage']);
 
 /** Shopify timestamps are ISO strings; Next wants something Date-shaped, and tolerates a bad one badly. */
 function lastModified(value) {
@@ -83,11 +107,29 @@ function entries(nodes, prefix, stamp = 'updatedAt') {
       // channel (so the Storefront API returns them) but must not be handed to Google.
       // ponytail: unpublish them from the Online Store channel and this filter can go.
       .filter((node) => !node.handle.startsWith('fx-'))
-      .map((node) => ({
-        url: `${SITE}${prefix}/${node.handle}`,
-        lastModified: lastModified(node[stamp]),
-      }))
+      .map((node) => {
+        const images = (node.images?.nodes ?? []).map((image) => image.url).filter(Boolean);
+        return {
+          url: `${SITE}${prefix}/${node.handle}`,
+          lastModified: lastModified(node[stamp]),
+          ...(images.length ? { images } : {}),
+        };
+      })
   );
+}
+
+/** Every published product: the first page came with the main query, the rest by cursor. */
+async function allProducts(first) {
+  const nodes = [...(first?.nodes ?? [])];
+  let pageInfo = first?.pageInfo;
+  for (let i = 0; pageInfo?.hasNextPage && i < MAX_PRODUCT_PAGES; i++) {
+    const data = await storefront('sitemap-products', MORE_PRODUCTS_QUERY, { after: pageInfo.endCursor }, REVALIDATE);
+    // A failed page ends the loop: a sitemap missing some products beats a 500.
+    if (!data?.products) break;
+    nodes.push(...data.products.nodes);
+    pageInfo = data.products.pageInfo;
+  }
+  return nodes;
 }
 
 export default async function sitemap() {
@@ -95,14 +137,28 @@ export default async function sitemap() {
 
   // storefront() returns null on any failure. A sitemap listing only the static routes is a worse
   // sitemap; one that throws is a 500 on a URL Google polls daily, which is worse still.
+  const products = await allProducts(data?.products);
+  const collections = (data?.collections?.nodes ?? []).filter(
+    (c) => !HIDDEN_COLLECTIONS.has(c.handle) && c.products?.nodes?.length > 0,
+  );
+  const pages = (data?.pages?.nodes ?? []).filter((p) => !STATIC_ROUTES.includes(`/pages/${p.handle}`));
+  // /blog only once something is published: with no articles the page 404s (see blog/page.js),
+  // and a sitemap that sends Google to a 404 is a crawl error on every fetch.
+  const articles = data?.blog?.articles?.nodes ?? [];
+  const routes = articles.length ? [...STATIC_ROUTES, '/blog'] : STATIC_ROUTES;
+
+  // The home page changes when the catalogue does, so its lastmod is the newest product's -- not
+  // "now", which would tell Google it changed on every fetch.
+  const newest = products.reduce((max, p) => (p.updatedAt > max ? p.updatedAt : max), '');
+
   return [
-    ...STATIC_ROUTES.map((path) => ({
+    ...routes.map((path) => ({
       url: `${SITE}${path}`,
-      lastModified: new Date(),
+      lastModified: path === '/' && newest ? lastModified(newest) : new Date(),
     })),
-    ...entries(data?.products?.nodes, '/products'),
-    ...entries(data?.collections?.nodes, '/collections'),
-    ...entries(data?.pages?.nodes, '/pages'),
-    ...entries(data?.blog?.articles?.nodes, '/blog', 'publishedAt'),
+    ...entries(collections, '/collections'),
+    ...entries(products, '/products'),
+    ...entries(pages, '/pages'),
+    ...entries(articles, '/blog', 'publishedAt'),
   ];
 }

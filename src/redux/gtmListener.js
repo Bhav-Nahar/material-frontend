@@ -44,7 +44,7 @@ gtmListener.startListening({
     if (add?.variantId) {
       const line = lineFor(after, add.variantId);
       if (!line) return; // Shopify accepted the mutation but sold out the line; nothing was added.
-      pushAddToCart({ products: gtmItem({ ...line, quantity: Number(add.quantity ?? 1) }) });
+      pushAddToCart(gtmItem({ ...line, quantity: Number(add.quantity ?? 1) }));
       return;
     }
 
@@ -55,7 +55,7 @@ gtmListener.startListening({
       // A removed line has no `now`, so its new quantity is 0.
       const delta = Number(now?.quantity ?? 0) - Number(was.quantity ?? 0);
       if (delta === 0) return;
-      if (delta > 0) pushAddToCart({ products: gtmItem({ ...was, quantity: delta }) });
+      if (delta > 0) pushAddToCart(gtmItem({ ...was, quantity: delta }));
       else pushRemoveFromCart(gtmItem({ ...was, quantity: -delta }));
     }
   },

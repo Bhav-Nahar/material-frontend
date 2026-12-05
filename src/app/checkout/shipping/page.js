@@ -172,7 +172,6 @@ export default function ShippingPage() {
         items,
         value: totalAmount,
         coupon: appliedCoupon?.code,
-        checkout_step: "shipping",
       }),
     );
   }, [rehydrated, cartLoading, items, totalAmount, appliedCoupon]);

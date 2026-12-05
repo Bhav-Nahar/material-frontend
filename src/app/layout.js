@@ -6,6 +6,9 @@ import GlobalAuthModal from '@/components/auth/GlobalAuthModal';
 import { Toaster } from 'sonner';
 import CaptureAttribution from '@/components/common/CaptureAttribution';
 import ScrollToTop from '@/components/ScrollToTop';
+// The container id. Defaults to the Texture House container; NEXT_PUBLIC_GTM_ID overrides it, and
+// is read at BUILD time -- set it as a Cloudflare build variable, not a runtime secret.
+import { GTM_ID } from '@/lib/gtm';
 
 import './globals.css';
 
@@ -43,10 +46,25 @@ export const metadata = {
      is resolved against THIS, and without it Next falls back to localhost:3000 -- so every page in
      production was declaring its canonical URL to be a machine nobody can reach. */
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  title: 'Texture House — tiles, laminates and wallpaper in Mumbai',
+  title: 'Texture House — laminates in Mumbai',
   description:
-    'Curated tiles, laminates and wallpaper we hold in stock, delivered across Mumbai. ' +
-    'Priced per square foot, sold by the box.',
+    'Curated laminates we hold in stock, delivered across Mumbai. ' +
+    'Priced per square foot, sold by the sheet.',
+  // The link-preview image comes from app/opengraph-image.png and app/twitter-image.png, the
+  // icons from app/favicon.ico, icon.svg and apple-icon.png (logo pack 04-Social, 05-Web-Icons).
+  applicationName: 'Texture House',
+  openGraph: { siteName: 'Texture House', type: 'website', locale: 'en_IN' },
+  twitter: { card: 'summary_large_image' },
+};
+
+/* Who the site belongs to, with its logo -- what Google reads for the logo beside search results. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Texture House',
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/th-logo-1080.png`,
 };
 
 export const viewport = {
@@ -67,7 +85,6 @@ export const viewport = {
  * GlobalAuthModal stays: checkout can still need a login, and it renders nothing until something
  * calls openLogin(). ReduxProvider stays for the obvious reason -- the cart is Redux state.
  */
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 export default function RootLayout({ children }) {
   return (
@@ -79,6 +96,10 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        />
         {/* The container itself. Every event in lib/gtm.js pushes into window.dataLayer, which
             queues fine without this -- but nothing READS the queue until the container loads, so
             without this block the entire analytics layer is dark. afterInteractive keeps it off

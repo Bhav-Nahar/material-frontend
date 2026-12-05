@@ -169,9 +169,11 @@ function Empty({ query }) {
         </p>
         <ul className="mt-6 flex flex-wrap justify-center gap-2">
           {[
-            { label: "Tiles", href: "/collections/tiles" },
-            { label: "Laminates", href: "/collections/laminates" },
-            { label: "Wallpaper", href: "/collections/wallpaper" },
+            { label: "All laminates", href: "/collections/laminates" },
+            { label: "Solid colour", href: "/collections/solid-colour-laminates" },
+            { label: "Acrylic", href: "/collections/acrylic-laminate" },
+            { label: "Leather", href: "/collections/leather-laminates" },
+            { label: "Fluted", href: "/collections/fluted-laminates" },
           ].map((c) => (
             <li key={c.href}>
               <Link

@@ -25,12 +25,11 @@ import { getSessionId, syncCart } from "@/redux/features/cart/cartSlice";
 import { fetchWishlist } from "@/redux/features/wishlist/wishlistSlice";
 import ScratchCard from "./ScratchCard";
 
-// The login panel's photograph. Reuses the homepage hero asset rather than adding one: it is already
-// on Shopify's CDN, already goes through shopifyLoader (so no Vercel image-optimisation cost), and it
-// is the room the customer was just looking at.
+// The login panel's photograph: the laminate range (walnut, oak, stone-look, sage, ivory) in one shot.
+// Kept on Shopify's CDN (Files: login-laminates.jpg) so it goes through shopifyLoader.
 const LOGIN_IMAGE = {
-  src: "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/homepage-1.jpg?v=1786038909",
-  alt: "Living room with large-format porcelain floor tiles and a fluted wood panel wall",
+  src: "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/login-laminates.jpg?v=1796442155",
+  alt: "Walnut, oak, stone-look, sage and ivory laminate sheets leaning against a fluted walnut wall",
 };
 
 // Six digits by email. Must match OTP_LENGTH in the backend's lib/emailOtp.js -- rendering six boxes
@@ -152,7 +151,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
       dispatch(login({ user: data.user, accessToken: data.accessToken }));
       // Before the merges: those await the network, and an event that fires only if the wishlist
       // API answers is an event that under-reports every time it does not.
-      (isNew ? pushSignup : pushLogin)(data.user);
+      (isNew ? pushSignup : pushLogin)(data.user, "email_otp");
 
       // allSettled, not all: a wishlist that failed to merge must not stop the cart attaching, and
       // neither should keep the customer out of a session they already verified for.
@@ -399,9 +398,11 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
         // dangling a first-order discount at someone who cannot claim it is worse than showing
         // nothing. Hidden on a phone: a bottom sheet has no room above the keyboard for decoration.
         <aside className="relative hidden min-h-[340px] overflow-hidden border-r border-line md:block">
-          <Image src={LOGIN_IMAGE.src} alt={LOGIN_IMAGE.alt} fill sizes="300px" className="object-cover" />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/80 to-transparent p-5 pt-12">
-            <p className="font-display text-base leading-snug text-paper">
+          {/* Square artwork in a tall panel: cover crops the sides, keeping the sheets centred. */}
+          <Image src={LOGIN_IMAGE.src} alt={LOGIN_IMAGE.alt} fill sizes="420px" className="object-cover" />
+          {/* Charcoal type on a paper fade: the photo's floor is pale, so dark text reads cleanly. */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/85 to-transparent p-5 pt-14">
+            <p className="font-display text-base leading-snug text-ink">
               Your orders, addresses and saved rooms — all in one place.
             </p>
           </div>

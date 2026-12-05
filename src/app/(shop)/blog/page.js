@@ -7,7 +7,7 @@ export const revalidate = 600;
 
 export const metadata = {
   title: "Guides | Texture House",
-  description: "How to choose, measure and lay tiles, laminates and wallpaper.",
+  description: "How to choose, measure and fit laminates.",
 };
 
 export default async function BlogIndex() {

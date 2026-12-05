@@ -9,10 +9,9 @@
 const CDN = "https://cdn.shopify.com/s/files/1/0783/9472/0342/files";
 
 /** Live categories. Keep in step with src/data/menu-data.json (npm run menu). */
+// Laminates only for now (tiles and wallpaper are not sold yet). Add a line here when they are.
 export const CATEGORIES = [
-  { title: "Tiles", handle: "tiles", image: `${CDN}/tiles.jpg` },
   { title: "Laminates", handle: "laminates", image: `${CDN}/Laminates.jpg` },
-  { title: "Wallpaper", handle: "wallpaper", image: `${CDN}/wallpaper.jpg` },
 ];
 
 /**
@@ -39,72 +38,6 @@ export const LOOK_IMAGES = {
   // Mural: `${CDN}/pattern-mural.png`,
 };
 
-/**
- * What to show under each room in Shop by room -- Material Depot's "Start With a room" pattern,
- * where picking a room swaps the row beneath it.
- *
- * THIS IS MERCHANDISING, and it is the one thing on this page that cannot be derived. The menu says
- * which rooms exist and which facets exist, but nothing links them: "bathroom" and "anti-skid" are
- * both real, and only a human knows they belong together. Depot curates the same mapping in their
- * CMS. Edit freely -- it is meant to be argued with.
- *
- * Every href is composed of facet parameters that ALREADY EXIST in the menu (see menu-data.json),
- * so nothing here invents a filter the collection page will not understand. Labels describe the
- * filter honestly rather than dressing it up.
- *
- * Keyed by the room slug in the menu's own ?room= values. A room with no picks is dropped from the
- * section rather than rendered as an empty shelf.
- */
-export const ROOM_PICKS = {
-  bathroom: [
-    { label: "Anti-skid floor tiles", href: "/collections/tiles?room=bathroom&slip=r11" },
-    { label: "Marble-look tiles", href: "/collections/tiles?room=bathroom&look=marble" },
-    { label: "Zellige wall tiles", href: "/collections/tiles?room=bathroom&look=zellige" },
-    { label: "300 × 600 wall tiles", href: "/collections/tiles?room=bathroom&size=300x600" },
-    { label: "Matte finish", href: "/collections/tiles?room=bathroom&finish=matte" },
-  ],
-  kitchen: [
-    { label: "Backsplash tiles", href: "/collections/tiles?room=kitchen&size=300x600" },
-    { label: "Anti-skid floor tiles", href: "/collections/tiles?room=kitchen&slip=r11" },
-    { label: "Kitchen shutters", href: "/collections/laminates?use=kitchen" },
-    { label: "Woodgrain laminates", href: "/collections/laminates?use=kitchen&look=woodgrain" },
-    { label: "Cement-look tiles", href: "/collections/tiles?room=kitchen&look=cement" },
-  ],
-  living: [
-    { label: "1200 × 600 floor tiles", href: "/collections/tiles?room=living&size=1200x600" },
-    { label: "Marble-look tiles", href: "/collections/tiles?room=living&look=marble" },
-    { label: "Textured wallpaper", href: "/collections/wallpaper?room=living&pattern=plain" },
-    { label: "Geometric wallpaper", href: "/collections/wallpaper?room=living&pattern=geometric" },
-    { label: "Fluted wall panelling", href: "/collections/laminates?use=wall&look=fluted" },
-  ],
-  bedroom: [
-    { label: "Floral wallpaper", href: "/collections/wallpaper?room=bedroom&pattern=floral" },
-    { label: "Textured wallpaper", href: "/collections/wallpaper?room=bedroom&pattern=plain" },
-    { label: "Mural wallpaper", href: "/collections/wallpaper?room=bedroom&pattern=mural" },
-    { label: "Wardrobe laminates", href: "/collections/laminates?use=wardrobe" },
-    { label: "Woodgrain laminates", href: "/collections/laminates?use=wardrobe&look=woodgrain" },
-  ],
-  kids: [
-    { label: "Mural wallpaper", href: "/collections/wallpaper?room=kids&pattern=mural" },
-    { label: "Geometric wallpaper", href: "/collections/wallpaper?room=kids&pattern=geometric" },
-    { label: "Solid colour laminates", href: "/collections/laminates?look=solid" },
-    { label: "Wardrobe laminates", href: "/collections/laminates?use=wardrobe" },
-  ],
-  balcony: [
-    { label: "Anti-skid tiles", href: "/collections/tiles?room=balcony&slip=r11" },
-    { label: "Cement-look tiles", href: "/collections/tiles?room=balcony&look=cement" },
-    { label: "Terrazzo tiles", href: "/collections/tiles?room=balcony&look=terrazzo" },
-    { label: "Textured finish", href: "/collections/tiles?room=balcony&finish=textured" },
-  ],
-  outdoor: [
-    { label: "Anti-skid tiles", href: "/collections/tiles?room=outdoor&slip=r11" },
-    { label: "800 × 800 pavers", href: "/collections/tiles?room=outdoor&size=800x800" },
-    { label: "Cement-look tiles", href: "/collections/tiles?room=outdoor&look=cement" },
-    { label: "Textured finish", href: "/collections/tiles?room=outdoor&finish=textured" },
-  ],
-};
-
-/** Search overlay tiles, shown before a query is typed. */
 /**
  * The laminate range, in display order -- the ONE list the Shop by type grid, the search popup's
  * category row and the Top selling shelf's tabs all read, so they cannot disagree.

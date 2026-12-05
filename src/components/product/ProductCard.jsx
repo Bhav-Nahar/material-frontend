@@ -87,7 +87,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
   const toggleWishlist = () => {
     if (isWishlisted) {
       dispatch(removeGuestWishlistItem({ productHandle: product.handle }));
-      pushRemoveFromWishlist(gtmItem(product, index));
+      pushRemoveFromWishlist(gtmItem({ ...product, listName: list }, index));
     } else {
       dispatch(
         addGuestWishlistItem({
@@ -103,13 +103,13 @@ export default function ProductCard({ product, priority = false, list = "", inde
           unit: product.unit ?? null,
         }),
       );
-      pushAddToWishlist(gtmItem(product, index));
+      pushAddToWishlist(gtmItem({ ...product, listName: list }, index));
     }
   };
 
   // Seen, not merely loaded -- the ref goes on the card's root and fires once half of it is in the
   // viewport. See useProductImpression.
-  const impressionRef = useProductImpression(product, list);
+  useProductImpression(product, list, index);
 
   /**
    * One handler for the card's whole surface, because every route into the product bubbles through
@@ -122,7 +122,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
   const onCardClick = (event) => {
     rememberProduct(product.handle);
     if (!event.target.closest?.("a")) return;
-    pushProductClick({ ...gtmItem(product, index), item_list_name: list });
+    pushProductClick(gtmItem({ ...product, listName: list }, index));
   };
 
   const fill = (src, i) => (
@@ -143,7 +143,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
     // real click overwrites, so it is not worth stopping.
     // `data-plp-handle` is what the listing page scrolls back to on return -- see lib/plpScroll.
     <>
-    <div ref={impressionRef} data-plp-handle={product.handle} onClick={onCardClick}>
+    <div data-plp-handle={product.handle} onClick={onCardClick}>
       <div className="group/card media-bed relative aspect-swatch overflow-hidden rounded-sm border border-line">
         {/* More than one image: a swipeable gallery, their arrangement -- a hairline progress bar
             along the bottom edge on touch, arrows that fade in on hover from 1024px up. One image:
