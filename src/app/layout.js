@@ -46,10 +46,25 @@ export const metadata = {
      is resolved against THIS, and without it Next falls back to localhost:3000 -- so every page in
      production was declaring its canonical URL to be a machine nobody can reach. */
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  title: 'Texture House — tiles, laminates and wallpaper in Mumbai',
+  title: 'Texture House — laminates in Mumbai',
   description:
-    'Curated tiles, laminates and wallpaper we hold in stock, delivered across Mumbai. ' +
-    'Priced per square foot, sold by the box.',
+    'Curated laminates we hold in stock, delivered across Mumbai. ' +
+    'Priced per square foot, sold by the sheet.',
+  // The link-preview image comes from app/opengraph-image.png and app/twitter-image.png, the
+  // icons from app/favicon.ico, icon.svg and apple-icon.png (logo pack 04-Social, 05-Web-Icons).
+  applicationName: 'Texture House',
+  openGraph: { siteName: 'Texture House', type: 'website', locale: 'en_IN' },
+  twitter: { card: 'summary_large_image' },
+};
+
+/* Who the site belongs to, with its logo -- what Google reads for the logo beside search results. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Texture House',
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/th-logo-1080.png`,
 };
 
 export const viewport = {
@@ -81,6 +96,10 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        />
         {/* The container itself. Every event in lib/gtm.js pushes into window.dataLayer, which
             queues fine without this -- but nothing READS the queue until the container loads, so
             without this block the entire analytics layer is dark. afterInteractive keeps it off

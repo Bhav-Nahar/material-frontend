@@ -58,7 +58,7 @@ export default async function Footer() {
       <div className="container-main py-12 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
           <div>
-            <Wordmark href="/" />
+            <Wordmark href="/" tone="dark" imgClassName="h-12" />
             <p className="mt-4 max-w-70 text-sm text-paper/70">{FOOTER_TAGLINE}</p>
           </div>
 
@@ -125,10 +125,11 @@ export default async function Footer() {
                             href={social.href}
                             target="_blank"
                             rel="noreferrer"
-                            aria-label={social.label}
-                            className="block text-paper/70 transition-colors hover:text-paper"
+                            aria-label={`${social.label} ${social.handle || ""}`.trim()}
+                            className="flex items-center gap-2 text-sm text-paper/70 transition-colors hover:text-paper"
                           >
                             {Icon ? <Icon size={18} strokeWidth={1.5} /> : social.label}
+                            {social.handle && <span>{social.handle}</span>}
                           </a>
                         </li>
                       );

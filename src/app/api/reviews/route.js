@@ -62,7 +62,7 @@ export async function POST(request) {
     return Response.json({ error: "Enter a valid email address." }, { status: 400 });
   }
   if (!body) {
-    return Response.json({ error: "Tell us a little about the tile." }, { status: 400 });
+    return Response.json({ error: "Tell us a little about the laminate." }, { status: 400 });
   }
   if (body.length > MAX_BODY) {
     return Response.json({ error: "That review is too long." }, { status: 400 });

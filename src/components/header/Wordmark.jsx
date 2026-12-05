@@ -1,22 +1,34 @@
 import Link from "next/link";
 
 /**
- * The wordmark: TEXTURE HOUSE in Bai Jamjuree 700, orange.
+ * The Texture House logo: the compact lockup (TH house symbol + TEXTURE HOUSE), which the logo
+ * guide names as the website header version. Files are the pack's 02-Transparent SVGs in
+ * public/brand -- outlined lettering, so no font is needed and it stays sharp at any size.
  *
- * §02 records that every store render sets the wordmark in orange and that this "overrides the
- * colourway guidance for retail only" -- extended to web deliberately. WCAG exempts logotypes from
- * contrast requirements (1.4.3), so this is the one legitimate place for orange type; it stays out
- * of body copy, links, prices and labels, which is what §04's rule protects.
+ * `tone`: "light" for pale grounds (header, checkout), "dark" for deep ones (footer).
+ *
+ * Height is set by the caller's className or the default below; width follows the artwork's
+ * 267:104 ratio. A plain <img>: it is a 3 KB SVG, so next/image would add nothing but a wrapper.
  *
  * The link is OPT-IN via `href`. It used to always render its own <Link>, which produced an <a>
  * nested inside an <a> wherever a caller had already wrapped it -- invalid HTML that failed
  * hydration and silently reset component state on the whole header.
  */
-export default function Wordmark({ href, className = "" }) {
+const SRC = {
+  light: "/brand/th-compact-on-light.svg",
+  dark: "/brand/th-compact-on-dark.svg",
+};
+
+export default function Wordmark({ href, tone = "light", className = "", imgClassName = "h-9 lg:h-11" }) {
   const mark = (
-    <span className="font-display text-xl font-bold uppercase leading-none tracking-[-0.02em] text-[var(--action)] lg:text-3xl">
-      Texture House
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={SRC[tone] || SRC.light}
+      alt="Texture House"
+      width={267}
+      height={104}
+      className={`block w-auto max-w-none ${imgClassName}`}
+    />
   );
 
   if (!href) return <span className={`inline-flex items-center ${className}`}>{mark}</span>;

@@ -180,7 +180,6 @@ export default function PaymentPage() {
         // The goods plus the carry, which is what the customer is about to be asked for.
         value: orderTotal,
         coupon: appliedCoupon?.code,
-        checkout_step: "payment",
         shipping_tier: deliveryOption,
         shipping: unloading.amount,
       }),

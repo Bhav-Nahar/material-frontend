@@ -271,7 +271,7 @@ function LightingBar({ onClose, container = null }) {
             opened deliberately. */}
         {explaining && (
           <p className="rounded-sm bg-paper p-2 text-[10px] leading-relaxed text-ink/70">
-            Bulbs have a colour of their own, and it changes how a surface looks — the same tile
+            Bulbs have a colour of their own, and it changes how a surface looks — the same laminate
             reads creamy under a warm yellow bulb and slightly blue under a daylight LED. Drag the
             slider to the lighting in your room to see the shift.
             <span className="mt-1.5 block text-ink/50">

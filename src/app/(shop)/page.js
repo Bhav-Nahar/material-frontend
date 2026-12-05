@@ -28,7 +28,7 @@ export default function Home() {
     <main className="flex flex-col gap-6 pb-10 lg:gap-10 lg:pb-14">
       {/* The page's one h1, for the heading tree and the index — every section below starts at h2,
           and the hero is a photograph. sr-only: the banner IS the visual headline. */}
-      <h1 className="sr-only">Texture House — tiles, laminates and wallpaper in Mumbai</h1>
+      <h1 className="sr-only">Texture House — laminates in Mumbai</h1>
       {/* The top of the page is one unit: the phone's category rail, the banner and the promise
           strip sit flush against each other, so they share one flex item. */}
       <div>

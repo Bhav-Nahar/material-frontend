@@ -1,90 +1,94 @@
-# GTM and GA4 tracking
+# GTM dataLayer
 
 Container: **GTM-P2KTHV86**. The site loads it from `src/app/layout.js`. `NEXT_PUBLIC_GTM_ID` overrides the default and is read at build time.
 
-Every push the site makes is in `src/lib/gtm.js`. No event depends on a GTM click trigger. Each one is pushed by the site's code at the moment it becomes true.
+Every push the site makes is in `src/lib/gtm.js`. The keys and field names match Lucira's dataLayer (container GTM-MKZBJB8M), so the same Data Layer Variables, triggers and the **GA4 - ecomm - event** Custom HTML tag work unchanged.
+
+No event depends on a GTM click trigger. The site's code pushes each one at the moment it becomes true.
 
 ## When each event fires
 
-| Step | Site event | Fires when | GA4 event |
+| Step | Event | Fires when | Data key (GTM variable) |
 |---|---|---|---|
-| Banner | `promoView` | Home page loads (and each new carousel slide, once) | `view_promotion` |
-| Banner | `promoClick` | Banner is clicked | `select_promotion` |
-| PLP | `productImpression` | A product list loads; infinite scroll sends only the new products | `view_item_list` |
-| PLP | `productClick` | A product card is clicked | `select_item` |
-| PDP | `productView` | Product page loads (once, on the variant it opened on) | `view_item` |
-| ATC | `addToCart` | The cart **confirms** the add (not the button click) | `add_to_cart` |
-| | `removeFromCart` | The cart confirms a removal or a lower quantity | `remove_from_cart` |
-| | `addToWishlist` | A product is saved | `add_to_wishlist` |
-| Cart | `viewCart` | Cart page loads with items in it | `view_cart` |
-| BC | `begin_checkout` | Address step loads | same |
-| ADI | `add_shipping_info` | Payment step loads (the address step is complete) | same |
-| API | `add_payment_info` | The Razorpay window opens (payment method chosen) | same |
-| P | `purchase` | Order confirmation page loads, once per order | same |
+| All | `pageView` | Every page load and client-side navigation, once per URL | `pageType`, `pageData` |
+| All | `marketingData` | Same, once per URL | `marketing`, `utm_source`, `utm_medium`, `utm_campaign` |
+| All | `customerData` | A signed-in customer is known | `customer` |
+| Banner | `promoView` | Home page loads (and each new carousel slide, once) | `promoView` (array) |
+| Banner | `promoClick` | Banner is clicked | `promoClick` |
+| PLP | `productImpression` | A collection or search page loads; infinite scroll sends only the new products. Not on the homepage or product page. | `products` (array) |
+| PLP | `productClick` | A product card is clicked | `products` |
+| PDP | `productView` | Product page loads (once per product) | `products` |
+| ATC | `addToCart` | The cart **confirms** the add (not the button click) | `products` |
+| | `removeFromCart` | The cart confirms a removal or lower quantity | `products`, `cart` |
+| | `addToWishlist` / `removeFromWishlist` | A product is saved / unsaved | `products` |
+| Cart | `viewCart` | Cart page loads with items | `cart` |
+| BC | `begin_checkout` | Address step loads | `eventModel` |
+| ADI | `add_shipping_info` | Payment step loads | `eventModel` |
+| API | `add_payment_info` | The Razorpay window opens | `eventModel` |
+| P | `purchase` | Order confirmation page loads, once per order | `eventModel` |
+| | `Payment failure` | Razorpay reports a failed payment | `eventModel` |
+| Account | `login` | After sign-in | `user: { id, mobile, phone, email, name, cuid }` |
+| | `signup` | After a new account is created | `user: { id, mobile, phone, email, name, cuid }` |
+| | `sign_up` | Straight after `signup`, GA4's recommended event | `method`, `user_id` |
+| | `logout` | After sign-out | `user: { id, mobile, first_name, last_name, email, phone, cuid }` |
+| | `newsletterSubscription` | Newsletter form succeeds | `newsletterSubscription` |
 
-The first nine are bridged to GA4 by the Custom HTML tag in `ga4-bridge.html`. The four checkout events are already in GA4's own format, so they need no bridge.
+## Shapes
 
-## Data the site sends
+**`user`** on login, signup and logout matches Lucira's site exactly. `id` is the full Shopify gid (`gid://shopify/Customer/8007960363226`). `mobile`, `phone` and `cuid` are the same number with the country code (`+917021052482`).
 
-The first nine events keep their data under the key in the "GTM variable" column, never under `ecommerce`. The checkout events use GA4's own `{ event, ecommerce }` format and clear `ecommerce` first.
-
-| Data key | GTM variable | Used by |
-|---|---|---|
-| `products` | `D - products` | productImpression (array), productClick, productView, addToCart, removeFromCart, addToWishlist |
-| `cart` | `D - cart` | viewCart: `{ currency, value, coupon?, items }` |
-| `promoView` | `D - promoView` | promoView (array) |
-| `promoClick` | `D - promoClick` | promoClick |
-
-Every product, in every event, has the same item shape, already in GA4's format:
+**`products`** on productClick, productView, addToCart, removeFromCart and the wishlist events. These events also carry `currency` and `value` at the top level, where `value` is price × quantity.
 
 ```js
 {
-  item_id: "LAM-LL0085-8X4-DPSLTBL-MAT", // SKU
-  item_name, item_brand: "Texture House",
-  item_category,        // product type: Laminates, Tiles…
-  item_category2,       // collection, where known
-  item_variant,         // "8X4 / Deep Slate Blue"
-  price: 7630,          // what is CHARGED per box/sheet, the same on card, PDP, cart and order
-  discount: 1369,       // per unit, off the compare-at price
-  quantity: 1,          // boxes/sheets
-  index: 4,             // 1-based position in the list
-  item_list_name, item_list_id,  // list events only
-  // custom item parameters
-  shopify_product_id, shopify_variant_id, item_handle, item_url, item_image,
-  compare_at_price, price_per_sqft
+  sku: "LAM-LL0085-8X4-DPSLTBL-MAT",
+  productId: "8123456789", variantId: "4412345678",
+  productName, productType, productCategory, collection, material,
+  variantTitle: "8X4 / Deep Slate Blue",
+  price: 7630,            // per box/sheet, the same on card, PDP, cart and order
+  offerPrice: 7630,       // selling price
+  compareAtPrice: 8999, discount: 1369,
+  currency: "INR", quantity: 1, index: 4,
+  listName, listId, handle, productUrl, imageUrl,
+  pricePerSqft            // only on per-sq-ft products
 }
 ```
 
-Purchase adds `transaction_id` (the Shopify order number, e.g. `#1042`), `payment_id` (Razorpay), `payment_type`, `tax`, `shipping` and `amount_paid`. `value` is the full order total; on part-COD orders `amount_paid` is the advance.
+**`products`** on productImpression is an array in Lucira's snake_case:
 
-## GTM setup
+```js
+{ item_sku, item_id /* product id */, variant_id, item_name, productName, category,
+  item_variant, price, offer_price, compare_at_price, index, item_list_name, item_list_id,
+  item_url, image_url }
+```
 
-**Variables:** Data Layer Variable, version 2.
+**`cart`** on viewCart:
 
-| Name | Data Layer Variable Name |
+```js
+{ currency: "INR", totalValue, value, coupon?, total_quantity,
+  items: [{ sku, id, variant_id, product_name, productType, item_variant, price,
+            compare_at_price, quantity, item_url, image_url }] }
+```
+
+**`promoView` / `promoClick`**: `{ promo_id, promo_name, creative_name, promo_position: "home_hero_1", location_id: "home" }`.
+
+**Checkout events** are pushed exactly as Lucira's site pushes them: `{ event, eventModel }`, after `{ eventModel: null }` clears the previous step. That's what `D - eventModel`, `D - grandtotal` (`eventModel.value`), `D- orderId` (`eventModel.transaction_id`) and the Criteo variables read. The **Ecom - GA4** tag reads it too, through "Send Ecommerce data → Data Layer", so GA4 gets the items with no mapping.
+
+The parameters are exactly GA4's recommended ones for each event:
+
+| Event | Parameters |
 |---|---|
-| `D - products` | `products` |
-| `D - cart` | `cart` |
-| `D - promoView` | `promoView` |
-| `D - promoClick` | `promoClick` |
+| `begin_checkout` | `currency`, `value`, `coupon`?, `items` |
+| `add_shipping_info` | + `shipping_tier` |
+| `add_payment_info` | + `payment_type` (`Razorpay` / `Partial COD`) |
+| `purchase` | `currency`, `value`, `transaction_id`, `coupon`?, `shipping`, `tax`, `items` |
 
-Also enable the built-in variable **Event**.
+Each item carries GA4's item parameters: `item_id` (SKU), `item_name`, `affiliation`, `item_brand`, `item_category`, `item_category2`?, `item_list_id`?, `item_list_name`?, `item_variant`, `price`, `discount`?, `quantity` and `index` (0-based). It also carries `productId` and `variant_id`, which Lucira's Facebook, Nitro and ChatGPT tags read. Empty values are left out.
 
-**Triggers:** Custom Event, "Use regex matching" on.
-
-| Name | Event name |
-|---|---|
-| `CE - Site ecommerce events` | `^(productImpression\|productClick\|productView\|addToCart\|removeFromCart\|addToWishlist\|viewCart\|promoView\|promoClick)$` |
-| `CE - GA4 ecommerce events` | `^(view_item_list\|select_item\|view_item\|add_to_cart\|remove_from_cart\|add_to_wishlist\|view_cart\|view_promotion\|select_promotion\|begin_checkout\|add_shipping_info\|add_payment_info\|purchase)$` |
-
-**Tags:**
-
-1. **Google tag**: your GA4 Measurement ID, trigger *Initialization - All Pages*. Keep Enhanced Measurement's "Page changes based on browser history events" on; that is what counts page views on this site's client-side navigation.
-2. **GA4 bridge** (Custom HTML): paste `ga4-bridge.html`, trigger `CE - Site ecommerce events`.
-3. **GA4 - Ecommerce** (Google Analytics: GA4 Event): Event Name `{{Event}}`, More Settings → Ecommerce → **Send Ecommerce data**, Data source *Data Layer*. Trigger `CE - GA4 ecommerce events`.
-
-**GA4 custom definitions** (Admin → Custom definitions, scope *Item*): register `shopify_product_id`, `shopify_variant_id`, `price_per_sqft` and `compare_at_price` to report on them.
+On `purchase`, `transaction_id` is the Shopify order number (e.g. `#1042`) and `value` is the full order total, including on part-COD orders.
 
 ## Checking it
 
-GTM Preview on the site: each step above shows the site event, then (for the first nine) the GA4 event the bridge pushed. In GA4 DebugView every event should arrive with its items.
+1. Open GTM Preview on the site and walk through the steps above.
+2. Each step should show its event with the keys in the table.
+3. In GA4 DebugView, the checkout events should arrive with their items, and the other events should arrive through the Custom HTML tag.

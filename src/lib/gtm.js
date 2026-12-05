@@ -3,33 +3,33 @@
 /**
  * Every dataLayer push this store makes, in one file.
  *
- * TWO KINDS OF EVENT, ON PURPOSE.
+ * SAME KEYS AND FIELDS AS LUCIRA'S. The GTM container is a copy of Lucira's (GTM-MKZBJB8M), so
+ * every push here carries the data under the key its variables read, in the field names its tags
+ * read:
  *
- * 1. Site events -- Lucira's names, read by the "GA4 bridge" Custom HTML tag in GTM.
+ *      event                    key           GTM variable     shape
+ *      productView              products      D - products     one product, camelCase
+ *      productClick             products      D - products     (luciraProduct below)
+ *      addToCart                products      D - products
+ *      removeFromCart           products+cart D - products / D-removeCart
+ *      addToWishlist            products      D - products
+ *      productImpression        products      D - products     array, snake_case (luciraImpression)
+ *      viewCart                 cart          D - cart         { currency, totalValue, items }
+ *      promoClick               promoClick    D - promoClick   promo_id, promo_name, ...
+ *      begin_checkout,          eventModel    D - eventModel   { event, eventModel }, as Lucira does;
+ *      add_shipping_info,                     + Ecom - GA4     GA4's own parameters and items
+ *      add_payment_info,                                       (see ga4Item / GA4_PARAMS)
+ *      purchase
+ *      login / signup / logout  user          D - user         Lucira's exact shape (gid, +91…, cuid)
+ *      customerData             customer      D - customer…
+ *      pageView                 pageData + pageType            D - pageData, D - pagetype
+ *      marketingData            marketing + utm_*              D - marketing, utm_source…
  *
- *      event              data key (GTM variable)   GA4 event the tag sends
- *      productImpression  products   (D - products)  view_item_list
- *      productClick       products   (D - products)  select_item
- *      productView        products   (D - products)  view_item
- *      addToCart          products   (D - products)  add_to_cart
- *      removeFromCart     products   (D - products)  remove_from_cart
- *      addToWishlist      products   (D - products)  add_to_wishlist
- *      viewCart           cart       (D - cart)      view_cart
- *      promoView          promoView  (D - promoView) view_promotion
- *      promoClick         promoClick (D - promoClick) select_promotion
+ * The Custom HTML tag "GA4 - ecomm - event" turns the first seven into GA4 events.
  *
- *    The data is NEVER under `ecommerce` on these. The bridge tag clears `ecommerce` and writes
- *    its own; a site event that also wrote there would be read by whichever GA4 tag fired next.
- *
- * 2. The checkout funnel -- begin_checkout, add_shipping_info, add_payment_info, purchase --
- *    pushed in GA4's own recommended format, `{ event, ecommerce }`, with `ecommerce: null`
- *    first. No bridge: the event name already IS the GA4 name, and a bridge translating
- *    `purchase` into `purchase` would fire the GA4 tag twice, once on stale data.
- *
- * ONE ITEM SHAPE, ALREADY IN GA4's FORMAT. Every product-bearing event -- both kinds -- carries
- * items built by `gtmItem` below, so the bridge passes them through rather than renaming fields
- * per event. Lucira's tag reads `sku` in one event, `item_sku` in another and `product_name` in a
- * third; here a container variable written once reads every event.
+ * ONE ITEM, MANY SPELLINGS. Every product is built once by `gtmItem` (GA4's own item format) and
+ * only reshaped into Lucira's spelling at the moment it is pushed -- so a card, a cart line and an
+ * order line cannot disagree on the SKU or the price, whatever each key calls them.
  *
  * PRICE IS THE PACK PRICE, EVERYWHERE. Tiles are sold by the box and `quantity` counts boxes, so
  * `price` is the box price -- the number that is charged -- on a card, the PDP, a cart line and
@@ -187,18 +187,141 @@ export const gtmProductItem = (product, variant, quantity = 1) =>
 /** A list of cart lines or card products, in order. */
 export const gtmItems = (list) => (list ?? []).map((item, i) => gtmItem(item, i));
 
+/* ------------------------------------------------- Lucira's dataLayer shapes */
+
+/**
+ * The container is Lucira's (variables `D - products`, `D - cart`, `D - eventModel`, …), and its
+ * tags read Lucira's field names. Everything above builds ONE GA4-format item (`gtmItem`); the
+ * functions below turn it into the shape each Lucira key carries. Page code never sees these.
+ */
+
+/** `products` on productView / productClick / addToCart / removeFromCart / addToWishlist. */
+export const luciraProduct = (item) => ({
+  productId: item.shopify_product_id,
+  variantId: item.shopify_variant_id,
+  sku: item.item_id,
+  productName: item.item_name,
+  productType: item.item_category,
+  productCategory: item.item_category,
+  // The container's view_item maps collection -> item_brand and material -> item_category.
+  collection: item.item_category2 || item.item_category,
+  material: item.item_category,
+  variantTitle: item.item_variant,
+  // Selling price in both: the GA4 tag reads `offerPrice || price` in some events, `price` in
+  // others, and both must land on what is charged. The struck-out MRP is compareAtPrice.
+  price: item.price,
+  offerPrice: item.price,
+  compareAtPrice: item.compare_at_price,
+  discount: item.discount,
+  currency: CURRENCY,
+  quantity: item.quantity,
+  index: item.index,
+  listName: item.item_list_name || "",
+  listId: item.item_list_id || "",
+  handle: item.item_handle,
+  productUrl: item.item_url,
+  imageUrl: item.item_image,
+  ...(item.price_per_sqft ? { pricePerSqft: item.price_per_sqft } : {}),
+});
+
+/** Each entry of `products` on productImpression -- Lucira spells this one in snake_case. */
+export const luciraImpression = (item) => ({
+  item_sku: item.item_id,
+  item_id: item.shopify_product_id,
+  variant_id: item.shopify_variant_id,
+  item_name: item.item_name,
+  productName: item.item_name,
+  category: item.item_category,
+  item_variant: item.item_variant,
+  price: item.price,
+  offer_price: item.price,
+  compare_at_price: item.compare_at_price,
+  index: item.index,
+  item_list_name: item.item_list_name || "",
+  item_list_id: item.item_list_id || "",
+  item_url: item.item_url,
+  image_url: item.item_image,
+});
+
+/** Each entry of `cart.items` on viewCart. */
+const luciraCartItem = (item) => ({
+  sku: item.item_id,
+  id: item.shopify_product_id,
+  variant_id: item.shopify_variant_id,
+  product_name: item.item_name,
+  productType: item.item_category,
+  item_variant: item.item_variant,
+  price: item.price,
+  compare_at_price: item.compare_at_price,
+  quantity: item.quantity,
+  item_url: item.item_url,
+  image_url: item.item_image,
+});
+
+/**
+ * One item as GA4 defines it for ecommerce events -- its documented item parameters and nothing
+ * else. Empty strings are left out rather than sent (GA4 would report "" as a real category), and
+ * `index` is 0-based, as in GA4's own examples.
+ */
+const ga4Item = (item) => {
+  const out = {
+    item_id: item.item_id,
+    item_name: item.item_name,
+    affiliation: BRAND,
+    item_brand: item.item_brand,
+    item_category: item.item_category,
+    item_category2: item.item_category2,
+    item_list_id: item.item_list_id,
+    item_list_name: item.item_list_name,
+    item_variant: item.item_variant,
+    price: item.price,
+    discount: item.discount > 0 ? item.discount : undefined,
+    quantity: item.quantity,
+    index: Math.max(0, (item.index || 1) - 1),
+    // Not GA4 parameters (GA4 ignores them unless registered as item-scoped custom dimensions):
+    // Lucira's Facebook, Nitro and ChatGPT tags read these two off eventModel.items.
+    productId: item.shopify_product_id,
+    variant_id: item.shopify_variant_id,
+  };
+  for (const key of Object.keys(out)) if (out[key] === undefined || out[key] === "") delete out[key];
+  return out;
+};
+
 /* ------------------------------------------------------------------ shared payloads */
 
 /**
- * The customer, spelled one way. Used by customerData, login, signup and logout alike.
+ * ONE format for the customer, in every event that carries one (customerData, login, signup,
+ * logout, sign_up), as Lucira's site sends it:
+ *   id     the full Shopify gid -- "gid://shopify/Customer/8007960363226"
+ *   mobile "+917021052482" -- +91 and the 10 digits, the same value in `phone` and `cuid`
  */
-export const gtmCustomer = (user) => ({
-  customer_id: String(getNumericId(user?.id) || user?.id || ""),
-  customer_name:
-    user?.name || `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || "",
-  customer_email: user?.email || "",
-  customer_mobile: String(user?.mobile || user?.phone || ""),
-});
+const luciraMobile = (raw) => {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) return `+91${digits}`;
+  return `+${digits}`;
+};
+
+const customerGid = (rawId) => {
+  const id = String(rawId || "");
+  return !id || id.startsWith("gid://") ? id : `gid://shopify/Customer/${id}`;
+};
+
+/** customerData's `customer` -- D - customerName / customerEmail / customerMobile. */
+export const gtmCustomer = (user) => {
+  const name = user?.name || `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
+  const [first = "", ...rest] = name.split(" ");
+  const mobile = luciraMobile(user?.mobile || user?.phone);
+  return {
+    id: customerGid(user?.id),
+    name,
+    firstName: user?.firstName || first,
+    lastName: user?.lastName || rest.join(" "),
+    email: user?.email || "",
+    mobile,
+    phone: mobile,
+  };
+};
 
 /** Campaign fields, spelled one way, from wherever the caller read them. */
 export const gtmMarketing = (source) => ({
@@ -212,13 +335,12 @@ export const gtmMarketing = (source) => ({
 });
 
 /**
- * The GA4 `ecommerce` object every checkout step shares.
+ * One checkout step's data. It may carry more than GA4 takes (the purchase stash keeps
+ * payment_id / amount_paid for the order record); pushCheckoutEvent sends GA4 only its own.
  *
- * `coupon` is LEFT OUT when there is none. GA4 reports whatever string it is given, so the old
- * "NA" placeholder showed up as the store's most-used coupon.
- *
- * `value` defaults to the items' own total. A step that charges something else (shipping on top,
- * an advance on part-COD) passes it explicitly.
+ * `coupon` is LEFT OUT when there is none -- GA4 reports whatever string it is given, so a
+ * placeholder like "NA" shows up as the store's most-used coupon. `value` defaults to the items'
+ * own total; a step that charges something else passes it explicitly.
  */
 export const gtmCheckout = ({ items, value, coupon, ...rest }) => {
   const mapped = gtmItems(items);
@@ -236,99 +358,218 @@ export const gtmCheckout = ({ items, value, coupon, ...rest }) => {
 
 /* --------------------------------------------------------------------- page + user */
 
-export const pushPageView = (pageData) => pushToDataLayer({ event: "pageView", pageData });
+/** `D - pageData` reads pageData; `D - pagetype` reads pageType at the top. */
+export const pushPageView = (pageData) =>
+  pushToDataLayer({ event: "pageView", pageType: pageData?.page_type || "", pageData });
 
 export const pushCustomerData = (customer) =>
   pushToDataLayer({ event: "customerData", customer });
 
+/** `D - marketing` reads marketing; the utm_* variables read the top level. */
 export const pushMarketingData = (marketing) =>
-  pushToDataLayer({ event: "marketingData", marketing });
+  pushToDataLayer({
+    event: "marketingData",
+    marketing,
+    utm_source: marketing?.utm_source || "",
+    utm_medium: marketing?.utm_medium || "",
+    utm_campaign: marketing?.utm_campaign || "",
+  });
 
-export const pushLogin = (user) => pushToDataLayer({ event: "login", user: gtmCustomer(user) });
+const luciraUserBase = (user) => {
+  const mobile = luciraMobile(user?.mobile || user?.phone);
+  return {
+    id: customerGid(user?.id),
+    mobile,
+    phone: mobile,
+    email: user?.email || "",
+    cuid: mobile,
+  };
+};
 
-export const pushSignup = (user) => pushToDataLayer({ event: "signup", user: gtmCustomer(user) });
+const fullName = (user) =>
+  user?.name || `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
 
-export const pushLogout = (user) => pushToDataLayer({ event: "logout", user: gtmCustomer(user) });
+/** login, as Lucira: `user: { id, mobile, phone, email, name, cuid }`. */
+export const pushLogin = (user) => {
+  const { id, mobile, phone, email, cuid } = luciraUserBase(user);
+  pushToDataLayer({ event: "login", user: { id, mobile, phone, email, name: fullName(user), cuid } });
+};
+
+/**
+ * signup: Lucira's `signup` in the login shape (WebEngage, Facebook CompleteRegistration and CAPI
+ * fire on it), then GA4's recommended `sign_up` with `method`. No Lucira trigger matches
+ * `sign_up`, so nothing fires twice.
+ */
+export const pushSignup = (user, method = "email_otp") => {
+  const { id, mobile, phone, email, cuid } = luciraUserBase(user);
+  pushToDataLayer({ event: "signup", user: { id, mobile, phone, email, name: fullName(user), cuid } });
+  pushToDataLayer({ event: "sign_up", method, user_id: customerGid(user?.id) });
+};
+
+/** logout, as Lucira: `user: { id, mobile, first_name, last_name, email, phone, cuid }`. */
+export const pushLogout = (user) => {
+  const { id, mobile, phone, email, cuid } = luciraUserBase(user);
+  const [first = "", ...rest] = fullName(user).split(" ");
+  pushToDataLayer({
+    event: "logout",
+    user: {
+      id,
+      mobile,
+      first_name: user?.firstName || first,
+      last_name: user?.lastName || rest.join(" "),
+      email,
+      phone,
+      cuid,
+    },
+  });
+};
 
 export const pushNewsletterSubscription = (email) =>
-  pushToDataLayer({ event: "newsletterSubscription", newsletter: { email: email || "" } });
+  pushToDataLayer({ event: "newsletterSubscription", newsletterSubscription: { email: email || "" } });
 
-/* ------------------------------------------------------- site events (bridged in GTM) */
+/* ----------------------------------------------------------------------- site events */
 
 /**
- * view_item_list. `products` is an ARRAY of items, each carrying its own item_list_name, so the
- * home page's several rails land in GA4 as several lists.
+ * A one-product event. `products` is Lucira's product object; `value` beside it is the event's
+ * total (price x quantity) -- 3 sheets at 7,630 reads value 22,890, while `products.price` stays
+ * the price of ONE.
  */
-export const pushProductImpression = (products) =>
-  pushToDataLayer({ event: "productImpression", products });
+const pushProductEvent = (event, item, extra = {}) =>
+  pushToDataLayer({
+    event,
+    currency: CURRENCY,
+    value: itemsValue([item]),
+    products: luciraProduct(item),
+    ...extra,
+  });
 
-/** select_item. One item, with the list it was clicked in. */
-export const pushProductClick = (product) =>
-  pushToDataLayer({ event: "productClick", products: product });
+/** view_item_list. `products` is an ARRAY, in Lucira's snake_case impression shape. */
+export const pushProductImpression = (items) =>
+  pushToDataLayer({ event: "productImpression", products: items.map(luciraImpression) });
 
-/** view_item. One item -- the variant the page opened on. */
-export const pushProductView = (product) =>
-  pushToDataLayer({ event: "productView", products: product });
+/** select_item. */
+export const pushProductClick = (item) => pushProductEvent("productClick", item);
 
-/** add_to_cart. One item; `quantity` is what was ADDED, not the line's new total. */
-export const pushAddToCart = (product) =>
-  pushToDataLayer({ event: "addToCart", products: product });
+/** view_item. */
+export const pushProductView = (item) => pushProductEvent("productView", item);
 
-/** remove_from_cart. One item; `quantity` is what was REMOVED. */
-export const pushRemoveFromCart = (product) =>
-  pushToDataLayer({ event: "removeFromCart", products: product });
-
-/** view_cart. `{ currency, value, coupon?, items }` -- the same shape as a checkout step. */
-export const pushViewCart = (cart) => pushToDataLayer({ event: "viewCart", cart });
-
-/** add_to_wishlist. One item. */
-export const pushAddToWishlist = (product) =>
-  pushToDataLayer({ event: "addToWishlist", products: product });
-
-/** No GA4 equivalent; kept for the container's own use. Not bridged. */
-export const pushRemoveFromWishlist = (product) =>
-  pushToDataLayer({ event: "removeFromWishlist", products: product });
+/** add_to_cart. `quantity` is what was ADDED, not the line's new total. */
+export const pushAddToCart = (item) => pushProductEvent("addToCart", item);
 
 /**
- * A banner, as GA4's promotion fields name it.
- *   promotion_id    stable id of the campaign
- *   promotion_name  what the marketing team calls it
- *   creative_name   which asset (desktop / mobile)
- *   creative_slot   where on the page: "home_hero_1"
- *   location_id     the page it sat on
+ * remove_from_cart. `quantity` is what was REMOVED. Under `products` for the GA4 tag and under
+ * `cart` too, because WebEngage reads this event through `D-removeCart`.
+ */
+export const pushRemoveFromCart = (item) =>
+  pushProductEvent("removeFromCart", item, { cart: luciraProduct(item) });
+
+/**
+ * viewCart fires ONLY when the customer opened the cart from the header's cart icon -- not after
+ * the add-to-cart redirect, a typed URL, a refresh, or the checkout stepper. The icon's onClick
+ * leaves a one-time marker; the cart page consumes it on load and fires viewCart if it was there.
+ * (A marker rather than pushing on click: the cart page has the fresh lines and totals.)
+ */
+const VIEW_CART_KEY = "gtm_view_cart_from_header";
+
+/** Header cart icon onClick. Pass the current pathname: re-clicking on the cart page does nothing. */
+export const markCartOpenedFromHeader = (pathname) => {
+  if (typeof window === "undefined" || pathname === "/checkout/cart") return;
+  try {
+    sessionStorage.setItem(VIEW_CART_KEY, "1");
+  } catch {}
+};
+
+/** Cart page: true once, if the customer arrived from the header icon. Clears the marker. */
+export const takeCartOpenedFromHeader = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    const marked = sessionStorage.getItem(VIEW_CART_KEY) === "1";
+    sessionStorage.removeItem(VIEW_CART_KEY);
+    return marked;
+  } catch {
+    return false;
+  }
+};
+
+/** view_cart. Takes a `gtmCheckout(...)` payload; sends Lucira's `cart`. */
+export const pushViewCart = (checkout) =>
+  pushToDataLayer({
+    event: "viewCart",
+    cart: {
+      currency: checkout.currency,
+      totalValue: checkout.value,
+      value: checkout.value,
+      ...(checkout.coupon ? { coupon: checkout.coupon } : {}),
+      total_quantity: checkout.items.reduce((sum, i) => sum + i.quantity, 0),
+      items: checkout.items.map(luciraCartItem),
+    },
+  });
+
+/** add_to_wishlist. */
+export const pushAddToWishlist = (item) => pushProductEvent("addToWishlist", item);
+
+/** No GA4 equivalent; the container has no tag for it yet. */
+export const pushRemoveFromWishlist = (item) => pushProductEvent("removeFromWishlist", item);
+
+/**
+ * A banner, in Lucira's promoClick fields: promo_id, promo_name, creative_name, promo_position,
+ * location_id.
  */
 export const gtmPromotion = (slide, index = 0, location = "home") => ({
-  promotion_id: slide?.id || "",
-  promotion_name: slide?.name || slide?.title || "",
-  creative_name: slide?.creative || "",
-  creative_slot: `${location}_hero_${index + 1}`,
+  promo_id: slide?.id || "",
+  promo_name: slide?.name || slide?.title || "",
+  creative_name: slide?.creative || slide?.name || "",
+  promo_position: `${location}_hero_${index + 1}`,
   location_id: location,
 });
 
-/** view_promotion. An ARRAY of promotions shown together. */
+/** Banner shown. The container has no tag for it yet; promoClick is the one Lucira tracks. */
 export const pushPromoView = (promotions) =>
   pushToDataLayer({ event: "promoView", promoView: promotions });
 
-/** select_promotion. One promotion. */
+/** select_promotion. */
 export const pushPromoClick = (promotion) =>
   pushToDataLayer({ event: "promoClick", promoClick: promotion });
 
-/* ------------------------------------------------- checkout funnel (native GA4 format) */
+/* ------------------------------------------------------------------- checkout funnel */
 
 /**
- * GA4's own recommended push: clear `ecommerce`, then the event with a fresh one. Without the
- * clear, GTM's data model MERGES this object into the previous one, and a purchase inherits the
- * coupon from an earlier step that had one.
+ * begin_checkout, add_shipping_info, add_payment_info, purchase -- pushed exactly as Lucira's site
+ * pushes them: `{ event, eventModel }`. That is also how GTM stores a gtag("event", ...) command
+ * internally, which is why the GA4 Event tag with "Send Ecommerce data -> Data Layer" (Ecom - GA4)
+ * reads it, and `D - eventModel` / `D - grandtotal` / Criteo_Product_Id read it as well.
+ *
+ * `eventModel` holds exactly the parameters GA4 documents for that event (GA4_PARAMS) plus `items`.
+ * It is cleared first: GTM MERGES a pushed object into the previous one, arrays included, so
+ * without the clear a 2-line add_payment_info would keep the 3rd line of begin_checkout, and
+ * shipping_tier would leak from one step into the next.
  */
-const pushEcommerce = (event, ecommerce) => {
-  pushToDataLayer({ ecommerce: null });
-  pushToDataLayer({ event, ecommerce });
+const GA4_PARAMS = {
+  begin_checkout: ["currency", "value", "coupon"],
+  add_shipping_info: ["currency", "value", "coupon", "shipping_tier"],
+  add_payment_info: ["currency", "value", "coupon", "payment_type"],
+  purchase: ["currency", "value", "transaction_id", "coupon", "shipping", "tax"],
 };
 
-export const pushBeginCheckout = (data) => pushEcommerce("begin_checkout", data);
-export const pushAddShippingInfo = (data) => pushEcommerce("add_shipping_info", data);
-export const pushAddPaymentInfo = (data) => pushEcommerce("add_payment_info", data);
-export const pushPurchase = (data) => pushEcommerce("purchase", data);
+export const ga4Ecommerce = (event, checkout) => {
+  const ecommerce = {};
+  for (const key of GA4_PARAMS[event]) {
+    const val = checkout[key];
+    if (val !== undefined && val !== null && val !== "") ecommerce[key] = val;
+  }
+  ecommerce.items = checkout.items.map(ga4Item);
+  return ecommerce;
+};
+
+const pushCheckoutEvent = (event, checkout) => {
+  pushToDataLayer({ eventModel: null });
+  pushToDataLayer({ event, eventModel: ga4Ecommerce(event, checkout) });
+};
+
+export const pushBeginCheckout = (data) => pushCheckoutEvent("begin_checkout", data);
+export const pushAddShippingInfo = (data) => pushCheckoutEvent("add_shipping_info", data);
+export const pushAddPaymentInfo = (data) => pushCheckoutEvent("add_payment_info", data);
+export const pushPurchase = (data) => pushCheckoutEvent("purchase", data);
 
 /**
  * Where the purchase payload waits out the redirect.
@@ -339,9 +580,6 @@ export const pushPurchase = (data) => pushEcommerce("purchase", data);
  */
 export const GTM_PURCHASE_KEY = "gtm_purchase_data";
 
-/**
- * Not a GA4 recommended event, so not under `ecommerce` -- a key GA4 tags read would carry this
- * failure's items into whatever fired next. The container reads `payment` for it.
- */
+/** Lucira's event name and key, kept as-is. Not a GA4 event, so nothing in GA4 reads it. */
 export const pushPaymentFailure = (data) =>
-  pushToDataLayer({ event: "paymentFailed", payment: data });
+  pushToDataLayer({ event: "Payment failure", eventModel: data });

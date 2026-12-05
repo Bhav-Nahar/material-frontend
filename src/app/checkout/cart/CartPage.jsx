@@ -23,10 +23,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import WhatsappIcon from "@/components/common/WhatsappIcon";
 import StickyCta from "@/components/checkout/StickyCta";
 import CheckoutHelp from "@/components/checkout/CheckoutHelp";
-import { CATEGORIES } from "@/data/catalog";
+import { SEARCH_CATEGORIES } from "@/data/catalog";
 import { WHATSAPP_NUMBER } from "@/data/footer";
 import { buildWhatsappLink } from "@/lib/whatsapp";
-import { gtmCheckout, gtmItem, pushAddToWishlist, pushViewCart } from "@/lib/gtm";
+import { gtmCheckout, gtmItem, pushAddToWishlist, pushViewCart, takeCartOpenedFromHeader } from "@/lib/gtm";
 import { syncCart } from "@/redux/features/cart/cartSlice";
 import { openAuthModal } from "@/redux/features/user/userSlice";
 import { useAuth } from "@/hooks/useAuth";
@@ -106,7 +106,10 @@ export default function CartPage() {
   }, [dispatch]);
 
   /**
-   * viewCart (GA4 view_cart), once per page load, when there is a cart to have viewed.
+   * viewCart (GA4 view_cart), once per page load, when there is a cart to have viewed -- and ONLY
+   * when the customer opened the cart from the header's cart icon (see markCartOpenedFromHeader).
+   * The add-to-cart redirect, a typed URL, a refresh and the checkout stepper send no viewCart.
+   * The marker is read once, on the first run, so StrictMode's second run cannot lose it.
    *
    * Fired from the PAGE rather than from the syncCart listener that owns addToCart/removeFromCart:
    * the header, the shipping step and the payment step all sync the cart on mount, and "the cart
@@ -115,7 +118,10 @@ export default function CartPage() {
    * rehydrated snapshot and then the fresh copy as two views of one cart.
    */
   const viewedRef = useRef(false);
+  const fromHeaderRef = useRef(null);
   useEffect(() => {
+    if (fromHeaderRef.current === null) fromHeaderRef.current = takeCartOpenedFromHeader();
+    if (!fromHeaderRef.current) return;
     if (viewedRef.current || !hasMounted || loading || items.length === 0) return;
     viewedRef.current = true;
     // Same shape as every checkout step: GA4's { currency, value, coupon?, items }.
@@ -598,9 +604,10 @@ function EmptyCart() {
       </p>
 
       <ul className="mt-9 grid w-full max-w-2xl grid-cols-3 gap-3 lg:mt-11 lg:gap-5">
-        {CATEGORIES.map((category) => (
-          <li key={category.handle}>
-            <Link href={`/collections/${category.handle}`} className="group block">
+        {/* The six laminate types -- the range as it is sold, not material headings. */}
+        {SEARCH_CATEGORIES.map((category) => (
+          <li key={category.href}>
+            <Link href={category.href} className="group block">
               {/* aspect-[4/3] and a hairline border, the same tile CategorySheet draws on the
                   homepage -- one shape for "a category", wherever it appears. */}
               <span className="relative block aspect-[4/3] overflow-hidden rounded-sm border border-line bg-surface">

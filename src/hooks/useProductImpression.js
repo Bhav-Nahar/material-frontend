@@ -14,7 +14,6 @@ import { gtmItem, pushProductImpression } from "@/lib/gtm";
  *
  *   collection / search page load   one event with the first page of products
  *   infinite scroll fetches more    one event with only the NEW products
- *   home page load                  one event per rail, each under its own item_list_name
  *
  * A product is reported once per list per page view. Coming back to the same collection later is
  * a new page view and reports again, which is what it is.
@@ -46,13 +45,20 @@ const flush = () => {
 };
 
 /**
+ * Only product LISTING pages report impressions: a collection ("collection:<handle>") and search
+ * results ("search"). The rows on the homepage and the product page -- category tabs, related,
+ * recently viewed -- render the same cards but send nothing; their clicks still send productClick.
+ */
+const isListingPage = (listName) => listName === "search" || listName.startsWith("collection:");
+
+/**
  * @param {object} product  a card product -- whatever mapProducts returns
  * @param {string} listName which listing this card is in, e.g. "collection:subway-tiles"
  * @param {number} index    0-based position in that listing
  */
 export function useProductImpression(product, listName = "", index = 0) {
   useEffect(() => {
-    if (!product?.handle) return;
+    if (!product?.handle || !isListingPage(listName)) return;
 
     // A new page is a new set of impressions. Same product, same list, different visit.
     const path = `${window.location.pathname}${window.location.search}`;
