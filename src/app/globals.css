@@ -10,6 +10,12 @@
    animation still"). If a sheet ever loses its animation again, look here first. */
 @import "tw-animate-css";
 
+/* NO DARK THEME, so `dark:` answers to a class this site never sets. Tailwind's default ties it to
+   the OS setting, and the shadcn primitives carry `dark:bg-input/30` -- so on any phone or Mac in
+   dark mode every input got a grey fill, and a grey box with an example name in it reads as a form
+   somebody already filled in (user, 2026-12-06: "why it shows prefill"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ==========================================================================
    Material — design tokens
    --------------------------------------------------------------------------

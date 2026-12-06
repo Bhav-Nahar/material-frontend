@@ -34,10 +34,19 @@ function useCountUp(target, run) {
   return run ? value : target;
 }
 
-/** What is under the foil: the reward as a ticket, wordmark stub on top. */
-function Ticket({ prize, countUp }) {
+/**
+ * What is under the foil: the reward as a ticket, wordmark stub on top.
+ *
+ * SEALED (no prize yet): the ticket says "You've won" with the amount behind a lock. This is the
+ * card scratched BEFORE signup (user, 2026-12-06: "scratch it first, then the details, then the
+ * coupon is revealed"). The amount cannot be under that foil because it does not exist yet -- the
+ * server draws it when the account is created (backend lib/prizes.js), which is what stops anyone
+ * reloading until a ₹750 turns up. So the first scratch reveals THAT they won; signing up reveals
+ * HOW MUCH.
+ */
+function Ticket({ prize, countUp, onUnlock }) {
   const reduce = useReducedMotion();
-  const shown = useCountUp(amountOf(prize.label), countUp && !reduce);
+  const shown = useCountUp(amountOf(prize?.label), countUp && !reduce && Boolean(prize));
   return (
     <div
       className="relative flex h-full w-full select-none flex-col overflow-hidden rounded-xl"
@@ -49,11 +58,52 @@ function Ticket({ prize, countUp }) {
         </span>
       </div>
       <div className="absolute inset-x-4 border-t-2 border-dashed border-line-strong" style={{ top: PERF }} />
-      <div className="flex flex-1 flex-col items-center justify-center bg-surface px-3 text-center">
-        <p className="text-sm text-subtle">You won</p>
-        <p className="num mt-1 font-display text-[32px] font-bold leading-none text-ink">₹{shown} OFF</p>
-        <p className="mt-1.5 text-xs text-subtle">on your first order</p>
-      </div>
+      {prize ? (
+        <div className="flex flex-1 flex-col items-center justify-center bg-surface px-3 text-center">
+          <p className="text-sm text-subtle">You won</p>
+          <p className="num mt-1 font-display text-[32px] font-bold leading-none text-ink">₹{shown} OFF</p>
+          <p className="mt-1.5 text-xs text-subtle">on your first order</p>
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center bg-surface px-3 text-center">
+          <p className="text-sm font-medium text-action-ink">You&apos;ve won!</p>
+          {/* The amount, BLURRED past reading (user, 2026-12-06: "blurry what they have got"). It is
+              a shape, not a number: the real amount is drawn by the server at signup, so a readable
+              figure here would be a promise the reveal could contradict. "888" because every digit
+              blurs to the same blob -- nothing to squint at. The lock says it opens. */}
+          <div className="relative mt-1.5">
+            <p
+              aria-hidden
+              className="num select-none font-display text-[32px] font-bold leading-none text-ink"
+              style={{ filter: "blur(7px)" }}
+            >
+              ₹888 OFF
+            </p>
+            {/* TAPPABLE when the dialog says where it leads (onUnlock): a lock reads as something to
+                open, so opening it goes to the form that opens it (user, 2026-12-06). The ring pulses
+                to say so. On the details screen it is a picture -- the form is already there. */}
+            <span className="absolute inset-0 flex items-center justify-center">
+              {onUnlock ? (
+                <button
+                  type="button"
+                  onClick={onUnlock}
+                  aria-label="Unlock your reward"
+                  className="relative flex size-9 items-center justify-center rounded-full bg-ink text-white shadow-md transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                >
+                  <span className="absolute inset-0 animate-ping rounded-full bg-action/40 motion-reduce:hidden" />
+                  <LockGlyph />
+                </button>
+              ) : (
+                <span className="flex size-8 items-center justify-center rounded-full bg-ink text-white shadow-md">
+                  <LockGlyph />
+                </span>
+              )}
+            </span>
+            <span className="sr-only">Amount hidden until you sign up</span>
+          </div>
+          <p className="mt-2 text-xs text-subtle">₹250–₹750 off · unlocks at sign-up</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -75,19 +125,22 @@ function Ticket({ prize, countUp }) {
  * TEASER MODE (no `prize`) draws an unscratchable card printed with the range -- a covered card shows
  * nothing, so the range has to be in print or the offer loses its number before anyone commits.
  */
-export default function ScratchCard({ prize = null, onRevealed, className = "" }) {
+export default function ScratchCard({ prize = null, sealed = false, startRevealed = false, onRevealed, onUnlock, className = "" }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const s = useRef({
-    ctx: null, w: 0, h: 0, drawing: false, last: null, scratched: false, done: false,
+    ctx: null, w: 0, h: 0, drawing: false, last: null, scratched: false, done: startRevealed,
     cells: new Uint8Array(GRID * GRID), count: 0, lastSpark: 0, lastBuzz: 0,
   });
-  const [started, setStarted] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [started, setStarted] = useState(startRevealed);
+  // startRevealed: the ticket shows at once, no foil -- the final coupon after signup. The customer
+  // already scratched once; a second scratch for the same reward is a chore, not a moment.
+  const [revealed, setRevealed] = useState(startRevealed);
   const [sparks, setSparks] = useState([]);
 
-  const interactive = Boolean(prize);
+  // Scratchable: a real prize, or the sealed "you've won" card shown before signup.
+  const interactive = Boolean(prize) || sealed;
 
   const finish = useCallback(() => {
     if (s.current.done) return;
@@ -103,7 +156,7 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
-    if (!canvas || !wrap || !interactive) return;
+    if (!canvas || !wrap || !interactive || startRevealed) return;
 
     const paint = () => {
       const st = s.current;
@@ -138,7 +191,7 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
     const observer = new ResizeObserver(paint);
     observer.observe(wrap);
     return () => observer.disconnect();
-  }, [interactive]);
+  }, [interactive, startRevealed]);
 
   const markCoverage = (x, y) => {
     const st = s.current;
@@ -256,9 +309,10 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
           animate={revealed && !reduce ? { scale: [1, 1.07, 1] } : { scale: 1 }}
           transition={{ duration: 0.6, delay: 0.25 }}
         >
-          <Ticket prize={prize} countUp={revealed} />
+          <Ticket prize={prize} countUp={revealed} onUnlock={revealed ? onUnlock : undefined} />
         </motion.div>
 
+        {!startRevealed && (
         <motion.div
           ref={wrapRef}
           className="absolute inset-0 overflow-hidden rounded-xl"
@@ -310,19 +364,8 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
                 exit={{ opacity: 0 }}
                 className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
               >
-                <motion.svg
-                  width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden
-                  animate={reduce ? {} : { x: [-34, 34, -20, 30, -34], y: [-8, 6, 14, -2, -8], rotate: [-8, 8, -4, 6, -8] }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-                  style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,.45))" }}
-                >
-                  <path d="M18 11V6a2 2 0 0 0-4 0v1" />
-                  <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-                  <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-                  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-                </motion.svg>
-                <span className="mt-2 rounded-full bg-black/40 px-3 py-1 text-xs tracking-[0.5px] text-white backdrop-blur-sm">
+                <ScratchHint reduce={reduce} />
+                <span className="mt-1 rounded-full bg-black/40 px-3 py-1 text-xs tracking-[0.5px] text-white backdrop-blur-sm">
                   Scratch here to reveal
                 </span>
               </motion.div>
@@ -340,6 +383,7 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
             />
           ))}
         </motion.div>
+        )}
       </div>
 
       {/* Pointer events are not guaranteed -- a trackpad, a screen reader, or a browser that swallows
@@ -365,5 +409,72 @@ export default function ScratchCard({ prize = null, onRevealed, className = "" }
         }
       `}</style>
     </motion.div>
+  );
+}
+
+// The idle hint: a pointing finger dragging a zigzag across the foil, the trail drawn under it as it
+// goes -- it shows the GESTURE, where the old open palm read as "stop" (user, 2026-12-06: "the hand
+// can be better"). Trail and fingertip share one set of points and one clock, so the line is always
+// drawn exactly where the tip is.
+const HINT_W = 170;
+const HINT_H = 84;
+const HINT_PTS = [
+  [18, 64],
+  [62, 22],
+  [106, 64],
+  [150, 22],
+];
+const HINT_PATH = `M${HINT_PTS.map((p) => p.join(" ")).join(" L")}`;
+const HAND = 46; // px; the fingertip sits at (8, 2) of the 24-unit glyph
+const TIP = [(8 / 24) * HAND, (2 / 24) * HAND];
+const HINT_CYCLE = { duration: 1.7, repeat: Infinity, repeatDelay: 0.7, ease: "easeInOut" };
+
+function ScratchHint({ reduce }) {
+  const xs = HINT_PTS.map(([x]) => x - TIP[0]);
+  const ys = HINT_PTS.map(([, y]) => y - TIP[1]);
+  return (
+    <div className="relative" style={{ width: HINT_W, height: HINT_H }} aria-hidden>
+      <svg className="absolute inset-0" width={HINT_W} height={HINT_H} viewBox={`0 0 ${HINT_W} ${HINT_H}`} fill="none">
+        <motion.path
+          d={HINT_PATH}
+          stroke="rgba(255,240,230,0.75)"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 0.6 : 1 }}
+          animate={reduce ? {} : { pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
+          transition={{ ...HINT_CYCLE, times: [0, 0.82, 1] }}
+        />
+      </svg>
+      <motion.svg
+        className="absolute left-0 top-0"
+        width={HAND}
+        height={HAND}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ x: xs[reduce ? 1 : 0], y: ys[reduce ? 1 : 0] }}
+        animate={reduce ? {} : { x: [...xs, xs[3]], y: [...ys, ys[3]], scale: [1, 0.94, 0.94, 0.94, 1] }}
+        transition={{ ...HINT_CYCLE, times: [0, 0.27, 0.54, 0.82, 1] }}
+        style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
+      >
+        <path d="M10 9.5V4a2 2 0 0 0-4 0v10" fill="rgba(255,255,255,0.22)" />
+        <path d="M14 10V9a2 2 0 0 0-4 0v1" />
+        <path d="M18 11v-1a2 2 0 0 0-4 0" />
+        <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" fill="rgba(255,255,255,0.22)" />
+      </motion.svg>
+    </div>
+  );
+}
+
+function LockGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="relative size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   );
 }
