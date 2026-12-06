@@ -90,7 +90,7 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
  * /pages/faqs is here and NOT covered by the pages(first: 50) block: it is its own route file that
  * reads a Shopify page and reshapes it into an FAQ, so Shopify's own handle for it would 404.
  */
-const STATIC_ROUTES = ['/', '/pages/faqs'];
+const STATIC_ROUTES = ['/', '/pages/faqs', '/pages/about', '/pages/careers'];
 
 /** Shopify's built-in homepage collection: not a page anyone browses. */
 const HIDDEN_COLLECTIONS = new Set(['frontpage']);

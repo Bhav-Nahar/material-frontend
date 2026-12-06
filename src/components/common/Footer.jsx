@@ -44,10 +44,11 @@ export default async function Footer() {
   // site's cache to ten minutes to find that out is not.
   const guides = (await getArticles(1, 86400)).length ? [{ label: "Guides", href: "/blog" }] : [];
 
+  // Guides sit INSIDE the About column, last (user, 2026-12-06): four columns -- Shop, About, Help,
+  // Contact -- not a fifth "Read" column holding one link.
   const columns = [
     { title: "Shop", links: shop },
-    ...FOOTER_COLUMNS,
-    { title: "Read", links: guides },
+    ...FOOTER_COLUMNS.map((c) => (c.title === "About" ? { ...c, links: [...c.links, ...guides] } : c)),
   ].filter((c) => c.links.length > 0);
 
   const { email, phone, address } = FOOTER_CONTACT;
