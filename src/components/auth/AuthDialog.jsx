@@ -22,7 +22,7 @@ export default function AuthDialog({ open, onOpenChange, redirectPath, mode = "l
   // paying for. The wishlist one is narrower still: it is one field answering one sentence, and at
   // 380px that sentence sets on a single line and the box stops looking like a form.
   const width =
-    source === "cart-checkout" ? "!max-w-[420px]" : source === "wishlist" ? "!max-w-[380px]" : "!max-w-[720px]";
+    source === "cart-checkout" ? "!max-w-[420px]" : source === "wishlist" ? "!max-w-[380px]" : "!max-w-[780px]";
 
   if (isMobile) {
     return (

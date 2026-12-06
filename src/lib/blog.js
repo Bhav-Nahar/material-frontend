@@ -24,6 +24,7 @@ const ARTICLES_QUERY = `
           excerpt
           publishedAt
           image { url altText width height }
+          authorV2 { name }
         }
       }
     }
@@ -40,11 +41,18 @@ const ARTICLE_QUERY = `
         contentHtml
         publishedAt
         image { url altText width height }
+        authorV2 { name }
         seo { title description }
       }
     }
   }
 `;
+
+/**
+ * `author`: the name set on the post in Shopify (Blog posts > Author), flattened from authorV2.
+ * Null when there is none, and callers fall back to "Texture House".
+ */
+const withAuthor = ({ authorV2, ...article }) => ({ ...article, author: authorV2?.name?.trim() || null });
 
 // Ten minutes, matching the policy pages: editorial copy is corrected in place often enough that a
 // day-long cache means a typo outlives the working day, and these pages are read rarely enough that
@@ -62,12 +70,13 @@ const REVALIDATE = 600;
  */
 export async function getArticles(first = 12, revalidate = REVALIDATE) {
   const data = await storefront("articles", ARTICLES_QUERY, { handle: BLOG_HANDLE, first }, revalidate);
-  return data?.blog?.articles?.nodes ?? [];
+  return (data?.blog?.articles?.nodes ?? []).map(withAuthor);
 }
 
 export async function getArticle(handle) {
   const data = await storefront("article", ARTICLE_QUERY, { blog: BLOG_HANDLE, handle }, REVALIDATE);
   // Unpublished articles come back null from the Storefront API, same as unpublished pages: a draft
   // 404s rather than leaking a half-written guide.
-  return data?.blog?.articleByHandle ?? null;
+  const article = data?.blog?.articleByHandle;
+  return article ? withAuthor(article) : null;
 }

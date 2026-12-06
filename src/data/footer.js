@@ -12,6 +12,19 @@
 export const FOOTER_TAGLINE = "Surfaces you can feel. Laminates crafted for spaces that tell your story.";
 
 export const FOOTER_COLUMNS = [
+  // About is back with the one page that exists (pages/about is a route here, not a Shopify page).
+  // Before Help (user, 2026-12-06). Pricing and installation stay out until they are written -- no
+  // links to 404s.
+  {
+    title: "About",
+    links: [
+      { label: "About us", href: "/pages/about" },
+      // Installs published from material-admin (Website → Our work).
+      { label: "Our work", href: "/our-work" },
+      // A route here (pages/careers), not a Shopify page. Roles are listed in src/data/careers.js.
+      { label: "Careers", href: "/pages/careers" },
+    ],
+  },
   {
     title: "Help",
     links: [
@@ -25,21 +38,18 @@ export const FOOTER_COLUMNS = [
       // footer link to a 404 is worse than one fewer link -- add it back the day the page does.
     ],
   },
-  // The "About" column is gone for now: about, pricing, installation and careers all pointed at
-  // Shopify pages that do not exist. An empty column is better than four links to 404s -- bring it
-  // back, with its own links, when those pages are written.
 ];
 
 /**
  * Anything left empty is not rendered, so an unknown value degrades to an absent block rather than
  * a wrong one.
  *
- * The phone is real (given by the merchant); the email and address are still PLACEHOLDERS.
+ * Given by the merchant (2026-12-06). No showroom open to visitors yet, so no hours.
  */
 export const FOOTER_CONTACT = {
-  email: "bhav.nahar@gmail.com",
+  email: "texturehouse8@gmail.com",
   phone: "+91 70210 52482",
-  address: "Mumbai, Maharashtra", // PLACEHOLDER
+  address: "Malad West, Mumbai, Maharashtra 400064",
 };
 
 /**

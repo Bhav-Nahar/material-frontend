@@ -473,7 +473,7 @@ export default function AuthFormSms({ onSuccess, onClose, redirectPath, mode = "
                     id="auth-name"
                     autoFocus
                     autoComplete="name"
-                    placeholder="Rohan Sharma"
+                    placeholder="First and last name"
                     value={form.firstName}
                     onChange={(e) => setForm({ ...form, firstName: e.target.value })}
                   />
@@ -485,7 +485,7 @@ export default function AuthFormSms({ onSuccess, onClose, redirectPath, mode = "
                     id="auth-email"
                     type="email"
                     autoComplete="email"
-                    placeholder="you@company.com"
+                    placeholder="Your email address"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />

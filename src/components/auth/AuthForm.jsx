@@ -5,11 +5,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Check, Copy, Heart, Loader2, Lock, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Copy, Heart, Loader2, Lock, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   attachCartApi,
@@ -42,10 +41,43 @@ const MOBILE_RE = /^[6-9]\d{9}$/;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// The misspellings that actually happen on a phone keyboard, mapped to what was meant. A code sent to
+// "gmial.com" never arrives, and the customer blames us -- so we ask before sending, never correct
+// silently (some of these are real domains someone may genuinely use).
+const DOMAIN_FIXES = {
+  "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com",
+  "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "gmaill.com": "gmail.com",
+  "gnail.com": "gmail.com", "yahoo.co": "yahoo.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com",
+  "hotmial.com": "hotmail.com", "hotmai.com": "hotmail.com", "outlok.com": "outlook.com",
+  "outlook.co": "outlook.com", "rediffmail.co": "rediffmail.com", "icloud.co": "icloud.com",
+};
+export function suggestEmail(email) {
+  const [user, domain] = email.trim().toLowerCase().split("@");
+  const fix = user && domain && DOMAIN_FIXES[domain];
+  return fix ? `${user}@${fix}` : null;
+}
+
+// One message per field, shown UNDER that field. A single line at the bottom of the form made the
+// customer hunt for which of three boxes it meant -- on a phone, often one scrolled out of view.
+function validate(form, { needDetails, needEmail }) {
+  const errors = {};
+  if (needDetails && !form.firstName.trim()) errors.firstName = "Please enter your name";
+  if (needEmail && !EMAIL_RE.test(form.email.trim())) {
+    errors.email = form.email.trim() ? "That email doesn't look right" : "Please enter your email";
+  }
+  if (needDetails && !MOBILE_RE.test(form.mobile)) {
+    errors.mobile = form.mobile ? "Enter a 10-digit mobile number starting with 6–9" : "Please enter your mobile number";
+  }
+  return errors;
+}
+const FIELD_IDS = { firstName: "auth-name", email: "auth-email", mobile: "auth-mobile" };
+
 /**
  * Sign in and sign up, one flow, two faces.
  *
- * SIGNUP: name + email + mobile -> emailed code -> scratch card.
+ * SIGNUP: scratch a sealed card ("you've won", amount locked) -> name + email + mobile -> emailed
+ *         code -> the coupon revealed. Lucira's order, scratch-first (user, 2026-12-06): the scratch
+ *         is the hook, so it comes before any typing, and the amount is what the details buy.
  * LOGIN:  email -> emailed code -> done.
  *
  * EMAIL OTP (Resend), not SMS, until Texture House has its own DLT template -- the SMS version of
@@ -90,8 +122,10 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
   // the "create an account instead" detour and keep the single field.
   const compact = checkout || wishlist;
 
-  // details -> otp -> (details, if a login turned out to be new) -> scratch
-  const [step, setStep] = useState(signup ? "details" : "email");
+  // SIGNUP: card -> details -> otp -> scratch (the reveal). LOGIN: email -> otp -> (details, if the
+  // email turned out to be new) -> scratch. A compact signup skips the card: no game mid-checkout.
+  const startStep = (m) => (m === "signup" ? (compact ? "details" : "card") : "email");
+  const [step, setStep] = useState(() => startStep(mode));
   const [form, setForm] = useState({ firstName: "", email: "", mobile: "", acceptsMarketing: true });
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
   const [otpProof, setOtpProof] = useState(null);
@@ -100,10 +134,30 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
   // off screen before it has been scratched.
   const [pendingSession, setPendingSession] = useState(null);
   const [scratched, setScratched] = useState(false);
+  // The sealed card on the first screen -- scratched means "they know they won", not the amount.
+  const [cardScratched, setCardScratched] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const emailSuggestion = suggestEmail(form.email);
+
+  const setField = (key, value) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    // Typing into a field answers its error; the others keep theirs until they are fixed too.
+    if (fieldErrors[key]) setFieldErrors(({ [key]: _, ...rest }) => rest);
+  };
+
+  // Returns true when the visible fields are valid; otherwise marks them and moves focus to the first
+  // one that needs attention, so a phone scrolls it into view above the keyboard.
+  const check = (needDetails, needEmail) => {
+    const errors = validate(form, { needDetails, needEmail });
+    setFieldErrors(errors);
+    const first = Object.keys(FIELD_IDS).find((k) => errors[k]);
+    if (first) document.getElementById(FIELD_IDS[first])?.focus();
+    return !first;
+  };
   const [cooldown, setCooldown] = useState(0);
 
   const otpRefs = useRef([]);
@@ -124,9 +178,23 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
   // Following a header link changes the intent behind an already-open dialog.
   useEffect(() => {
     setAuthMode(mode);
-    setStep(mode === "signup" ? "details" : "email");
+    setStep(startStep(mode));
     setError(null);
+    setFieldErrors({});
+    // startStep reads only `compact`, which is fixed for the life of the dialog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // The first field takes focus on a DESKTOP only. On a phone autofocus opens the keyboard the
+  // instant the sheet appears, covering the offer before it has been read -- the customer should
+  // tap in when they choose to.
+  const firstFieldId = signup || otpProof ? "auth-name" : "auth-email";
+  useEffect(() => {
+    if (step !== "details" && step !== "email") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const t = setTimeout(() => document.getElementById(firstFieldId)?.focus(), 60);
+    return () => clearTimeout(t);
+  }, [step, firstFieldId]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -177,13 +245,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
 
   const sendOtp = async () => {
     setError(null);
-    if (signup) {
-      if (!form.firstName.trim()) return setError("Please enter your name");
-    }
-    if (!EMAIL_RE.test(form.email.trim())) return setError("Enter a valid email address");
-    if (signup && !MOBILE_RE.test(form.mobile)) {
-      return setError("Enter a valid 10-digit mobile number");
-    }
+    if (!check(signup, true)) return;
 
     setBusy(true);
     try {
@@ -230,6 +292,8 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
         setPrize(data.prize);
         setPendingSession(data);
         pendingRef.current = data;
+        // Revealed outright: they scratched at the start, so this is the payoff, not a second chore.
+        setScratched(true);
         setStep("scratch");
       } else {
         await finishLogin(data, true);
@@ -281,8 +345,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
     if (!otpProof) return sendOtp();
 
     setError(null);
-    if (!form.firstName.trim()) return setError("Please enter your name");
-    if (!MOBILE_RE.test(form.mobile)) return setError("Enter a valid 10-digit mobile number");
+    if (!check(true, false)) return;
 
     setBusy(true);
     try {
@@ -328,15 +391,14 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
     return (
       <div className="flex flex-col items-center gap-5 p-7 text-center md:p-9">
         <header className="flex flex-col gap-1">
-          <h2 className="font-display text-xl text-ink">
-            {scratched ? "Yours to keep" : "Scratch to reveal your discount"}
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-action-ink">Your account is ready</p>
+          <h2 className="font-display text-2xl text-ink">
+            {prize?.label ? `You won ${prize.label.replace(/\s*OFF$/i, "")} off!` : "Yours to keep"}
           </h2>
-          <p className="text-sm text-subtle">
-            {scratched ? "Applied at checkout on your first order." : "Your account is ready."}
-          </p>
+          <p className="text-sm text-subtle">Use the code below at checkout on your first order.</p>
         </header>
 
-        <ScratchCard prize={prize} onRevealed={() => setScratched(true)} />
+        <ScratchCard prize={prize} startRevealed className="max-w-[260px]" />
 
         {scratched && prize && (
           <button
@@ -371,37 +433,85 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
     );
   }
 
-  return (
-    // Two panels on desktop, stacked on a phone.
-    // One column at checkout: nothing to sell to someone who has already chosen. Two panels
-    // everywhere else, stacked on a phone.
-    <div className={compact ? "" : "grid md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]"}>
-      {compact ? null : signup ? (
-        // On a PHONE this is a strip, not a panel. Stacked full-size it ran 320px tall and pushed
-        // the mobile number field and the button below the fold -- before the keyboard opened, which
-        // takes another 300px. The card still has to be visible (it is the offer), so it shrinks to a
-        // thumbnail beside the promise instead of disappearing. Desktop keeps the full card.
-        <aside className="flex items-center gap-3 border-line bg-paper p-4 max-md:border-b md:flex-col md:justify-center md:gap-4 md:p-7 md:text-center">
-          <ScratchCard className="max-md:mx-0 max-md:w-[74px] max-md:shrink-0" />
-          <div className="flex flex-col gap-0.5 md:gap-1.5">
-            {/* The objection to a scratch card is not "is the prize good", it is "I will get the
-                worst one" -- so the answer is the FLOOR, and ₹250 is a fact about the prize table
-                rather than a claim. */}
-            <p className="font-display text-ink max-md:text-sm md:text-lg">Every card wins</p>
-            <p className="text-subtle max-md:text-xs md:text-sm">
-              Guaranteed <span className="text-ink">₹250 or more</span> off your first order.
+  // ── Step one of a signup: the card, before a single field. ─────────────────────────────────────
+  if (step === "card") {
+    return (
+      <div className="grid md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+        <OfferPanel />
+        <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-7 text-center md:px-8 md:py-9">
+          <header className="flex flex-col gap-1.5">
+            <h2 className="font-display text-2xl leading-tight text-ink">
+              {cardScratched ? "You've won!" : "Scratch your card"}
+            </h2>
+            <p className="text-sm leading-snug text-subtle">
+              {cardScratched
+                ? "Claim it in 30 seconds. We reveal the amount the moment your email is verified."
+                : "Every card wins ₹250 to ₹750 off your first order."}
             </p>
-          </div>
-        </aside>
+          </header>
+
+          <ScratchCard
+            sealed
+            onRevealed={() => setCardScratched(true)}
+            onUnlock={() => setStep("details")}
+            className="max-w-[260px]"
+          />
+
+          {cardScratched ? (
+            <Button onClick={() => setStep("details")} className="h-12 w-full max-w-[300px] text-[15px] md:h-11">
+              Claim my reward
+              <ArrowRight className="size-4" />
+            </Button>
+          ) : (
+            // Nobody is made to play. The same reward is waiting behind the form either way.
+            <button
+              type="button"
+              onClick={() => {
+                setCardScratched(true);
+                setStep("details");
+              }}
+              className="text-sm text-subtle underline underline-offset-2 hover:text-ink"
+            >
+              Skip and sign up
+            </button>
+          )}
+
+          <p className="w-full border-t border-line pt-4 text-sm text-subtle">
+            Already have an account?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("login");
+                setStep("email");
+              }}
+              className="font-medium text-action-ink underline underline-offset-2"
+            >
+              Log in
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const askDetails = signup || Boolean(otpProof);
+  const mobileInvalid = Boolean(fieldErrors.mobile);
+
+  return (
+    // Two panels on desktop; on a phone the offer shrinks to a strip above the form. One column for
+    // the compact asks (checkout, wishlist): nothing to sell to someone in the middle of something.
+    <div className={compact ? "" : "grid md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]"}>
+      {compact ? null : signup ? (
+        <OfferPanel held />
       ) : (
         // LOGIN: a photograph, not the card. A returning customer has already been sold to, and
         // dangling a first-order discount at someone who cannot claim it is worse than showing
         // nothing. Hidden on a phone: a bottom sheet has no room above the keyboard for decoration.
-        <aside className="relative hidden min-h-[340px] overflow-hidden border-r border-line md:block">
+        <aside className="relative hidden min-h-[400px] overflow-hidden border-r border-line md:block">
           {/* Square artwork in a tall panel: cover crops the sides, keeping the sheets centred. */}
           <Image src={LOGIN_IMAGE.src} alt={LOGIN_IMAGE.alt} fill sizes="420px" className="object-cover" />
           {/* Charcoal type on a paper fade: the photo's floor is pale, so dark text reads cleanly. */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/85 to-transparent p-5 pt-14">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/85 to-transparent p-6 pt-16">
             <p className="font-display text-base leading-snug text-ink">
               Your orders, addresses and saved rooms — all in one place.
             </p>
@@ -409,135 +519,171 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
         </aside>
       )}
 
-      <div className="flex flex-col justify-center gap-5 p-6 md:p-7">
+      <div className="flex flex-col justify-center px-5 pb-6 pt-5 md:px-8 md:py-8">
         {(step === "details" || step === "email") && (
-          <>
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy) submitDetails();
+            }}
+            className="flex flex-col gap-4"
+          >
             {checkout ? (
               // Two headers, because the checkout path has two asks. Before the OTP it is explaining
               // why an email stands between them and paying; after it, the email is verified and the
               // remaining fields are the invoice's and the delivery's, which is a different sentence.
-              <header className="flex flex-col gap-1">
-                <h2 className="font-display text-xl text-ink">
-                  {otpProof ? "Billing details" : "Verify your email"}
-                </h2>
-                <p className="flex items-center gap-2 text-sm text-subtle">
-                  <Lock className="size-4 shrink-0 text-meta" />
-                  {otpProof
+              <FormHeader
+                title={otpProof ? "Billing details" : "Verify your email"}
+                icon={Lock}
+                text={
+                  otpProof
                     ? "For your invoice, and the number our delivery crew calls."
-                    : "Required to place an order. We'll email you a one-time code."}
-                </p>
-              </header>
+                    : "Required to place an order. We'll email you a one-time code."
+                }
+              />
             ) : signup ? (
-              <header>
-                {/* The number first, and a true one: ₹750 is the ceiling of the prize table, enforced
-                    by a test in the backend so the two cannot drift apart. */}
-                <h2 className="font-display leading-tight text-ink max-md:text-xl md:text-2xl">
-                  Win up to ₹750 off your first order
-                </h2>
-              </header>
+              <FormHeader
+                title="Claim your reward"
+                icon={Mail}
+                text="Verify your email to reveal it."
+              />
             ) : wishlist ? (
               // CENTRED, with the mark above the words. The dialog opened by itself, so the first
               // thing it has to do is say what it is about -- a heart over one line does that before
-              // the sentence is read, which a left-aligned "Welcome back" does not. "Welcome back"
-              // is wrong here anyway: most people saving their first tile have never had an account.
+              // the sentence is read. "Welcome back" is wrong here anyway: most people saving their
+              // first tile have never had an account.
               <header className="flex flex-col items-center gap-3 text-center">
                 <span className="flex size-14 items-center justify-center rounded-full bg-paper text-action-ink">
                   <Heart size={24} strokeWidth={1.6} className="fill-current" />
                 </span>
                 <div className="flex flex-col gap-1">
                   <h2 className="font-display text-xl leading-tight text-ink">Saved. Now keep it.</h2>
-                  {/* The PROMISE, not the mechanism. "Verify your number" describes the chore; this
-                      describes what the chore buys, which is the only reason to do it. */}
                   <p className="text-sm leading-snug text-subtle">
                     Add your email and your list follows you — phone, laptop, and back again.
                   </p>
                 </div>
               </header>
+            ) : otpProof ? (
+              // A login that turned out to be a new email: verified, two things still missing.
+              <FormHeader
+                title="Almost there"
+                icon={Check}
+                text="Your email is verified. Add your name and number to finish."
+              />
             ) : (
-              <header className="flex flex-col gap-1">
-                <h2 className="font-display text-xl text-ink">Welcome back</h2>
-                <p className="flex items-center gap-2 text-sm text-subtle">
-                  <Mail className="size-4 shrink-0 text-meta" />
-                  We&apos;ll email you a code. No password.
-                </p>
-              </header>
+              <FormHeader title="Welcome back" icon={Mail} text="We'll email you a code. No password." />
             )}
 
             {/* Name and mobile only where they are needed: on a signup, or on a login that turned out
-                to be an email we have never seen. A returning customer types one field. */}
-            {(signup || otpProof) && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="auth-name">Full name</Label>
+                to be an email we have never seen. A returning customer types one field.
+                PLACEHOLDERS SAY WHAT GOES IN, never an example person (user, 2026-12-06): a sample
+                name or "you@company.com" in the box reads as somebody else's details already filled
+                in -- and "company" told a homeowner this form was for businesses. */}
+            {askDetails && (
+              <Field id="auth-name" label="Full name" error={fieldErrors.firstName}>
                 <Input
                   id="auth-name"
-                  autoFocus
                   autoComplete="name"
-                  placeholder="Rohan Sharma"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  placeholder="First and last name"
+                  aria-invalid={Boolean(fieldErrors.firstName)}
+                  aria-describedby={fieldErrors.firstName ? "auth-name-error" : undefined}
+                  className={INPUT}
                   value={form.firstName}
-                  onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                  onChange={(e) => setField("firstName", e.target.value)}
                 />
-              </div>
+              </Field>
             )}
 
             {/* The login itself -- until it is verified. After that it is the proof's, not a field. */}
             {!otpProof && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="auth-email">Email</Label>
+              <Field
+                id="auth-email"
+                label="Email"
+                error={fieldErrors.email}
+                hint={compact || signup ? null : "We'll send a 6-digit code here."}
+              >
                 <Input
                   id="auth-email"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
-                  autoFocus={!signup}
-                  placeholder="you@company.com"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint={signup ? "next" : "go"}
+                  placeholder="Your email address"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
+                  className={INPUT}
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  onKeyDown={(e) => e.key === "Enter" && !signup && submitDetails()}
+                  onChange={(e) => setField("email", e.target.value)}
                 />
-              </div>
+                {emailSuggestion && (
+                  <button
+                    type="button"
+                    onClick={() => setField("email", emailSuggestion)}
+                    className="self-start text-left text-xs text-subtle"
+                  >
+                    Did you mean{" "}
+                    <span className="font-medium text-action-ink underline underline-offset-2">
+                      {emailSuggestion}
+                    </span>
+                    ?
+                  </button>
+                )}
+              </Field>
             )}
 
-            {(signup || otpProof) && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="auth-mobile">Mobile number</Label>
-                <div className="flex items-stretch">
-                  <span className="num flex items-center border border-r-0 border-line-strong bg-paper px-3 text-sm text-subtle">
+            {askDetails && (
+              <Field
+                id="auth-mobile"
+                label="Mobile number"
+                error={fieldErrors.mobile}
+              >
+                {/* ONE box with the code inside it, so focus and error colour the whole thing --
+                    the old two-piece field lit up only the half you were typing in. */}
+                <div
+                  className={`flex h-12 items-stretch overflow-hidden rounded-[var(--brand-radius)] border bg-surface transition-[border-color,box-shadow] focus-within:ring-2 md:h-11 ${
+                    mobileInvalid
+                      ? "border-bad focus-within:ring-bad/15"
+                      : "border-line-strong hover:border-meta focus-within:border-ink focus-within:ring-action/25"
+                  }`}
+                >
+                  <span className="num flex items-center border-r border-line bg-paper px-3.5 text-[15px] text-subtle">
                     +91
                   </span>
-                  <Input
+                  <input
                     id="auth-mobile"
                     type="tel"
                     inputMode="numeric"
-                    autoComplete="tel"
+                    autoComplete="tel-national"
+                    enterKeyHint="go"
                     maxLength={10}
-                    className="num rounded-l-none"
-                    placeholder="98765 43210"
+                    placeholder="10-digit mobile number"
+                    aria-invalid={mobileInvalid}
+                    aria-describedby={mobileInvalid ? "auth-mobile-error" : undefined}
+                    className="num min-w-0 flex-1 bg-transparent px-3.5 text-base text-ink outline-none placeholder:text-meta md:text-[15px]"
                     value={form.mobile}
-                    onChange={(e) =>
-                      setForm({ ...form, mobile: e.target.value.replace(/\D/g, "").slice(0, 10) })
-                    }
-                    onKeyDown={(e) => e.key === "Enter" && submitDetails()}
+                    onChange={(e) => setField("mobile", e.target.value.replace(/\D/g, "").slice(-10))}
                   />
                 </div>
-                <p className="text-xs text-meta max-md:hidden">The number our delivery crew calls.</p>
-              </div>
+              </Field>
             )}
 
             {/* Shown WHEREVER name and mobile are collected -- signup, and the login path that
                 turned out to be a new email (otpProof). register sends this flag on all of those
-                paths, and an opt-in the customer never saw is not a consent record. Pre-ticked, so
-                the default is still subscribed. */}
-            {(signup || otpProof) && (
-              <label className="flex items-start gap-2.5 text-sm text-subtle">
+                paths, and an opt-in the customer never saw is not a consent record. ONE checkbox for
+                all three channels, worded to say so: WhatsApp Business requires an explicit opt-in.
+                Pre-ticked, so the default is still subscribed. */}
+            {askDetails && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-subtle">
                 <Checkbox
                   checked={form.acceptsMarketing}
                   onCheckedChange={(v) => setForm({ ...form, acceptsMarketing: Boolean(v) })}
-                  className="mt-0.5"
+                  className="mt-px"
                 />
-                {/* ONE checkbox for all three channels, worded to say so. Subscribing someone to SMS
-                    and WhatsApp off a checkbox labelled "offers" is the kind of consent record that
-                    does not survive a TRAI or Meta complaint -- and WhatsApp Business requires an
-                    explicit opt-in by policy. Pre-ticked, so the default is still subscribed. */}
                 <span>
                   {checkout
                     ? "Send me order updates, offers and new arrivals by SMS, WhatsApp and email"
@@ -546,27 +692,33 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
               </label>
             )}
 
-            {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+            {error && (
+              <p role="alert" className="flex items-start gap-2 rounded-[var(--brand-radius)] bg-bad/5 px-3 py-2.5 text-sm text-bad">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                {error}
+              </p>
+            )}
 
-            <Button onClick={submitDetails} disabled={busy} className="w-full">
+            <Button type="submit" disabled={busy} className="mt-1 h-12 w-full text-[15px] md:h-11">
               {busy ? (
                 <Loader2 className="size-4 animate-spin" />
-              ) : otpProof && !compact ? (
-                "Create account"
               ) : (
-                "Continue"
+                <>
+                  {otpProof && !compact ? "Create account" : "Continue"}
+                  <ArrowRight className="size-4" />
+                </>
               )}
             </Button>
 
-            {/* Consent sits with the action it covers: this button is where an email and number are handed
-                over, so an implied-consent line is only honest if it is on screen at that click. */}
-            <p className="text-center text-xs text-meta">
-              By continuing you agree to Texture House&apos;s{" "}
-              <Link href="/pages/terms" className="text-action-ink underline underline-offset-2">
-                Terms &amp; Conditions
+            {/* Consent sits with the action it covers: this button is where an email and number are
+                handed over, so an implied-consent line is only honest if it is on screen at that click. */}
+            <p className="text-center text-[11px] leading-relaxed text-meta">
+              By continuing you agree to our{" "}
+              <Link href="/pages/terms" className="text-subtle underline underline-offset-2 hover:text-ink">
+                Terms
               </Link>{" "}
               and{" "}
-              <Link href="/pages/privacy" className="text-action-ink underline underline-offset-2">
+              <Link href="/pages/privacy" className="text-subtle underline underline-offset-2 hover:text-ink">
                 Privacy Policy
               </Link>
               .
@@ -574,7 +726,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
 
             {/* No "create an account instead" from checkout: an unknown email is asked for a name
                 and mobile straight after the OTP anyway, so the switch only offers a longer road to
-                the same place -- with a discount wheel parked in the middle of a payment flow. */}
+                the same place. */}
             {!otpProof && !compact && (
               <p className="border-t border-line pt-4 text-center text-sm text-subtle">
                 {signup ? "Already have an account? " : "New to Texture House? "}
@@ -582,8 +734,9 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
                   type="button"
                   onClick={() => {
                     setAuthMode(signup ? "login" : "signup");
-                    setStep(signup ? "email" : "details");
+                    setStep(signup ? "email" : startStep("signup"));
                     setError(null);
+                    setFieldErrors({});
                   }}
                   className="font-medium text-action-ink underline underline-offset-2"
                 >
@@ -591,15 +744,23 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
                 </button>
               </p>
             )}
-          </>
+          </form>
         )}
 
         {step === "otp" && (
-          <>
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy && otpValue.length === OTP_LENGTH) handleVerify(otpValue);
+            }}
+            className="flex flex-col gap-5"
+          >
             <header className="flex flex-col gap-1.5">
-              <h2 className="font-display text-xl text-ink">Enter the code</h2>
-              <p className="text-sm text-subtle">
-                Sent to <span className="break-all text-ink">{form.email.trim()}</span>{" "}
+              <h2 className="font-display text-xl text-ink md:text-2xl">Check your email</h2>
+              <p className="text-sm leading-relaxed text-subtle">
+                We sent a {OTP_LENGTH}-digit code to{" "}
+                <span className="break-all font-medium text-ink">{form.email.trim()}</span>.{" "}
                 <button
                   type="button"
                   onClick={() => {
@@ -614,7 +775,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
               </p>
             </header>
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-6 gap-2 md:gap-2.5">
               {otp.map((digit, i) => (
                 <input
                   key={i}
@@ -627,47 +788,149 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
                   disabled={busy}
                   onChange={(e) => setOtpAt(i, e.target.value)}
                   onKeyDown={(e) => onOtpKeyDown(i, e)}
+                  onFocus={(e) => e.target.select()}
                   aria-label={`Digit ${i + 1}`}
-                  className="num h-12 w-full border border-line-strong bg-surface text-center text-lg text-ink disabled:opacity-60"
+                  className={`num h-14 w-full min-w-0 rounded-[var(--brand-radius)] border bg-surface text-center text-xl text-ink outline-none transition-[border-color,box-shadow] focus:border-ink focus:ring-2 focus:ring-action/25 disabled:opacity-60 ${
+                    error ? "border-bad" : digit ? "border-ink/40" : "border-line-strong"
+                  }`}
                 />
               ))}
             </div>
 
-            {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+            {error && (
+              <p role="alert" className="flex items-start gap-2 text-sm text-bad">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                {error}
+              </p>
+            )}
 
-            <div className="flex items-center justify-between gap-3">
-              <Button
-                onClick={() => handleVerify(otpValue)}
-                disabled={busy || otpValue.length < OTP_LENGTH}
-              >
-                {/* Names what happens next, not the mechanism. "Verify" is a chore; the card is the
-                    reason they typed six digits. */}
-                {busy ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : signup ? (
-                  "Verify & scratch"
-                ) : (
-                  "Verify"
-                )}
-              </Button>
+            <Button type="submit" disabled={busy || otpValue.length < OTP_LENGTH} className="h-12 w-full text-[15px] md:h-11">
+              {/* Names what happens next, not the mechanism. "Verify" is a chore; the card is the
+                  reason they typed six digits. */}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : signup || otpProof ? "Verify & reveal my reward" : "Verify & sign in"}
+            </Button>
+
+            <p className="text-center text-sm text-subtle">
+              Didn&apos;t get it? Check spam, or{" "}
               <button
                 type="button"
                 onClick={sendOtp}
                 disabled={cooldown > 0 || busy}
-                className="text-sm text-subtle disabled:opacity-60"
+                className="font-medium text-action-ink underline underline-offset-2 disabled:text-meta disabled:no-underline"
               >
                 {cooldown > 0 ? (
                   <>
-                    Resend in <span className="num">{cooldown}s</span>
+                    resend in <span className="num">{cooldown}s</span>
                   </>
                 ) : (
-                  "Resend code"
+                  "resend the code"
                 )}
               </button>
-            </div>
-          </>
+            </p>
+          </form>
         )}
       </div>
     </div>
+  );
+}
+
+// Inputs: white, a clear border, and placeholder text visibly lighter than anything typed -- so an
+// empty field never reads as a filled one. 16px on a phone, because iOS zooms the page into any
+// input set smaller than that.
+const INPUT =
+  "h-12 rounded-[var(--brand-radius)] border-line-strong bg-surface px-3.5 text-base text-ink shadow-none placeholder:text-meta hover:border-meta focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-action/25 aria-invalid:border-bad aria-invalid:ring-bad/15 md:h-11 md:text-[15px]";
+
+function FormHeader({ title, text, icon: Icon }) {
+  return (
+    <header className="flex flex-col gap-1.5">
+      <h2 className="font-display text-xl leading-tight text-ink md:text-2xl">{title}</h2>
+      <p className="flex items-start gap-2 text-sm leading-snug text-subtle">
+        <Icon className="mt-0.5 size-4 shrink-0 text-meta" />
+        {text}
+      </p>
+    </header>
+  );
+}
+
+// Label above, the control, then ONE line under it: the error when there is one, else the hint.
+// The error replaces the hint rather than stacking under it, so the form does not jump by two lines.
+function Field({ id, label, hint, error, children }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-xs text-bad">
+          <AlertCircle className="size-3.5 shrink-0" />
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-xs text-meta">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const PERKS = [
+  <>Every card wins — <span className="text-white">₹250 or more</span></>,
+  "Track orders and delivery in one place",
+  "Your saved list on every device",
+];
+
+/**
+ * The signup's left half: the offer, set dark so it reads as a deliberate panel rather than a cream
+ * gap beside the form (user, 2026-12-06). The laminate photograph sits under it, faint, so the panel
+ * is a surface and not a flat block.
+ *
+ * `held` -- after the card is scratched: the sealed ticket they uncovered stays in view while they
+ * type, so the form reads as claiming something already won rather than as a toll. On a PHONE that
+ * becomes one line above the form (a full ticket pushed the fields below the keyboard), cream,
+ * because the sheet's close button sits on it. Without `held` (the card step) the phone gets nothing:
+ * the card itself is the whole screen there.
+ */
+function OfferPanel({ held = false }) {
+  return (
+    <>
+      {held && (
+        <div className="flex items-center gap-3 border-b border-line bg-paper py-3.5 pl-5 pr-14 md:hidden">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--brand-radius)] bg-action text-on-action">
+            <Lock className="size-4" strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display text-[15px] leading-tight text-ink">Your reward is held</p>
+            <p className="text-xs leading-snug text-subtle">Verify to reveal ₹250–₹750 off your first order.</p>
+          </div>
+        </div>
+      )}
+
+      <aside className="relative hidden overflow-hidden bg-ink p-8 text-white md:flex md:flex-col md:justify-between md:gap-7">
+        <Image src={LOGIN_IMAGE.src} alt="" fill sizes="320px" className="object-cover opacity-[0.16]" />
+        <div className="relative">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-action">
+            {held ? "Reward held for you" : "Welcome offer"}
+          </p>
+          <h2 className="mt-3 font-display text-[26px] leading-[1.12] tracking-[-0.02em] text-white">
+            Win up to ₹750 off your first order
+          </h2>
+        </div>
+
+        {held && <ScratchCard sealed startRevealed className="relative max-w-[220px]" />}
+
+        {/* The objection to a scratch card is "I'll get the worst one", so the FLOOR leads. ₹250 is
+            a fact about the prize table, not a claim. */}
+        <ul className="relative flex flex-col gap-2.5 text-[13px] leading-snug text-white/75">
+          {PERKS.map((item, i) => (
+            <li key={i} className="flex gap-2.5">
+              <Check className="mt-0.5 size-3.5 shrink-0 text-action" strokeWidth={2.5} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </>
   );
 }

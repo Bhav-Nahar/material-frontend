@@ -10,6 +10,12 @@
    animation still"). If a sheet ever loses its animation again, look here first. */
 @import "tw-animate-css";
 
+/* NO DARK THEME, so `dark:` answers to a class this site never sets. Tailwind's default ties it to
+   the OS setting, and the shadcn primitives carry `dark:bg-input/30` -- so on any phone or Mac in
+   dark mode every input got a grey fill, and a grey box with an example name in it reads as a form
+   somebody already filled in (user, 2026-12-06: "why it shows prefill"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ==========================================================================
    Material — design tokens
    --------------------------------------------------------------------------
@@ -395,6 +401,147 @@
 }
 
 .policy-prose img { border: 1px solid var(--line); }
+
+/* ----------------------------------------------------- article prose
+   A guide's body, from Shopify's editor (blog/[handle]). Bigger and darker than policy-prose: a
+   policy is looked up, a guide is read top to bottom, so it gets reading type -- 17px, a long line
+   height, near-ink grey -- and real section breaks. lib/article.js adds the heading ids and wraps
+   each table in .article-table; everything else is styled by element. */
+.article-prose {
+  color: #4a4641;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+@media (min-width: 1024px) {
+  .article-prose { font-size: 1.0625rem; }
+}
+
+.article-prose > * + * { margin-top: 1.15em; }
+
+/* The opening paragraph is the answer to the title: set as a lead. */
+.article-prose > p:first-child {
+  font-size: 1.15em;
+  line-height: 1.65;
+  color: var(--charcoal);
+}
+
+/* Headings clear the sticky header when jumped to: ~157px on a phone, ~48px collapsed on desktop. */
+.article-prose :is(h2, h3) { scroll-margin-top: 176px; }
+@media (min-width: 1024px) {
+  .article-prose :is(h2, h3) { scroll-margin-top: 88px; }
+}
+
+.article-prose h2 {
+  margin-top: 2.6em;
+  padding-top: 1.6em;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--charcoal);
+}
+@media (min-width: 1024px) {
+  .article-prose h2 { font-size: 1.9rem; }
+}
+.article-prose h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.article-prose h2 + * { margin-top: 0.9em; }
+
+.article-prose h3 {
+  margin-top: 2em;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--charcoal);
+}
+.article-prose h3 + * { margin-top: 0.5em; }
+
+.article-prose strong { color: var(--charcoal); font-weight: 600; }
+
+.article-prose a {
+  color: var(--charcoal);
+  text-decoration: underline;
+  text-decoration-color: var(--action);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 150ms;
+}
+.article-prose a:hover { color: var(--action-text); }
+
+.article-prose ul, .article-prose ol { padding-left: 1.25rem; }
+.article-prose ul { list-style: disc; }
+.article-prose ol { list-style: decimal; }
+.article-prose li + li { margin-top: 0.55em; }
+.article-prose li::marker { color: var(--action); }
+
+.article-prose blockquote {
+  border-left: 2px solid var(--action);
+  padding-left: 1.2em;
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  line-height: 1.45;
+  color: var(--charcoal);
+}
+
+.article-prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2.4em; }
+
+/* Figures: rounded, bordered, captioned with a quiet rule -- a diagram reads as part of the text. */
+.article-prose figure { margin-block: 2.2em; }
+.article-prose figure img,
+.article-prose > p > img {
+  width: 100%;
+  border-radius: var(--brand-radius);
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.article-prose figcaption {
+  margin-top: 0.8em;
+  padding-left: 0.85em;
+  border-left: 2px solid var(--line-2);
+  font-size: 0.82em;
+  line-height: 1.55;
+  color: var(--gray);
+}
+
+/* Tables: a bordered card that scrolls sideways on a phone rather than crushing its columns. */
+.article-prose .article-table {
+  margin-block: 1.8em;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--brand-radius);
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+.article-prose table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+.article-prose th,
+.article-prose td {
+  padding: 0.85em 1em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.article-prose thead th,
+.article-prose thead td,
+.article-prose tr:first-child th {
+  background: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+.article-prose tbody td:first-child { font-weight: 600; color: var(--charcoal); }
+.article-prose tbody tr:last-child td { border-bottom: 0; }
+.article-prose tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--paper) 55%, transparent); }
 
 /* ----------------------------------------------------- lighting preview slider
    The Kelvin slider in LightingPreview. A native <input type="range"> does the keyboard handling,
