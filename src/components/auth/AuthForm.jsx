@@ -136,6 +136,19 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
   const [scratched, setScratched] = useState(false);
   // The sealed card on the first screen -- scratched means "they know they won", not the amount.
   const [cardScratched, setCardScratched] = useState(false);
+  // The account was created but the backend could not open a session for it (see the backend's
+  // REGISTERED_LOGIN_REQUIRED). The prize is still shown; then one ordinary login.
+  const [accountReady, setAccountReady] = useState(false);
+
+  // From "account ready" to the email login, the address already filled in.
+  const goToLogin = () => {
+    setAuthMode("login");
+    setOtpProof(null);
+    setOtp(Array(OTP_LENGTH).fill(""));
+    setError(null);
+    setFieldErrors({});
+    setStep("email");
+  };
   const [copied, setCopied] = useState(false);
 
   const [busy, setBusy] = useState(false);
@@ -288,6 +301,21 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
       // The card is skipped at checkout -- a game show between the cart and the payment page is both
       // unprofessional and a place to abandon. The prize is still issued by the backend and sits on
       // the account, so nothing is lost; they meet it in their account, not mid-order.
+      // Created, but no session (Shopify had not caught up with the new account). NOT an error: the
+      // account and its prize exist, so say so, reveal the prize, and route to a normal login.
+      if (data.status === "REGISTERED_LOGIN_REQUIRED") {
+        pushSignup(data.user, "email_otp");
+        setAccountReady(true);
+        if (data.prize && !checkout) {
+          setPrize(data.prize);
+          setScratched(true);
+          setStep("scratch");
+        } else {
+          goToLogin();
+        }
+        return;
+      }
+
       if (data.prize && !checkout) {
         setPrize(data.prize);
         setPendingSession(data);
@@ -423,11 +451,11 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
         )}
 
         <Button
-          onClick={() => finishLogin(pendingSession, true)}
-          disabled={!pendingSession || !scratched}
+          onClick={() => (accountReady ? goToLogin() : finishLogin(pendingSession, true))}
+          disabled={accountReady ? false : !pendingSession || !scratched}
           className="w-full max-w-[280px]"
         >
-          Start shopping
+          {accountReady ? "Log in to start shopping" : "Start shopping"}
         </Button>
       </div>
     );
@@ -572,7 +600,11 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
                 text="Your email is verified. Add your name and number to finish."
               />
             ) : (
-              <FormHeader title="Welcome back" icon={Mail} text="We'll email you a code. No password." />
+              <FormHeader
+                title={accountReady ? "Your account is ready" : "Welcome back"}
+                icon={accountReady ? Check : Mail}
+                text={accountReady ? "Log in with a code we email you." : "We'll email you a code. No password."}
+              />
             )}
 
             {/* Name and mobile only where they are needed: on a signup, or on a login that turned out
