@@ -9,13 +9,24 @@ export function Skeleton({ className = "" }) {
   return <div className={`bg-line ${className}`} />;
 }
 
-/** One product tile: square image, title line, price line. Matches ProductCard's proportions. */
+/**
+ * One product tile, drawn from ProductCard as it renders (2026-12-09): the bordered square photo,
+ * the category line, a one-line title, then the price row under its own hairline -- per-unit price
+ * on the left, pack price and discount stacked on the right.
+ */
 export function ProductCardSkeleton() {
   return (
     <div>
-      <Skeleton className="aspect-square w-full" />
-      <Skeleton className="mt-3 h-4 w-4/5" />
-      <Skeleton className="mt-2 h-4 w-2/5 opacity-60" />
+      <Skeleton className="aspect-swatch w-full rounded-sm" />
+      <Skeleton className="mt-[15px] h-2.5 w-20 opacity-60" />
+      <Skeleton className="mt-2 h-4 w-11/12" />
+      <div className="mt-2.5 flex items-start justify-between gap-2 border-t border-line pt-2.5">
+        <Skeleton className="h-5 w-16 lg:h-6 lg:w-20" />
+        <div className="flex flex-col items-end gap-1.5">
+          <Skeleton className="h-2.5 w-14 opacity-60" />
+          <Skeleton className="h-2.5 w-20 opacity-60" />
+        </div>
+      </div>
     </div>
   );
 }
