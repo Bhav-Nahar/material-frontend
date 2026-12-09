@@ -116,6 +116,7 @@ export default function PaymentPage() {
     weightKg: totalWeightKg,
     floor: shipTo?.floor,
     liftAvailable: shipTo?.liftAvailable,
+    coupon: appliedCoupon,
   });
   const orderTotal = totalAmount + unloading.amount;
 

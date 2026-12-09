@@ -62,9 +62,9 @@ export const HOME_FAQS = [
       "We are a materials supplier, not a contractor, but we can put you in touch with carpenters who work with these laminates regularly and advise yours on adhesive, edge banding and grain direction.",
   },
   {
-    // PLACEHOLDER -- confirm real lead times for stock vs made-to-order.
+    // CONFIRMED (2026-12-08) for stock: 2-3 days in the MMR. PLACEHOLDER -- made-to-order lead time.
     question: "How long will my order take?",
     answer:
-      "Anything held in stock generally reaches you within a few days across Mumbai and the MMR. Made-to-order items take longer and are marked as such on the product itself.",
+      "Anything held in stock is delivered in 2–3 days across Mumbai and the MMR. Made-to-order items take longer and are marked as such on the product itself.",
   },
 ];

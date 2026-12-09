@@ -3,6 +3,7 @@
 import { PRODUCT_FIELDS, mapProducts, storefront } from "./products.js";
 import { attachRatings } from "./reviews.js";
 import { SEARCH_SORTS, SORTS } from "./sorts.js";
+import { codeOf } from "./visualSearch.shared.js";
 
 /**
  * The collection page's data layer.
@@ -23,7 +24,7 @@ import { SEARCH_SORTS, SORTS } from "./sorts.js";
 export const PAGE_SIZE = 24;
 
 /** Query keys that steer the page rather than filter it. Everything else is a facet. */
-const CONTROL_PARAMS = new Set(["sort", "cursor", "q", "page"]);
+const CONTROL_PARAMS = new Set(["sort", "cursor", "q", "page", "photo"]);
 
 /** Price arrives as two params so the two ends of a slider can move independently. */
 const PRICE_MIN = "price.gte";
@@ -326,6 +327,110 @@ export async function getSearch({ query, search = "", cursor = null, withFacets 
     pageInfo: found.pageInfo ?? { hasNextPage: false, endCursor: null },
     // search() reports its own total, filters applied -- no need to add up facet counts.
     totalCount: found.totalCount ?? null,
+  };
+}
+
+/**
+ * Shopify's search() silently returns NOTHING for more than 9 OR'd terms (measured 2026-12-09:
+ * 9 codes → 9 products, 10 → 0). Photo search asks in batches of 8.
+ */
+const OR_LIMIT = 8;
+
+/**
+ * Raw productFilters from several searches over DISJOINT sets of products → one list, as if a
+ * single search had covered them all. Disjoint is what makes adding the counts exact. Price range
+ * facets widen to the lowest min and the highest max. Pure; exported for the test.
+ */
+export function mergeProductFilters(lists) {
+  const byId = new Map();
+  for (const list of lists) {
+    for (const f of list ?? []) {
+      const into = byId.get(f.id);
+      if (!into) {
+        byId.set(f.id, { ...f, values: f.values.map((v) => ({ ...v })) });
+        continue;
+      }
+      if (f.type === "PRICE_RANGE") {
+        const a = safeParse(into.values[0]?.input)?.price ?? {};
+        const b = safeParse(f.values[0]?.input)?.price ?? {};
+        const price = { min: Math.min(a.min ?? Infinity, b.min ?? Infinity), max: Math.max(a.max ?? 0, b.max ?? 0) };
+        into.values = [{ ...into.values[0], input: JSON.stringify({ price }) }];
+        continue;
+      }
+      for (const v of f.values) {
+        const same = into.values.find((x) => x.id === v.id);
+        if (same) same.count += v.count;
+        else into.values.push({ ...v });
+      }
+    }
+  }
+  return [...byId.values()];
+}
+
+/**
+ * Search by photo's results: the given product codes (best match first), with the shopper's
+ * filters and sort, and the filter sidebar Shopify computes over just those products -- so photo
+ * results get the same filters, counts and sort as a typed search. See /search's PhotoResults.
+ *
+ * At most 24 codes, so it is always one page. "Best match" keeps the photo's order; the price
+ * sorts are re-applied after the batches are merged, on the same pack price Shopify sorts by.
+ */
+export async function getPhotoSearch({ codes, search = "" }) {
+  const list = [...new Set(codes)].slice(0, PAGE_SIZE);
+  if (!list.length) return null;
+  const params = new URLSearchParams(search);
+  const sort = SEARCH_SORTS.find((s) => s.value === params.get("sort")) ?? SEARCH_SORTS[0];
+  const { filters } = readFilters(params);
+
+  const batches = [];
+  for (let i = 0; i < list.length; i += OR_LIMIT) batches.push(list.slice(i, i + OR_LIMIT));
+  const run = (withFilters, first) =>
+    Promise.all(
+      batches.map((batch) =>
+        storefront(
+          "getPhotoSearch",
+          SEARCH_QUERY,
+          {
+            q: batch.join(" OR "),
+            first,
+            after: null,
+            sortKey: "RELEVANCE",
+            reverse: false,
+            filters: withFilters,
+            withFacets: true,
+          },
+          300,
+        ),
+      ),
+    );
+
+  const results = await run(filters, PAGE_SIZE);
+  if (results.every((r) => !r?.search)) return null;
+
+  const facets = await withFullPriceTrack(
+    mergeProductFilters(results.map((r) => r?.search?.productFilters)).map(cleanFacet).filter(Boolean),
+    filters,
+    async (unpriced) => mergeProductFilters((await run(unpriced, 1)).map((r) => r?.search?.productFilters)),
+  );
+
+  // Only the products asked for: search matches loosely, and a code inside another product's
+  // description must not slip in.
+  const rank = new Map(list.map((c, i) => [c, i]));
+  let products = mapProducts(
+    results.flatMap((r) => r?.search?.nodes ?? []).filter((n) => n?.handle && rank.has(codeOf(n.handle))),
+  );
+  const pack = (p) => p.packPrice || p.price || 0;
+  products =
+    sort.value === "relevance"
+      ? products.sort((a, b) => rank.get(codeOf(a.handle)) - rank.get(codeOf(b.handle)))
+      : products.sort((a, b) => (sort.reverse ? pack(b) - pack(a) : pack(a) - pack(b)));
+
+  return {
+    sort: sort.value,
+    products: await attachRatings(products),
+    facets,
+    pageInfo: { hasNextPage: false, endCursor: null },
+    totalCount: products.length,
   };
 }
 

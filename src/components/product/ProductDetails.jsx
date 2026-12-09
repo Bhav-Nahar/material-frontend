@@ -1,6 +1,7 @@
 "use client";
 
 import { Droplets, Hammer, Info, Sparkles, Truck } from "lucide-react";
+import { STOCK_DELIVERY_DAYS } from "@/lib/delivery";
 
 /**
  * The long-form detail: description, installation, care, shipping, brand.
@@ -72,7 +73,7 @@ export default function ProductDetails({ product, variant }) {
             "Freight depends on weight and floor, so it is quoted at checkout before you pay rather than added afterwards.",
             "Check the sheets when they arrive and photograph any chipped edge or corner before they are moved.",
             variant.inStock
-              ? "This size is held in stock."
+              ? `This size is held in stock and is delivered in ${STOCK_DELIVERY_DAYS}.`
               : "This size is made to order; we confirm the lead time before you pay.",
           ]}
         />

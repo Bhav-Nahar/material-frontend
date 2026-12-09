@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { getProduct, getRelated, wholeRows } from "@/lib/product";
 import { getReviews } from "@/lib/reviews";
+import { getOffers, offersForProduct } from "@/lib/offers";
 import ProductCard from "@/components/product/ProductCard";
 import ProductReviews from "@/components/product/ProductReviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
@@ -69,13 +70,15 @@ export default async function Page({ params }) {
   const product = await getProduct(handle);
   if (!product) notFound();
 
-  // Both under the fold, neither needed to render the buy box -- so they go out together rather
-  // than the rail waiting on judge.me. getReviews never throws (see lib/reviews.js), so a
-  // Promise.all here cannot take the page down with it.
-  const [related, reviews] = await Promise.all([
+  // All three go out together rather than one waiting on another. getReviews and getOffers never
+  // throw (see lib/reviews.js, lib/offers.js), so a Promise.all here cannot take the page down.
+  // Offers are read here, on the server, so they arrive in the HTML: no client fetch, no jump.
+  const [related, reviews, allOffers] = await Promise.all([
     getRelated(product.collection?.handle, product.handle),
     getReviews(product.id),
+    getOffers(),
   ]);
+  const offers = offersForProduct(allOffers, product);
 
   return (
     <>
@@ -126,7 +129,7 @@ export default async function Page({ params }) {
         </nav>
       </div>
 
-      <ProductPage product={product} reviews={reviews} />
+      <ProductPage product={product} reviews={reviews} offers={offers} />
 
       {/* FLUSH against the detail panels above it -- no margin. The panels end without a bottom rule
           (see last:border-b-0 in ProductDetails) and this strip carries its own border-t, so the two

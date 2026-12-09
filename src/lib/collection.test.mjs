@@ -147,3 +147,17 @@ test("withFullPriceTrack swaps in the unfiltered price track only when price is 
   assert.equal(asked, null);
   assert.equal(await withFullPriceTrack(narrow, [{ price: {} }], async () => { throw new Error(); }), narrow);
 });
+
+test("photo search: batch facets merge into one sidebar with exact counts", async () => {
+  const { mergeProductFilters } = await import("./collection.js");
+  const price = (min, max) => ({ id: "filter.v.price", type: "PRICE_RANGE", label: "Price", values: [{ id: "p", label: "Price", count: 0, input: JSON.stringify({ price: { min, max } }) }] });
+  const finish = (values) => ({ id: "filter.p.m.custom.finish", type: "LIST", label: "Finish", values });
+  const merged = mergeProductFilters([
+    [finish([{ id: "matte", label: "Matte", count: 3, input: "{}" }]), price(1000, 5000)],
+    [finish([{ id: "matte", label: "Matte", count: 2, input: "{}" }, { id: "gloss", label: "Gloss", count: 1, input: "{}" }]), price(800, 4000)],
+    null,
+  ]);
+  const f = merged.find((x) => x.id === "filter.p.m.custom.finish");
+  assert.deepEqual(f.values.map((v) => [v.label, v.count]), [["Matte", 5], ["Gloss", 1]]);
+  assert.deepEqual(JSON.parse(merged.find((x) => x.type === "PRICE_RANGE").values[0].input).price, { min: 800, max: 5000 });
+});

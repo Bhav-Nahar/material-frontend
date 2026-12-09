@@ -24,6 +24,11 @@
  *      customerData             customer      D - customer…
  *      pageView                 pageData + pageType            D - pageData, D - pagetype
  *      marketingData            marketing + utm_*              D - marketing, utm_source…
+ *      photoSearch              photoSearch                    our own: no Lucira equivalent
+ *
+ * Search by photo is measured by three pushes: photoSearch (each search, matched or failed),
+ * productClick from cards whose listName is "search:photo" (index = rank of the match clicked),
+ * and searchHelpClick with query "photo" (no good match, asked on WhatsApp).
  *
  * The Custom HTML tag "GA4 - ecomm - event" turns the first seven into GA4 events.
  *
@@ -444,6 +449,18 @@ const pushProductEvent = (event, item, extra = {}) =>
   });
 
 /** view_item_list. `products` is an ARRAY, in Lucira's snake_case impression shape. */
+/**
+ * A search by photo. Nothing about the photo itself -- it never leaves the device -- only how the
+ * search went:
+ *   status       "matched" | "failed"
+ *   frameSize    the framed square, % of the photo's short side (are people framing tightly?)
+ *   firstRun     true when the model downloaded first (the slow, once-per-device search)
+ *   durationMs   tap of Find to matches ready
+ *   topMatch     best match's product code, e.g. "ll0016"
+ *   error        why it failed, when it did
+ */
+export const pushPhotoSearch = (photoSearch) => pushToDataLayer({ event: "photoSearch", photoSearch });
+
 export const pushProductImpression = (items) =>
   pushToDataLayer({ event: "productImpression", products: items.map(luciraImpression) });
 

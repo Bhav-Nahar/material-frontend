@@ -249,6 +249,7 @@ export default function ShippingPage() {
     weightKg: totalWeightKg,
     floor: selectedAddress?.floor,
     liftAvailable: selectedAddress?.liftAvailable,
+    coupon: appliedCoupon,
   });
 
   // Subtotal / GST / Discount, shared with the cart and payment pages so the three screens cannot
@@ -732,6 +733,7 @@ export default function ShippingPage() {
                   weightKg: totalWeightKg,
                   floor: selectedAddress?.floor,
                   liftAvailable: selectedAddress?.liftAvailable,
+                  coupon: appliedCoupon,
                 });
                 const active = deliveryOption === option.id;
 
@@ -747,7 +749,7 @@ export default function ShippingPage() {
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-sm text-ink">{option.label}</span>
                       <span className="num text-sm font-semibold text-ink">
-                        {option.free
+                        {option.free || quote.waived
                           ? "Free"
                           : quote.needsConfirmation
                             ? "On confirmation"
@@ -874,7 +876,7 @@ export default function ShippingPage() {
                   )}
                 </dt>
                 <dd>
-                  {deliveryOption === "ground"
+                  {deliveryOption === "ground" || unloadingQuote.waived
                     ? "Free"
                     : unloadingQuote.needsConfirmation
                       ? "On confirmation"

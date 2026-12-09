@@ -41,17 +41,21 @@ const COPY = {
   },
 };
 
-export default function SearchHelp({ query, size = "inline", className = "" }) {
-  if (!WHATSAPP_NUMBER || !query) return null;
+export default function SearchHelp({ query, size = "inline", className = "", photo }) {
+  if (!WHATSAPP_NUMBER || !(query || photo)) return null;
 
+  // A photo search: the message says so and links to the same matches; the photo itself is theirs
+  // to attach (it never left their device).
   const copy = COPY[size];
   const link = buildWhatsappLink(WHATSAPP_NUMBER, [
     "Hi Texture House,",
-    copy.ask(query),
-    `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/search?q=${encodeURIComponent(query)}`,
+    photo
+      ? "I searched by photo on your site and couldn't find the exact one. I'll send you the photo here."
+      : copy.ask(query),
+    `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/search?${photo ? `photo=${photo}` : `q=${encodeURIComponent(query)}`}`,
   ]);
   const track = (channel) => () =>
-    pushToDataLayer({ event: "searchHelpClick", searchHelp: { query, size, channel } });
+    pushToDataLayer({ event: "searchHelpClick", searchHelp: { query: query ?? "photo", size, channel } });
 
   const whatsapp = (
     <a

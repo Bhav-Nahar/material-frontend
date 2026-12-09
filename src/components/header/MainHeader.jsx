@@ -8,6 +8,7 @@ import Wordmark from "./Wordmark";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import SearchPopup from "./SearchPopup";
+import VisualSearchButton from "@/components/search/VisualSearchButton";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
@@ -270,7 +271,7 @@ export default function MainHeader() {
               <input
                 type="text"
                 placeholder=""
-                className="w-full h-full pl-11.25 pr-2.5 py-2 bg-transparent text-base font-medium outline-none relative z-20"
+                className="w-full h-full pl-11.25 pr-11 py-2 bg-transparent text-base font-medium outline-none relative z-20"
                 onFocus={() => setIsFocused(true)}
                 onClick={() => {
                   setIsFocused(true);
@@ -279,6 +280,9 @@ export default function MainHeader() {
                 onChange={handleSearchChange}
                 onKeyDown={handleKeyDown}
               />
+
+              {/* Search by photo -- see VisualSearchButton. Above the input (z-30) so it takes the click. */}
+              <VisualSearchButton className="absolute right-1 top-1 z-30" />
 
               {/* Autocomplete Ghost Suggestion */}
               {isFocused && searchQuery && suggestionSuffix && (

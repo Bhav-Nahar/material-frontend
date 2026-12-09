@@ -127,10 +127,11 @@ export default function CollectionPage({
     navigate(params);
   };
 
-  // Filters and sort go; the search term, on /search, stays -- clearing filters is not a new search.
+  // Filters and sort go; the search term (or the photo's matches), on /search, stays -- clearing
+  // filters is not a new search.
   const clearAll = () => {
     const keep = new URLSearchParams();
-    if (searchParams.get("q")) keep.set("q", searchParams.get("q"));
+    for (const k of ["q", "photo"]) if (searchParams.get(k)) keep.set(k, searchParams.get(k));
     navigate(keep);
   };
 

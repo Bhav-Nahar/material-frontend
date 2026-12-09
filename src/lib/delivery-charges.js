@@ -33,6 +33,21 @@ export const DELIVERY_OPTIONS = {
   },
 };
 
+/**
+ * The volume codes that ALSO make the doorstep carry free (user, 2026-12-08: Material Depot's
+ * "free delivery + X% off" tiers). The percentage lives in Shopify; the free carry lives HERE,
+ * because the carry is this app's charge, not a Shopify shipping rate.
+ *
+ * KEEP IN SYNC with material-backend/lib/deliveryCharges.js, which BILLS the carry -- its parity
+ * test reads this list and fails if the two differ. A new tier in Shopify needs a line in both.
+ */
+export const FREE_DOORSTEP_CODES = ["TEXTURE1", "TEXTURE2", "TEXTURE5", "TEXTURE8", "TEXTURE10"];
+
+/** Only when Shopify has ACCEPTED the code: a code under its minimum is on the cart but not applied. */
+export function waivesDoorstep(coupon) {
+  return Boolean(coupon?.applicable) && FREE_DOORSTEP_CODES.includes(String(coupon?.code ?? "").toUpperCase());
+}
+
 // PLACEHOLDER — confirm with operations.
 const RATE_PER_100KG_PER_FLOOR = 120; // no lift, per floor climbed
 const RATE_PER_100KG_WITH_LIFT = 90; // flat, regardless of floor
@@ -46,8 +61,11 @@ const MINIMUM_DOORSTEP_CHARGE = 300;
  * lift, we cannot price the job, and saying so beats inventing a number the crew then has to argue
  * about on the doorstep.
  */
-export function unloadingCharge({ option, weightKg, floor, liftAvailable }) {
+export function unloadingCharge({ option, weightKg, floor, liftAvailable, coupon }) {
   if (option !== "doorstep") return { amount: 0, basis: "Unloaded at the entrance", needsConfirmation: false };
+  if (waivesDoorstep(coupon)) {
+    return { amount: 0, basis: `Free with ${coupon.code.toUpperCase()}`, needsConfirmation: false, waived: true };
+  }
 
   const units = Math.max(1, Math.ceil(Number(weightKg || 0) / 100));
 

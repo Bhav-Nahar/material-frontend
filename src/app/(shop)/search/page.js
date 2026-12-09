@@ -2,10 +2,15 @@ import Link from "next/link";
 import { BookOpen, FileText, SearchX } from "lucide-react";
 
 import CollectionPage from "../collections/[handle]/CollectionPage";
+import PhotoQuery from "@/components/search/PhotoQuery";
 import SearchHelp from "@/components/search/SearchHelp";
-import { getSearch, toSearch } from "@/lib/collection";
+import VisualSearchButton from "@/components/search/VisualSearchButton";
+import { getPhotoSearch, getSearch, toSearch } from "@/lib/collection";
 import { predictiveSearch } from "@/lib/products";
 import { SEARCH_SORTS } from "@/lib/sorts";
+
+/** Photo results sort by the match by default; the price sorts stay. */
+const PHOTO_SORTS = SEARCH_SORTS.map((s) => (s.value === "relevance" ? { ...s, label: "Best match" } : s));
 
 /**
  * Full search results — the page Enter and "View All Results" land on.
@@ -29,9 +34,9 @@ export const revalidate = 300;
 const FEW_RESULTS = 8;
 
 export async function generateMetadata({ searchParams }) {
-  const { q = "" } = await searchParams;
+  const { q = "", photo } = await searchParams;
   return {
-    title: q ? `Search: ${q} — Texture House` : "Search — Texture House",
+    title: photo ? "Search by photo — Texture House" : q ? `Search: ${q} — Texture House` : "Search — Texture House",
     // Search results are for the searcher, not the index.
     robots: { index: false },
   };
@@ -39,6 +44,8 @@ export async function generateMetadata({ searchParams }) {
 
 export default async function SearchPage({ searchParams }) {
   const params = await searchParams;
+  if (params.photo) return <PhotoResults params={params} />;
+
   const query = String([].concat(params.q ?? "")[0]).trim();
   const search = toSearch(params);
 
@@ -119,6 +126,78 @@ export default async function SearchPage({ searchParams }) {
         </section>
       )}
     </>
+  );
+}
+
+/**
+ * Search by photo's results, through the SAME CollectionPage as a typed search: filters, counts,
+ * sort, chips, the mobile Filter/Sort bar and the WhatsApp nudge all come with it.
+ *
+ * The matches are ranked in the browser (see VisualSearchDialog) and arrive as product codes,
+ * best first: ?photo=ll0060,ll0016,… getPhotoSearch asks Shopify for exactly those products with
+ * the shopper's filters, so Shopify still computes the facets and counts, over just these matches.
+ */
+async function PhotoResults({ params }) {
+  const codes = String([].concat(params.photo)[0])
+    .split(",")
+    .filter((c) => /^[a-z]{1,4}\d{3,5}$/.test(c))
+    .slice(0, 24);
+  const photo = codes.join(",");
+  const search = toSearch(params);
+  const result = await getPhotoSearch({ codes, search });
+
+  if (!result) {
+    return (
+      <main className="container-main mt-6 pb-16 lg:mt-8">
+        <h1 className="font-display text-xl tracking-[-0.02em] text-ink lg:text-2xl">Search by photo</h1>
+        <p className="mt-3 text-sm text-subtle">
+          We couldn&rsquo;t load the matches.{" "}
+          <VisualSearchButton label="Try another photo" className="text-action-ink underline underline-offset-4" />
+        </p>
+      </main>
+    );
+  }
+
+  const { products } = result;
+  const help = products.length > 0 && products.length < FEW_RESULTS ? "banner" : "inline";
+
+  return (
+    <CollectionPage
+      key={photo}
+      title={<PhotoTitle />}
+      crumb="Search by photo"
+      sort={result.sort}
+      sorts={PHOTO_SORTS}
+      products={products}
+      facets={result.facets}
+      pageInfo={result.pageInfo}
+      totalCount={result.totalCount}
+      apiPath="/api/search"
+      list="search:photo"
+      intro={<PhotoIntro />}
+      banner={help === "banner" && <SearchHelp photo={photo} size="banner" />}
+      inlineHelp={help === "inline" && <SearchHelp photo={photo} size="inline" className="my-2" />}
+    />
+  );
+}
+
+/* Passed to CollectionPage (a client component) as single component elements: raw multi-child
+   markup in a server-to-client prop arrives as an unkeyed list and React warns about keys. */
+function PhotoTitle() {
+  return (
+    <span className="inline-flex items-center gap-3">
+      <PhotoQuery />
+      Closest matches
+    </span>
+  );
+}
+
+function PhotoIntro() {
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-xs text-subtle">
+      Matched to your photo, best first ·
+      <VisualSearchButton label="Try another photo" className="text-action-ink underline underline-offset-4" />
+    </p>
   );
 }
 

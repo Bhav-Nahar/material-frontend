@@ -39,7 +39,7 @@ import { useStickyFit } from "@/hooks/useStickyFit";
  * the reason to hide photographs of the material behind a click on a page that sells how it looks.
  */
 
-export default function ProductGallery({ images, title, tag, wishlisted, onWishlist, onShare, productId }) {
+export default function ProductGallery({ images, title, tag, wishlisted, onWishlist, onShare, productId, fill }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   // "Similar items" -- Lucira's pill on the PDP photograph, opening the same drawer the product
@@ -221,6 +221,14 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
             {i === Math.min(1, images.length - 1) && similarPill}
           </div>
         ))}
+
+        {/* THE ODD CELL, filled (user, 2026-12-09). An odd count leaves the last row one tile short;
+            that cell now carries a small help tile (sample or WhatsApp -- built by ProductPage)
+            instead of blank paper. Same square, same hairline, so the mosaic reads as complete,
+            and it is not a photograph, so it makes no claim about which image matters. */}
+        {fill && !solo && images.length % 2 === 1 && (
+          <div className="relative -ml-px -mt-px aspect-swatch border border-line bg-paper">{fill}</div>
+        )}
 
         {/* Badge and controls are positioned against the grid itself, which puts them over the FIRST
             tile -- the one corner that is a tile at every image count. */}

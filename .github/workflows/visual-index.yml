@@ -1,0 +1,65 @@
+# Rebuilds public/visual-index.json -- search-by-photo's catalogue fingerprints -- so products added
+# in Shopify become findable by photo. Twice a week, and on demand from the Actions tab.
+#
+# Commits the file only when the catalogue actually changed (the builder writes nothing otherwise),
+# and that commit is what deploys it. Incremental: fingerprints and the model are cached between
+# runs, so a routine run re-processes only new or changed product photos (~1 minute).
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SHOPIFY_STORE_DOMAIN       e.g. your-store.myshopify.com
+#   SHOPIFY_STOREFRONT_TOKEN   the Storefront API token the site already uses
+name: Visual search index
+
+on:
+  schedule:
+    # Monday and Thursday, 02:00 IST (20:30 UTC the evening before).
+    - cron: "30 20 * * 0,3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # After npm ci (which empties node_modules): the fingerprint cache and the downloaded model.
+      # A rolling key -- each run saves a new entry and restores the latest.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/.cache/visual-index
+            node_modules/@huggingface/transformers/.cache
+          key: visual-index-${{ github.run_id }}
+          restore-keys: visual-index-
+
+      - run: npm run visual-index
+        env:
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_TOKEN }}
+
+      - name: Commit the index if it changed
+        run: |
+          git add public/visual-index.json
+          if git diff --cached --quiet; then
+            echo "Catalogue unchanged -- nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the search-by-photo index"
+          git push
