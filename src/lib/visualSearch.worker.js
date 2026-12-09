@@ -9,16 +9,32 @@
  *      { id, type: "result", v, c }                           the fingerprint (see .shared.js)
  *      { id, type: "error", message }
  */
-import { AutoModel, AutoProcessor, RawImage, env } from "@huggingface/transformers";
-
 import { MODEL_ID, POOL, embedFromOutput, labOf } from "./visualSearch.shared.js";
 
-env.allowLocalModels = false;
+/*
+ * transformers.js is loaded from jsDelivr AT RUNTIME, not bundled. Bundled, it dragged
+ * onnxruntime's 25.6 MiB .wasm into the build's static files -- over Cloudflare Workers' 25 MiB
+ * per-asset limit, which failed the deploy (2026-12-09) -- although the browser never used that
+ * copy: transformers.js always fetches the runtime from jsDelivr itself. So nothing new is
+ * depended on, and the deploy carries none of it.
+ *
+ * The version is PINNED and must match package.json (the build script, in Node, uses that copy):
+ * the browser and the index must run the same model code. "+esm" is jsDelivr's ES-module build,
+ * with the library's own imports rewritten to CDN URLs a browser can load.
+ */
+export const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/+esm";
+
+let lib = null;
+const transformers = () =>
+  (lib ??= import(/* turbopackIgnore: true */ /* webpackIgnore: true */ TRANSFORMERS_URL).then((m) => {
+    m.env.allowLocalModels = false;
+    return m;
+  }));
 
 let loading = null;
 
 function load(report) {
-  loading ??= Promise.all([
+  loading ??= transformers().then(({ AutoModel, AutoProcessor }) => Promise.all([
     AutoProcessor.from_pretrained(MODEL_ID),
     AutoModel.from_pretrained(MODEL_ID, {
       dtype: "q8",
@@ -27,8 +43,9 @@ function load(report) {
         if (p.status === "progress" && String(p.file).endsWith(".onnx")) report(p.loaded, p.total);
       },
     }),
-  ]).catch((err) => {
+  ])).catch((err) => {
     loading = null; // a failed download (offline, flaky 4G) can be retried
+    lib = null;
     throw err;
   });
   return loading;
@@ -42,6 +59,7 @@ self.onmessage = async ({ data }) => {
     );
     // The main thread already hands over a 224px square, the size the index was built at.
     const pixels = new Uint8ClampedArray(rgb);
+    const { RawImage } = await transformers();
     const img = new RawImage(pixels, width, height, 3);
     const out = await model(await processor(img));
     self.postMessage({ id, type: "result", v: embedFromOutput(out, POOL), c: labOf(pixels) });

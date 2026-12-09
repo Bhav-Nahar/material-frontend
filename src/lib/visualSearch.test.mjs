@@ -84,3 +84,11 @@ test("lighting correction is clamped: a photo of nothing but a red laminate stay
   const after = labOf(applyGains(red, lightGains(red, 0.6)));
   assert.ok(after[1] > 30, `a* after correction ${after[1]}`); // a* > 30 is still clearly red
 });
+
+test("the browser's transformers.js (CDN) is the same version the index is built with (npm)", async () => {
+  const fs = await import("node:fs");
+  const pkg = JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+  const worker = fs.readFileSync(new URL("./visualSearch.worker.js", import.meta.url), "utf8");
+  const cdn = /@huggingface\/transformers@([\d.]+)\/\+esm/.exec(worker)?.[1];
+  assert.equal(cdn, pkg.dependencies["@huggingface/transformers"]);
+});
