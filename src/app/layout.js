@@ -1,5 +1,4 @@
 import localFont from 'next/font/local';
-import Script from 'next/script';
 
 import ReduxProvider from '@/redux/provider';
 import GlobalAuthModal from '@/components/auth/GlobalAuthModal';
@@ -95,31 +94,49 @@ export default function RootLayout({ children }) {
       className={`${display.variable} ${body.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
+      {/* GOOGLE'S OWN PLACEMENT, verbatim: the snippet in <head>, the <noscript> first in <body>.
+          Google Merchant Center (and Search Console) verify the site by reading the delivered HTML
+          for exactly this -- a next/script "afterInteractive" tag is injected after hydration, so
+          the verifier never saw it. The snippet only queues an async load of gtm.js, so <head> costs
+          nothing measurable. Every event in lib/gtm.js pushes into window.dataLayer; this is what
+          reads it. */}
+      {/* GOOGLE'S OWN PLACEMENT, verbatim: the snippet in <head>, the <noscript> first in <body>.
+          Google Merchant Center (and Search Console) verify the site by reading the delivered HTML
+          for exactly this. Neither next/script strategy delivers it: "afterInteractive" injects it
+          after hydration, and "beforeInteractive" ships a loader in <body>, not this snippet in
+          <head> (both checked, 2026-12-09). The snippet only queues an async load of gtm.js, so it
+          costs nothing measurable. Every event in lib/gtm.js pushes into window.dataLayer; this is
+          what reads it.
+          React's dev build logs "Encountered a script tag while rendering": expected -- the
+          browser runs this from the server HTML, and React rightly never runs it a second time. */}
+      {GTM_ID && (
+        <head>
+          {/* eslint-disable-next-line @next/next/next-script-for-ga -- @next/third-parties'
+              GoogleTagManager injects after hydration too: invisible to the verifier, see above. */}
+          <script
+            id="gtm"
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`,
+            }}
+          />
+        </head>
+      )}
       <body>
+        {GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+              title="gtm"
+            />
+          </noscript>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
         />
-        {/* The container itself. Every event in lib/gtm.js pushes into window.dataLayer, which
-            queues fine without this -- but nothing READS the queue until the container loads, so
-            without this block the entire analytics layer is dark. afterInteractive keeps it off
-            the critical path. */}
-        {GTM_ID && (
-          <>
-            <Script id="gtm" strategy="afterInteractive">
-              {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
-            </Script>
-            <noscript>
-              <iframe
-                src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-                height="0"
-                width="0"
-                style={{ display: 'none', visibility: 'hidden' }}
-                title="gtm"
-              />
-            </noscript>
-          </>
-        )}
         <ReduxProvider>
           {/* In the ROOT layout, not the shop one: a campaign can land on a checkout URL too, and a
               UTM that is not read on the page it arrives on is gone. */}
