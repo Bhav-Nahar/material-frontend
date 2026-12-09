@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
 import { markCartOpenedFromHeader } from "@/lib/gtm";
 import { apiFetch, fetchSearchResults } from "@/lib/api";
+import VisualSearchButton from "@/components/search/VisualSearchButton";
 import { transformMenuData } from "@/lib/menus";
 import { CATEGORY_IMAGES, SEARCH_CATEGORIES, POPULAR_SEARCHES } from "@/data/catalog";
 import { WHATSAPP_NUMBER } from "@/data/footer";
@@ -1178,14 +1179,17 @@ export default function MobileHeader({ menuData }) {
       </div>
 
       {!isProductPage && (
-        <div className="px-4 py-2 bg-white">
+        <div className="relative px-4 py-2 bg-white">
+          {/* Search by photo, as a SIBLING of the search button (a button cannot hold a button),
+              laid over its right end. */}
+          <VisualSearchButton className="absolute right-5 top-1/2 z-10 -translate-y-1/2" />
           <button
             type="button"
             aria-label="Search"
             onClick={() => {
               setShowSearch(true);
             }}
-            className="relative w-full bg-paper h-10 pl-10 pr-4 rounded-sm flex items-center cursor-pointer border border-transparent transition-all overflow-hidden"
+            className="relative w-full bg-paper h-10 pl-10 pr-12 rounded-sm flex items-center cursor-pointer border border-transparent transition-all overflow-hidden"
           >
             <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500">
               <Icon as={Search} />
