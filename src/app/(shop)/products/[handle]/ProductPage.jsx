@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
-import { ArrowRight, Lock, ShoppingCart, Star, Wallet } from "lucide-react";
+import { ArrowRight, ShoppingCart, Star, Truck, Wallet } from "lucide-react";
 
 import ProductGallery from "@/components/product/ProductGallery";
 import { useStickyFit } from "@/hooks/useStickyFit";
 import { jumpTo } from "@/utils/jumpTo";
 import BuySheet from "@/components/product/BuySheet";
 import PincodeCheck from "@/components/product/PincodeCheck";
+import GalleryHelpTile from "@/components/product/GalleryHelpTile";
 import ProductHelp from "@/components/product/ProductHelp";
+import ProductOffers from "@/components/product/ProductOffers";
 import ProductInsights from "@/components/product/ProductInsights";
 import ProductDetails from "@/components/product/ProductDetails";
 import SpecChips from "@/components/product/SpecChips";
@@ -32,6 +34,7 @@ import {
 import { areaForBoxes, boxesForArea, optionText, variantPhoto } from "@/lib/product";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { WHATSAPP_NUMBER } from "@/data/footer";
+import { STOCK_DELIVERY_DAYS } from "@/lib/delivery";
 import { formatPrice } from "@/utils/formatPrice";
 
 /**
@@ -56,7 +59,7 @@ import { formatPrice } from "@/utils/formatPrice";
  * diamonds, ring sizers, metal/karat pickers, store stock and the coin balance are all jewelry, and
  * gone.
  */
-export default function ProductPage({ product, reviews }) {
+export default function ProductPage({ product, reviews, offers }) {
   const dispatch = useDispatch();
   const router = useRouter();
   const hasMounted = useHasMounted();
@@ -367,7 +370,12 @@ export default function ProductPage({ product, reviews }) {
       >
         {/* ================================== GALLERY ================================== */}
         {hasMedia && (
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 lg:self-stretch">
+            {/* self-stretch: the grid is items-start (so the buy box has a height of its own to pin),
+                but that also shrank THIS wrapper to the mosaic's height -- and a sticky element can
+                only travel inside its parent, so the mosaic never pinned. Beside a taller buy box it
+                scrolled away and left a blank column (user, 2026-12-09). Stretched to the row, the
+                wrapper gives the mosaic the whole row to ride down. The buy box keeps items-start. */}
             {/* The mosaic pins itself against the header -- see ProductGallery. */}
             {/* The chosen colour's photos only, when it has its own (variant_images); keyed on
                 that set so the gallery starts again at its first photo when the colour changes,
@@ -381,6 +389,15 @@ export default function ProductPage({ product, reviews }) {
               onWishlist={toggleWishlist}
               onShare={share}
               productId={product.id}
+              fill={
+                (sampleLink || askLink) && (
+                  <GalleryHelpTile
+                    href={product.samplePrice && sampleLink ? sampleLink : askLink}
+                    title={product.title}
+                    samplePrice={sampleLink ? product.samplePrice : null}
+                  />
+                )
+              }
             />
           </div>
         )}
@@ -399,7 +416,15 @@ export default function ProductPage({ product, reviews }) {
             <p className="text-[11px] uppercase tracking-wide text-subtle">{product.category}</p>
           )}
 
-          <h1 className="mt-1.5 font-display text-xl leading-snug tracking-[-0.02em] text-ink lg:text-2xl">
+          {/* 20px / 24px: titles here are spec strings that run to three lines, and the price
+              (24px / 30px) is what a tile is compared on, so the title sits one step under it.
+              A SHORT title (under 40 characters, so one or two lines) gets the 30px desktop step
+              instead, or the buy box reads top-light with the price outweighing everything. */}
+          <h1
+            className={`mt-1.5 font-display text-xl leading-snug tracking-[-0.02em] text-ink ${
+              product.title.length < 40 ? "lg:text-3xl" : "lg:text-2xl"
+            }`}
+          >
             {product.title}
           </h1>
 
@@ -497,6 +522,21 @@ export default function ProductPage({ product, reviews }) {
             <p className="w-full text-[11px] text-subtle">Inclusive of GST</p>
           </div>
 
+          {/* DELIVERY SPEED, in the first fold and directly under the price, because "how soon"
+              is the next question after "how much" for anyone with a site waiting on material.
+              One quiet tinted row, not a badge: the green wash says "good news", the weight is on
+              the number of days, and the area sits after it in grey. In-stock variants only --
+              a made-to-order size never gets this promise. */}
+          {variant.inStock && (
+            <p className="mt-4 flex items-center gap-2.5 rounded-sm bg-good-wash px-3 py-2.5 text-xs text-good">
+              <Truck size={15} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              <span>
+                <span className="font-semibold">Delivered in {STOCK_DELIVERY_DAYS}</span>
+                <span className="text-subtle"> across Mumbai &amp; MMR</span>
+              </span>
+            </p>
+          )}
+
           {/* SPEC CHIPS. Material Depot's row, built from the metafields that are actually set
               rather than a hand-written marketing list -- see mapProduct in lib/product.js. Tinted
               by kind; the palette and why it stops short of a rainbow are documented in SpecChips. */}
@@ -509,6 +549,11 @@ export default function ProductPage({ product, reviews }) {
           </div>
 
           {stockNote && <p className="mt-5 text-xs font-medium text-warn">{stockNote}</p>}
+
+          {/* OFFERS, after the options and before delivery: once the size and colour are chosen
+              the price is settled, and "can I pay less?" is the next thought -- answered before
+              the pincode and the button rather than discovered in the cart. See ProductOffers. */}
+          <ProductOffers offers={offers} variant={variant} />
 
           {/* DELIVERY, answered here rather than at checkout. A buyer who cannot find out whether
               their pincode is covered assumes it is not. */}
@@ -572,21 +617,14 @@ export default function ProductPage({ product, reviews }) {
             </a>
           )}
 
-          {/* Only claims the site already makes. Freight is the announcement bar's promise; the
-              checkout genuinely is Shopify's own hosted one (api/cart's checkoutUrl), which answers
-              the "is paying here safe?" hesitation without a wall of badges. The delivery-area line
-              that used to sit here is gone -- PincodeCheck above now answers it for the customer's
-              own pincode, which is strictly more useful than the claim it replaced. */}
-          <ul className="mt-5 space-y-2 border-t border-line pt-4 text-xs text-subtle">
-            <li className="flex items-center gap-2">
-              <Wallet size={14} strokeWidth={1.5} className="shrink-0" />
-              Freight quoted before you pay — no surprises at checkout
-            </li>
-            <li className="flex items-center gap-2">
-              <Lock size={14} strokeWidth={1.5} className="shrink-0" />
-              Secure checkout, hosted by Shopify
-            </li>
-          </ul>
+          {/* Only claims the site already makes: freight is the announcement bar's promise. The
+              "Secure checkout, hosted by Shopify" line is gone (user, 2026-12-08), and the
+              delivery-area line before it -- PincodeCheck above answers that for the customer's own
+              pincode. One line now, so a <p> rather than a one-item list. */}
+          <p className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-xs text-subtle">
+            <Wallet size={14} strokeWidth={1.5} className="shrink-0" />
+            Freight quoted before you pay — no surprises at checkout
+          </p>
         </div>
       </div>
 

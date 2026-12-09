@@ -1,9 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { Check, MapPin, Truck } from "lucide-react";
+import { Check, MapPin } from "lucide-react";
 
-import { checkPincode } from "@/lib/delivery";
+import { STOCK_DELIVERY_DAYS, checkPincode } from "@/lib/delivery";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { WHATSAPP_NUMBER } from "@/data/footer";
 
@@ -12,10 +12,10 @@ import { WHATSAPP_NUMBER } from "@/data/footer";
  * Depot puts this on the PDP for the same reason: a buyer who cannot find out until checkout
  * assumes the answer is no and leaves.
  *
- * It answers SERVICEABILITY, not a date -- see the note in lib/delivery.js for why inventing
- * "delivery by Thursday" here would be a promise the shop never made. What it can say is true:
- * inside the MMR, freight quoted before you pay, and whether this variant ships from stock or is
- * made to order (that part is Shopify's own availability, not a guess).
+ * It answers SERVICEABILITY and the shop's confirmed stock window (STOCK_DELIVERY_DAYS), not a
+ * calendar date -- see the note in lib/delivery.js. What it says is true: inside the MMR, and for an
+ * in-stock variant the 2-3 day window; made to order gets no window (that split is Shopify's own
+ * availability, not a guess).
  *
  * Controlled from ProductPage so the buy box and the buy sheet show the same answer -- a customer
  * who checked a pincode in one should not have to type it again in the other.
@@ -63,20 +63,24 @@ export default function PincodeCheck({ pincode, onPincode, inStock }) {
 
       {/* Nothing is claimed until six digits are in -- a half-typed pincode gets silence, not a
           red error, because the customer is not wrong yet. */}
+      {/* ONE line, not two (user, 2026-12-08): where and when, read together. The freight
+          sentence is gone from here because the line under Add to cart already says it, and the
+          same promise twice in one buy box reads as padding. */}
       {result.status === "serviceable" && (
-        <div className="mt-2.5 space-y-1.5">
-          <p className="flex items-start gap-2 text-xs text-good">
-            <Check size={14} strokeWidth={2} className="mt-px shrink-0" />
+        <p className="mt-2.5 flex items-start gap-2 text-xs text-good">
+          <Check size={14} strokeWidth={2} className="mt-px shrink-0" aria-hidden="true" />
+          {inStock ? (
             <span>
-              We deliver to <span className="num">{result.pincode}</span>. Freight is quoted at
-              checkout before you pay.
+              Delivers to <span className="num">{result.pincode}</span> in{" "}
+              <span className="font-semibold">{STOCK_DELIVERY_DAYS}</span>
             </span>
-          </p>
-          <p className="flex items-start gap-2 text-xs text-subtle">
-            <Truck size={14} strokeWidth={1.5} className="mt-px shrink-0" />
-            {inStock ? "Held in stock — ready to ship." : "Made to order — we will confirm the lead time."}
-          </p>
-        </div>
+          ) : (
+            <span>
+              We deliver to <span className="num">{result.pincode}</span>
+              <span className="text-subtle"> · made to order, we’ll confirm the lead time</span>
+            </span>
+          )}
+        </p>
       )}
 
       {result.status === "outside" && (

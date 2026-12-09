@@ -5,7 +5,8 @@
  * 14 Aug", which it can do because it is wired to a courier's API. There is no such API here, and
  * a date invented on the client is a promise the shop then has to honour or argue about -- the same
  * reason src/data/faqs.js marks its lead-time answer PLACEHOLDER. So this answers the question the
- * store CAN answer honestly: are you inside the area we already say we deliver to?
+ * store CAN answer honestly: are you inside the area we already say we deliver to? The one timing
+ * claim it makes is the shop's own confirmed window for in-stock orders, STOCK_DELIVERY_DAYS below.
  *
  * The area is the MMR, which is what the announcement bar, the footer tagline and the PDP's own
  * delivery line all claim. Checked on the first three digits of the pincode, because that is what
@@ -21,6 +22,13 @@
  * lookup when freight stops being quoted by hand. The prefixes are deliberately COARSE -- a false
  * "yes" here costs a phone call, and the freight quote at checkout is the real gate.
  */
+/**
+ * How long an IN-STOCK order takes inside the MMR (confirmed by the shop, 2026-12-08). One value so
+ * the buy box, the pincode answer, the shipping panel and the FAQ can never quote different windows.
+ * Made-to-order variants never show it: their lead time is confirmed per order.
+ */
+export const STOCK_DELIVERY_DAYS = "2–3 days";
+
 export const SERVICEABLE_PREFIXES = ["400", "401", "410", "421"];
 
 /**

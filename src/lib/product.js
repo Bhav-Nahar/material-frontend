@@ -34,7 +34,7 @@ const PRODUCT_QUERY = `
       images(first: 50) { nodes { url altText width height } }
       # The product's TYPE collection (Leather Laminates, not the catch-all Laminates) names the
       # middle of the breadcrumb and feeds the "More from ..." shelf -- see typeCollection.
-      collections(first: 10) { nodes { title handle } }
+      collections(first: 10) { nodes { id title handle } }
       options { name optionValues { name } }
       variants(first: 25) {
         nodes {
@@ -220,6 +220,8 @@ export function mapProduct(p) {
     seo: p.seo ?? {},
     media,
     collection,
+    // Every collection's id, so a collection-scoped discount can be matched -- see lib/offers.js.
+    collectionIds: (p.collections?.nodes ?? []).map((c) => c.id).filter(Boolean),
     // Only options with a real choice; each renders as its own row. A single-value option (one
     // size) is shown as a fixed fact instead, read off variant.options -- see VariantOptions.
     options: (p.options ?? []).filter((o) => o.optionValues?.length > 1),
