@@ -54,6 +54,11 @@ export const metadata = {
   applicationName: 'Texture House',
   openGraph: { siteName: 'Texture House', type: 'website', locale: 'en_IN' },
   twitter: { card: 'summary_large_image' },
+  // Google Merchant Center's site verification (the HTML-tag method). Its GTM method cannot pass on
+  // this stack: Next always puts its own tags first in <head> and a hidden <div> first in <body>,
+  // and that check wants the GTM snippet at the top of one and its <noscript> at the top of the
+  // other. Not a secret -- Google reads it off the public page. Remove it and the shop unverifies.
+  verification: { google: 'gBs1is9hpcR1tcbfXP4JSpbt5NMpZy-PRRc-Z_pVfc4' },
 };
 
 /* Who the site belongs to, with its logo -- what Google reads for the logo beside search results. */
