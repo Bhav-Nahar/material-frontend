@@ -159,7 +159,6 @@ async function PhotoResults({ params }) {
   }
 
   const { products } = result;
-  const help = products.length > 0 && products.length < FEW_RESULTS ? "banner" : "inline";
 
   return (
     <CollectionPage
@@ -175,8 +174,7 @@ async function PhotoResults({ params }) {
       apiPath="/api/search"
       list="search:photo"
       intro={<PhotoIntro />}
-      banner={help === "banner" && <SearchHelp photo={photo} size="banner" />}
-      inlineHelp={help === "inline" && <SearchHelp photo={photo} size="inline" className="my-2" />}
+      banner={<SearchHelp photo={photo} size="banner" />}
     />
   );
 }

@@ -21,6 +21,9 @@ import {
   pushRemoveFromWishlist,
 } from "@/lib/gtm";
 import { formatPrice } from "@/utils/formatPrice";
+import WhatsappIcon from "@/components/common/WhatsappIcon";
+import { buildWhatsappLink } from "@/lib/whatsapp";
+import { WHATSAPP_NUMBER } from "@/data/footer";
 import SimilarSheet from "./SimilarSheet";
 
 import "swiper/css";
@@ -124,6 +127,14 @@ export default function ProductCard({ product, priority = false, list = "", inde
     if (!event.target.closest?.("a")) return;
     pushProductClick(gtmItem({ ...product, listName: list }, index));
   };
+
+  // Same wording as the PDP's sample row. Built from env + handle only, so server and client agree.
+  const sampleLink =
+    WHATSAPP_NUMBER &&
+    buildWhatsappLink(WHATSAPP_NUMBER, [
+      `Hi Texture House, I'd like a sample of ${product.title}`,
+      `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/products/${product.handle}`,
+    ]);
 
   const fill = (src, i) => (
     <Image
@@ -367,6 +378,21 @@ export default function ProductCard({ product, priority = false, list = "", inde
           </div>
         )}
       </div>
+
+      {/* BOOK A SAMPLE: opens WhatsApp with the product typed in. stopPropagation keeps the tap
+          from being logged as a product click by onCardClick. */}
+      {sampleLink && (
+        <a
+          href={sampleLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-sm border border-line text-xs font-medium text-ink transition-colors hover:bg-surface"
+        >
+          <WhatsappIcon className="size-4 text-[#25D366]" />
+          Book a sample
+        </a>
+      )}
     </div>
 
     {/* OUTSIDE the card's root: React bubbles clicks through portals, so inside it a tap on a
