@@ -10,6 +10,16 @@ import { PHOTO_THUMB_KEY } from "@/components/search/PhotoQuery";
 import { pushPhotoSearch } from "@/lib/gtm";
 import { isModelCached, searchByPhoto } from "@/lib/visualSearch";
 import { codeOf } from "@/lib/visualSearch.shared";
+import { buildWhatsappLink } from "@/lib/whatsapp";
+import { WHATSAPP_NUMBER } from "@/data/footer";
+import WhatsappIcon from "@/components/common/WhatsappIcon";
+
+// WhatsApp can't attach a photo from a link: the message is typed in, the customer adds the image.
+const HELP_LINK =
+  WHATSAPP_NUMBER &&
+  buildWhatsappLink(WHATSAPP_NUMBER, [
+    "Hi Texture House, I'd like to send you an image of a laminate. Can you help me find it?",
+  ]);
 
 /** Matches sent to the results page: two screens of the grid, the rest is noise. */
 const SHOWN = 24;
@@ -157,6 +167,23 @@ export default function VisualSearchDialog({ file, onClose }) {
             Matched on your device. Your photo is never uploaded.
           </DialogDescription>
         </div>
+
+        {HELP_LINK && (
+          <a
+            href={HELP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3 text-xs text-ink transition-colors hover:bg-paper"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-[#25D366]/10 text-[#25D366]">
+              <WhatsappIcon className="size-[18px]" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium">Send us your image and we&rsquo;ll find it</span>
+              <span className="block text-subtle">Message us on WhatsApp and share the photo there.</span>
+            </span>
+          </a>
+        )}
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           <p className="text-sm text-ink">Drag the square onto the surface only, not the wall around it.</p>
