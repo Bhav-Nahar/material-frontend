@@ -14,6 +14,7 @@ import { WHATSAPP_NUMBER } from "@/data/footer";
 import { prepareArticle } from "@/lib/article";
 import { getArticle, getArticles } from "@/lib/blog";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import WhatsappMessage from "@/components/common/WhatsappMessage";
 
 /**
  * One guide (redesigned 2026-12-06: "just a better ui/ux").
@@ -79,11 +80,9 @@ export default async function ArticlePage({ params }) {
 
   const { html, toc, minutes } = prepareArticle(article.contentHtml);
   const more = all.filter((a) => a.handle !== handle).slice(0, 3);
-  const whatsapp = WHATSAPP_NUMBER
-    ? buildWhatsappLink(WHATSAPP_NUMBER, [
-        `Hi Texture House, I was reading "${article.title}" and have a question.`,
-      ])
-    : null;
+  // One message for both WhatsApp buttons on this page: the article's own and the floating one.
+  const whatsappLines = [`Hi Texture House, I was reading "${article.title}" and have a question.`];
+  const whatsapp = WHATSAPP_NUMBER ? buildWhatsappLink(WHATSAPP_NUMBER, whatsappLines) : null;
 
   const ld = [
     {
@@ -130,6 +129,7 @@ export default async function ArticlePage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
       <ReadingProgress articleId="article-body" />
+      <WhatsappMessage lines={whatsappLines} />
 
       {/* ---------- header ---------- */}
       <header className="container-main pt-6 lg:pt-12">

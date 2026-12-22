@@ -608,6 +608,14 @@
    the preview bar sits in the flow and the fixed FABs landed on top of its slider, making the cool
    end of the track unreachable. From lg the bar is a centred floating card and they never meet. */
 @media (max-width: 1023.98px) {
+  /* Floating contact rides above a fixed bottom bar (PLP filter/sort, PDP buy bar) when one is up;
+     otherwise it sits near the edge. */
+  [data-floating-contact] {
+    transition: bottom 0.3s;
+  }
+  body[data-bottom-bar] [data-floating-contact] {
+    bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+  }
   body[data-lighting-preview] [data-floating-contact] {
     display: none;
   }

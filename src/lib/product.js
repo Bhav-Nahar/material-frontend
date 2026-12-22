@@ -392,3 +392,27 @@ function lines(text) {
     .map((l) => l.trim())
     .filter(Boolean);
 }
+
+/**
+ * The `?variant=` link, both ways.
+ *
+ * Every variant is listed in Google Merchant Center as a product of its own (the backend's
+ * lib/googleFeed.js), each linking here with ?variant=<numeric id>. Google opens that link and
+ * disapproves the item if the price on the page is not THAT variant's price -- and on this store
+ * variants of one product are priced differently (Gloss vs Matte, 8x4 vs 10x4). So the page must
+ * open on the variant the link names, and the link must name the variant on screen.
+ */
+const variantNumber = (gid) => String(gid || "").match(/\d+$/)?.[0] ?? "";
+
+/** The variant `?variant=` names, or null when absent or not one of this product's. */
+export function variantFromSearch(product, search) {
+  const wanted = new URLSearchParams(search || "").get("variant");
+  if (!wanted) return null;
+  return product.variants.find((v) => variantNumber(v.id) === wanted.trim()) ?? null;
+}
+
+/** The product page's path for one variant. A one-variant product keeps its plain URL. */
+export function variantPath(product, variant) {
+  const base = `/products/${product.handle}`;
+  return product.variants.length > 1 && variant ? `${base}?variant=${variantNumber(variant.id)}` : base;
+}
