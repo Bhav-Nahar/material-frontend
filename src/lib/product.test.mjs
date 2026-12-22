@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { boxesForArea, areaForBoxes, toCardProduct } from "./product.js";
+import { boxesForArea, areaForBoxes, toCardProduct, variantFromSearch, variantPath } from "./product.js";
 
 /**
  * The one piece of arithmetic on the PDP that can be wrong without looking wrong: a calculator
@@ -281,4 +281,37 @@ test("variantPhoto: the colour's first photo, then the variant image, then the p
   assert.equal(variantPhoto(product, { gallery: [], image: "v.jpg" }), "v.jpg");
   assert.equal(variantPhoto(product, { gallery: [] }), "p.jpg");
   assert.equal(variantPhoto({ media: [] }, {}), null);
+});
+
+/**
+ * ?variant= -- what Google Merchant Center links to. Each variant is its own product there, and
+ * Google disapproves it if the page opens on a different variant (a different price).
+ */
+const twoVariants = {
+  handle: "oak",
+  variants: [
+    { id: "gid://shopify/ProductVariant/51421419143254", title: "Matte" },
+    { id: "gid://shopify/ProductVariant/51421419176022", title: "Gloss" },
+  ],
+};
+
+test("?variant= picks that variant, and only one of this product's", () => {
+  assert.equal(variantFromSearch(twoVariants, "?variant=51421419176022")?.title, "Gloss");
+  assert.equal(variantFromSearch(twoVariants, "variant=51421419143254&utm_source=google")?.title, "Matte");
+  assert.equal(variantFromSearch(twoVariants, "?variant=999"), null);
+  assert.equal(variantFromSearch(twoVariants, "?variant="), null);
+  assert.equal(variantFromSearch(twoVariants, ""), null);
+});
+
+test("variantPath names the variant only when there is a choice", () => {
+  assert.equal(variantPath(twoVariants, twoVariants.variants[1]), "/products/oak?variant=51421419176022");
+  const one = { handle: "plain", variants: [twoVariants.variants[0]] };
+  assert.equal(variantPath(one, one.variants[0]), "/products/plain");
+});
+
+test("the path variantPath writes is the one variantFromSearch reads", () => {
+  for (const v of twoVariants.variants) {
+    const search = variantPath(twoVariants, v).split("?")[1];
+    assert.equal(variantFromSearch(twoVariants, search), v);
+  }
 });
