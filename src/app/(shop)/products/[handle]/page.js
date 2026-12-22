@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { getProduct, getRelated, wholeRows } from "@/lib/product";
+import { getProduct, getRelated, variantPath, wholeRows } from "@/lib/product";
 import { getReviews } from "@/lib/reviews";
 import { getOffers, offersForProduct } from "@/lib/offers";
 import ProductCard from "@/components/product/ProductCard";
@@ -259,7 +259,9 @@ function productSchema(product, reviews) {
       availability: v.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/BackOrder",
-      url: `${site}/products/${product.handle}`,
+      // Each offer's own ?variant= link: Google Merchant Center lists every variant as a separate
+      // product and matches its feed link to the offer with the same url.
+      url: `${site}${variantPath(product, v)}`,
     })),
   };
 }

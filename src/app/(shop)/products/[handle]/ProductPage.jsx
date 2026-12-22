@@ -31,7 +31,14 @@ import {
   pushProductView,
   pushRemoveFromWishlist,
 } from "@/lib/gtm";
-import { areaForBoxes, boxesForArea, optionText, variantPhoto } from "@/lib/product";
+import {
+  areaForBoxes,
+  boxesForArea,
+  optionText,
+  variantFromSearch,
+  variantPath,
+  variantPhoto,
+} from "@/lib/product";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import WhatsappMessage from "@/components/common/WhatsappMessage";
 import { WHATSAPP_NUMBER } from "@/data/footer";
@@ -96,9 +103,25 @@ export default function ProductPage({ product, reviews, offers }) {
   const viewedRef = useRef(null);
   useEffect(() => {
     if (!variant || viewedRef.current === product.handle) return;
+    // A ?variant= link opens on the default variant for one render, then switches (below). Wait
+    // for the switch: the view belongs to the variant the link named, which is the one the
+    // customer sees -- counting the default would report a product they never looked at.
+    const linked = variantFromSearch(product, window.location.search);
+    if (linked && linked.id !== variant.id) return;
     viewedRef.current = product.handle;
     pushProductView(gtmProductItem(product, variant));
   }, [product, variant]);
+
+  /**
+   * Open on the variant the link names (?variant=<id>). Google Merchant Center lists every variant
+   * as its own product and links to it this way; if the page showed another variant's price, Google
+   * would disapprove the item. Read in the browser rather than through the server's searchParams,
+   * which would make every product page render per request instead of from the ISR cache.
+   */
+  useEffect(() => {
+    const linked = variantFromSearch(product, window.location.search);
+    if (linked) setVariant(linked);
+  }, [product]);
 
   const guestItems = useSelector((state) => state.wishlist.guestItems);
   // The wishlist is localStorage-backed, so reading it during the first render would make the
@@ -225,6 +248,14 @@ export default function ProductPage({ product, reviews, offers }) {
   // typed rather than carried across -- 200 sq ft is 15 boxes of one size and 16 of the other.
   const chooseVariant = (next) => {
     setVariant(next);
+    // Keep the address bar on the variant shown, so a copied or shared link opens on it. replace,
+    // not push: switching finish is not a page the Back button should step through.
+    const url = new URL(window.location.href);
+    const [path, query = ""] = variantPath(product, next).split("?");
+    url.pathname = path;
+    url.searchParams.delete("variant");
+    for (const [k, v] of new URLSearchParams(query)) url.searchParams.set(k, v);
+    window.history.replaceState(null, "", url);
     setStatus(null);
     const parsed = Number(area);
     if (parsed > 0 && next.coverage > 0) {
