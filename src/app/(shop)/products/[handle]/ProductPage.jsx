@@ -135,6 +135,15 @@ export default function ProductPage({ product, reviews, offers }) {
 
   const ctaRef = useRef(null);
   const [barShown, setBarShown] = useState(false);
+  // Tells the floating WhatsApp/call stack (globals.css) a fixed bottom bar is up, so on a phone
+  // it rides above the bar; with the bar parked it sits near the edge like on any other page.
+  useEffect(() => {
+    if (!barShown) return;
+    document.body.dataset.bottomBar = "";
+    return () => {
+      delete document.body.dataset.bottomBar;
+    };
+  }, [barShown]);
   useEffect(() => {
     let raf = 0;
     const check = () => {

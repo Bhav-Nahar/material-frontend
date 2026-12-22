@@ -75,6 +75,14 @@ export default function CollectionPage({
   banner = null,
   inlineHelp = null,
 }) {
+  // The mobile Filter/Sort bar is pinned to the bottom; the floating contact stack rides above it.
+  useEffect(() => {
+    document.body.dataset.bottomBar = "";
+    return () => {
+      delete document.body.dataset.bottomBar;
+    };
+  }, []);
+
   const DEFAULT_SORT = sorts[0].value;
   const router = useRouter();
   const pathname = usePathname();

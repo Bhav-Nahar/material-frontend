@@ -14,8 +14,9 @@ import WhatsappIcon from "./WhatsappIcon";
  * The WhatsApp bubble shows on the product page too (user, 2026-12-12), after being dropped there
  * on 2026-08-22 as a duplicate of the sticky bar's product-specific WhatsApp icon.
  *
- * The mobile offset clears the fixed bottom bars the PDP and PLP put on small screens (both are
- * roughly 4rem tall); from lg those bars are gone or move to the top, so it drops back down.
+ * On a phone it sits near the bottom edge, and rises 5.5rem while a fixed bottom bar is up (PLP
+ * filter/sort, PDP buy bar -- both roughly 4rem tall): they set body[data-bottom-bar], see
+ * globals.css. From lg those bars are gone or move to the top.
  *
  * ponytail: one static WhatsApp message. Per-page context ("about this product: X") means a client
  * component reading the pathname -- add it when someone actually wants to know which page an
@@ -27,7 +28,7 @@ export default function FloatingContact() {
       /* Hook for the PDP's lighting preview, which hides these on phones while its bar is open --
          the bar sits in the flow and these would otherwise land on top of its slider. */
       data-floating-contact
-      className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 flex flex-col gap-3 lg:right-6 lg:bottom-6"
+      className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-40 flex flex-col gap-3 lg:right-6 lg:bottom-6"
     >
       {/* TOP OF THE STACK, and only while the page is being scrolled up -- see BackToTop. It sits
           above the contact buttons because it is the transient one: the two below it are always
