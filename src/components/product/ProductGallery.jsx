@@ -193,7 +193,7 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
               onClick={() => show(i)}
               aria-label={`Enlarge image ${i + 1} of ${images.length}`}
               // No border or radius of its own -- the mosaic carries both now.
-              className="group relative isolate block aspect-swatch w-full cursor-zoom-in overflow-hidden bg-paper"
+              className="group media-bed relative isolate block aspect-swatch w-full cursor-zoom-in overflow-hidden"
             >
               <Image
                 src={img.url}
@@ -270,7 +270,7 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
                   type="button"
                   onClick={() => show(i)}
                   aria-label={`Enlarge image ${i + 1} of ${images.length}`}
-                  className="relative isolate block h-full w-full bg-paper"
+                  className="media-bed relative isolate block h-full w-full"
                 >
                   <Image
                     src={img.url}
@@ -324,7 +324,7 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
                   onClick={() => goto(i)}
                   aria-label={`View image ${i + 1}`}
                   aria-current={i === index}
-                  className={`relative block aspect-swatch w-14 shrink-0 overflow-hidden rounded-sm border ${
+                  className={`media-bed relative block aspect-swatch w-14 shrink-0 overflow-hidden rounded-sm border ${
                     i === index ? "border-ink" : "border-line"
                   }`}
                 >

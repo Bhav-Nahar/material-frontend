@@ -80,7 +80,7 @@ function FixedRow({ name, value, product, variant }) {
       </p>
       <div className="mt-2.5 inline-flex min-w-[calc(50%-0.3125rem)] items-center gap-2.5 rounded-sm border border-ink bg-surface px-3 py-2 ring-1 ring-ink">
         {photo && (
-          <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-sm">
+          <span className="media-bed relative h-8 w-8 shrink-0 overflow-hidden rounded-sm">
             <Image src={photo} alt="" fill sizes="32px" className="object-cover" />
           </span>
         )}
@@ -161,7 +161,7 @@ function Swatch({ name, target, on, soldOut, photo, onChoose }) {
       className="group flex min-w-0 cursor-pointer flex-col items-center gap-1.5 text-center disabled:cursor-not-allowed"
     >
       <span
-        className={`relative block aspect-square w-full overflow-hidden rounded-sm bg-paper ring-offset-2 ring-offset-background transition-shadow ${
+        className={`media-bed relative block aspect-square w-full overflow-hidden rounded-sm ring-offset-2 ring-offset-background transition-shadow ${
           on
             ? "ring-2 ring-ink"
             : "ring-1 ring-line group-hover:ring-line-strong group-focus-visible:ring-2 group-focus-visible:ring-ink"

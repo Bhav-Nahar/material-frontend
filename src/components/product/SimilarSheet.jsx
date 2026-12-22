@@ -85,7 +85,7 @@ export default function SimilarSheet({ productId, title, open, onOpenChange }) {
                     onClick={() => onOpenChange(false)}
                     className="group block"
                   >
-                    <div className="relative aspect-swatch w-full overflow-hidden rounded-sm border border-line bg-paper">
+                    <div className="media-bed relative aspect-swatch w-full overflow-hidden rounded-sm border border-line">
                       {p.images?.[0] && (
                         <Image
                           src={p.images[0]}

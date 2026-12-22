@@ -87,7 +87,7 @@ export default function BuySheet({
           {/* The product, so a sheet that covers the page still says what it is about. */}
           <div className="flex gap-3.5 border-b border-line pb-5">
             {variantPhoto(product, variant) && (
-              <div className="relative aspect-swatch w-16 shrink-0 overflow-hidden rounded-sm border border-line bg-paper">
+              <div className="media-bed relative aspect-swatch w-16 shrink-0 overflow-hidden rounded-sm border border-line">
                 <Image
                   key={variantPhoto(product, variant)}
                   src={variantPhoto(product, variant)}
