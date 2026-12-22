@@ -33,6 +33,7 @@ import {
 } from "@/lib/gtm";
 import { areaForBoxes, boxesForArea, optionText, variantPhoto } from "@/lib/product";
 import { buildWhatsappLink } from "@/lib/whatsapp";
+import WhatsappMessage from "@/components/common/WhatsappMessage";
 import { WHATSAPP_NUMBER } from "@/data/footer";
 import { STOCK_DELIVERY_DAYS } from "@/lib/delivery";
 import { formatPrice } from "@/utils/formatPrice";
@@ -340,13 +341,14 @@ export default function ProductPage({ product, reviews, offers }) {
   // The buy bar's WhatsApp button: a QUESTION, not a sample request. Someone hesitating at the
   // pinned bar has usually not decided what they want yet, so the message opens with the product
   // and lets them ask -- the sample row above is the one that asks for a sample.
-  const askLink =
-    WHATSAPP_NUMBER &&
-    buildWhatsappLink(WHATSAPP_NUMBER, [
-      `Hi Texture House, I have a question about ${product.title}`,
-      optionText(product, variant),
-      `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/products/${product.handle}`,
-    ]);
+  // Also the floating WhatsApp button's message on this page (<WhatsappMessage> below), so both
+  // open with the product and the variant on screen.
+  const askLines = [
+    `Hi Texture House, I have a question about ${product.title}`,
+    optionText(product, variant),
+    `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/products/${product.handle}`,
+  ];
+  const askLink = WHATSAPP_NUMBER && buildWhatsappLink(WHATSAPP_NUMBER, askLines);
 
   /* ---------------------------------------------------------------- rendering */
 
@@ -357,6 +359,7 @@ export default function ProductPage({ product, reviews, offers }) {
     // detail panels from meeting the promises strip on a phone. The clearance now lives at the end of
     // page.js, where the end of the page actually is.
     <div>
+      <WhatsappMessage lines={askLines} />
       {/* grid-cols-1 is NOT cosmetic: with no explicit track below lg, the implicit `auto` column
           sizes itself to the gallery Swiper's max-content -- a circular measurement that resolves
           to a ~16-million-pixel track and a blank gallery. Tailwind's cols-1 is minmax(0, 1fr),

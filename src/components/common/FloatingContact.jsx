@@ -1,8 +1,8 @@
 import { Phone } from "lucide-react";
 
-import { FOOTER_CONTACT, WHATSAPP_NUMBER } from "@/data/footer";
+import { FOOTER_CONTACT } from "@/data/footer";
 import BackToTop from "./BackToTop";
-import WhatsappIcon from "./WhatsappIcon";
+import FloatingWhatsapp from "./FloatingWhatsapp";
 
 /**
  * WhatsApp and call, parked bottom-right on every shop page.
@@ -18,9 +18,8 @@ import WhatsappIcon from "./WhatsappIcon";
  * filter/sort, PDP buy bar -- both roughly 4rem tall): they set body[data-bottom-bar], see
  * globals.css. From lg those bars are gone or move to the top.
  *
- * ponytail: one static WhatsApp message. Per-page context ("about this product: X") means a client
- * component reading the pathname -- add it when someone actually wants to know which page an
- * enquiry came from.
+ * The WhatsApp message depends on the page (user, 2026-12-22): the product on a PDP, the collection
+ * on a PLP, a default by URL elsewhere -- see FloatingWhatsapp and lib/whatsappPage.js.
  */
 export default function FloatingContact() {
   return (
@@ -35,17 +34,7 @@ export default function FloatingContact() {
           there, and a control that comes and goes must not push the ones that do not. */}
       <BackToTop />
 
-      <a
-        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-          "Hi, I want to know more about Texture House.",
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with us on WhatsApp"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      >
-        <WhatsappIcon className="h-6 w-6" />
-      </a>
+      <FloatingWhatsapp />
       <a
         href={`tel:${FOOTER_CONTACT.phone.replace(/\s/g, "")}`}
         aria-label={`Call us on ${FOOTER_CONTACT.phone}`}

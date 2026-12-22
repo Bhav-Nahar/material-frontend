@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { getPage, getPageHandles } from "@/lib/pages";
+import WhatsappMessage from "@/components/common/WhatsappMessage";
 
 /**
  * Policy and information pages. The words come from Shopify; the typography is ours.
@@ -42,6 +43,7 @@ export default async function PolicyPage({ params }) {
 
   return (
     <main className="container-main mt-6 pb-20 lg:mt-10 lg:pb-28">
+      <WhatsappMessage lines={[`Hi Texture House, I have a question about your ${page.title}.`]} />
       <article className="mx-auto max-w-[68ch]">
         <header className="border-b border-line pb-5">
           <h1 className="font-display text-2xl tracking-[-0.02em] text-ink lg:text-3xl">

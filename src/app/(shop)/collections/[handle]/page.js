@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCollection, toSearch } from "@/lib/collection";
+import WhatsappMessage from "@/components/common/WhatsappMessage";
 import CollectionPage from "./CollectionPage";
 
 /**
@@ -45,7 +46,15 @@ export default async function Page({ params, searchParams }) {
   if (!collection) notFound();
 
   return (
-    <CollectionPage
+    <>
+      {/* The floating WhatsApp button's message on this page. */}
+      <WhatsappMessage
+        lines={[
+          `Hi Texture House, I'm looking at your ${collection.title} and would like some help choosing.`,
+          `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/collections/${handle}`,
+        ]}
+      />
+      <CollectionPage
       handle={handle}
       title={collection.title}
       sort={collection.sort}
@@ -54,6 +63,7 @@ export default async function Page({ params, searchParams }) {
       pageInfo={collection.pageInfo}
       totalCount={collection.totalCount}
       priorityCards={PRIORITY_CARDS}
-    />
+      />
+    </>
   );
 }
