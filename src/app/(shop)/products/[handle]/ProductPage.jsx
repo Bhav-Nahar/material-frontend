@@ -770,7 +770,7 @@ export default function ProductPage({ product, reviews, offers }) {
             full-width Add, and anything else in that row squeezes the primary action. */}
         <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
           {variantPhoto(product, variant) && (
-            <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-line bg-paper">
+            <span className="media-bed relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-line">
               <Image
                 key={variantPhoto(product, variant)}
                 src={variantPhoto(product, variant)}

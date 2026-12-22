@@ -80,7 +80,7 @@ export default function RecentlyViewedStrip({ exclude = null, className = "" }) 
         {products.map((p) => (
           <li key={p.handle} className="w-[38%] shrink-0 snap-start sm:w-[24%] lg:w-[17%] xl:w-[14%]">
             <Link href={`/products/${p.handle}`} className="group block">
-              <div className="relative aspect-swatch overflow-hidden rounded-sm border border-line bg-surface">
+              <div className="media-bed relative aspect-swatch overflow-hidden rounded-sm border border-line">
                 {p.images?.[0] && (
                   <Image
                     src={p.images[0]}
