@@ -40,7 +40,7 @@ function TileText({ project, large = false }) {
   );
 }
 
-function Tile({ project, onOpen, className = "", sizes, large, priority = false }) {
+function Tile({ project, onOpen, className = "", sizes, large }) {
   const cover = project.photos[0];
   return (
     <button
@@ -54,7 +54,6 @@ function Tile({ project, onOpen, className = "", sizes, large, priority = false 
         alt={cover.alt}
         fill
         sizes={sizes}
-        priority={priority}
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
       />
       <TileText project={project} large={large} />
@@ -281,7 +280,7 @@ export default function ProjectGallery({ projects, variant = "home" }) {
       <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden">
         {tiles.map((p, i) => (
           <li key={p.handle} className="w-[72%] shrink-0 snap-start sm:w-[42%]">
-            <Tile project={p} onOpen={() => setOpen(p)} className="aspect-[3/4]" sizes="(min-width: 640px) 42vw, 72vw" priority={i === 0} />
+            <Tile project={p} onOpen={() => setOpen(p)} className="aspect-[3/4]" sizes="(min-width: 640px) 42vw, 72vw" />
           </li>
         ))}
       </ul>

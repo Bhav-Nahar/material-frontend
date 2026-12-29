@@ -8,14 +8,18 @@ import { getProjects } from "@/lib/projects";
  * reading a guide -- so it sits above Guides. Projects are added in material-admin (Website → Our
  * work) and only those ticked "Show on homepage" appear here, at most six.
  *
+ * Also on the product page, between the related products and the shopper's own trail (user,
+ * 2026-12-29). `className` carries that page's top margin: on the section itself, so that no
+ * projects means no gap either.
+ *
  * Renders NOTHING until a project is published, like every other Shopify-fed block on this page.
  */
-export default async function OurWork() {
+export default async function OurWork({ className = "" }) {
   const projects = await getProjects({ featured: true });
   if (projects.length === 0) return null;
 
   return (
-    <section aria-labelledby="home-our-work" className="container-main">
+    <section aria-labelledby="home-our-work" className={`container-main ${className}`}>
       <div className="mb-6 flex items-end justify-between gap-6 lg:mb-8">
         <div>
           <p className="text-[11px] uppercase tracking-[0.16em] text-meta">Our work</p>
