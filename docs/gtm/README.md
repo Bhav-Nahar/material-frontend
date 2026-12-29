@@ -72,20 +72,23 @@ No event depends on a GTM click trigger. The site's code pushes each one at the 
 
 **`promoClick`**: `{ promo_id, promo_name, creative_name, location_id }`: the product id or `"N/A"`, the page's name, what was clicked, and the page's path.
 
-**WhatsApp and call clicks** are `promoClick`s caught by one listener (`components/common/ContactClicks.jsx`), so a new link is counted by itself. Name it with `data-promo` on the link; unnamed ones report `otherWhatsapp` or `otherCall`. `promo_id` is the product on a product page or a product card.
+**WhatsApp clicks** are `promoClick`s that all have `creative_name: "whatsappClick"`, so one GTM trigger covers every button (event `promoClick`, creative name equals `whatsappClick`). `promo_name` says where the button was, `location_id` the page, `promo_id` the product on a product page or card:
 
-| Where | `creative_name` |
+| Where | `promo_name` |
 |---|---|
-| Floating button | `floatingWhatsapp` |
-| Phone menu | `mobileMenuWhatsapp` |
-| Homepage | `helpMeChooseWhatsapp` (form sent), `tradeDeskWhatsapp`, `faqWhatsapp` (also product pages) |
-| Product card | `productCardSampleWhatsapp` |
-| Product page | `productGalleryWhatsapp` / `productGallerySampleWhatsapp`, `productSampleWhatsapp`, `productStickyBarWhatsapp`, `productOrderWhatsapp`, `pincodeFreightWhatsapp` |
-| Search | `searchHelpWhatsapp`, `photoSearchWhatsapp` (dialog), `photoSearchResultsWhatsapp` |
-| Cart and checkout | `emptyCartWhatsapp`, `cartWhatsapp`, `checkoutAddressWhatsapp`, `checkoutPaymentWhatsapp` |
-| Guides | `guideSidebarWhatsapp`, `guideEndWhatsapp` |
-| About, careers | `aboutWhatsapp`, `aboutEndWhatsapp`, `careersWhatsapp` |
-| Phone numbers | `floatingCall`, `footerCall`, `tradeDeskCall`, `productHelpCall`, `searchHelpCall`, `photoSearchResultsCall`, `cartCall`, `checkoutAddressCall`, `checkoutPaymentCall`, `aboutCall` |
+| Everywhere | `Floating button`, `Mobile menu` |
+| Homepage | `Help me choose form` (form sent), `Trade desk`, `FAQ` (also product pages) |
+| Product card | `Product card sample` |
+| Product page | `Product photos` / `Product photos sample`, `Product page sample`, `Product page sticky bar`, `Product page help`, `Product page pincode` |
+| Search | `Search help`, `Photo search` (dialog), `Photo search results` |
+| Cart and checkout | `Empty cart`, `Cart`, `Checkout address`, `Checkout payment` |
+| Guides | `Guide sidebar`, `Guide end` |
+| About, careers | `About page`, `About page end`, `Careers page` |
+| A link nobody named | `Other` |
+
+**Phone number clicks** work the same way with `creative_name: "callClick"`. `promo_name` is `Floating button`, `Footer`, `Trade desk`, `Product page help`, `Search help`, `Photo search results`, `Cart`, `Checkout address`, `Checkout payment`, `About page` or `Other`.
+
+Both are caught by one listener (`components/common/ContactClicks.jsx`), so a new link is counted by itself. Name it with `data-promo` on the link.
 
 **Product browsing clicks** are `promoClick`s with the product's id as `promo_id`:
 

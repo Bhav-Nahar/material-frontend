@@ -115,7 +115,7 @@ export default function PincodeCheck({ inStock, productId }) {
           We don’t deliver to <span className="num">{result.pincode}</span> yet.{" "}
           {WHATSAPP_NUMBER ? (
             <a
-              data-promo="pincodeFreightWhatsapp"
+              data-promo="Product page pincode"
               href={buildWhatsappLink(WHATSAPP_NUMBER, [
                 `Hi Texture House, do you deliver to ${result.pincode}?`,
               ])}

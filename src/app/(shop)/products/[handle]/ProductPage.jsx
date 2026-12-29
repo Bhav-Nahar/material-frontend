@@ -645,7 +645,7 @@ export default function ProductPage({ product, reviews, offers }) {
               person, and a bubble that could equally mean "reviews" or "notes" does not say that. */}
           {product.samplePrice && sampleLink && (
             <a
-              data-promo="productSampleWhatsapp"
+              data-promo="Product page sample"
               href={sampleLink}
               target="_blank"
               rel="noopener noreferrer"
@@ -848,7 +848,7 @@ export default function ProductPage({ product, reviews, offers }) {
         <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
         {askLink && (
           <a
-            data-promo="productStickyBarWhatsapp"
+            data-promo="Product page sticky bar"
             href={askLink}
             target="_blank"
             rel="noopener noreferrer"

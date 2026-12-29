@@ -6,8 +6,8 @@ import { buildWhatsappLink } from "@/lib/whatsapp";
 import { formatPrice } from "@/utils/formatPrice";
 
 const STEP = { cart: "", address: " -- I'm on the address step", payment: " -- I'm on the payment step" };
-// Names the two buttons in reports: "cartWhatsapp", "checkoutAddressCall".
-const STEP_NAME = { cart: "cart", address: "checkoutAddress", payment: "checkoutPayment" };
+// Where the two buttons are, for reports.
+const STEP_PLACE = { cart: "Cart", address: "Checkout address", payment: "Checkout payment" };
 
 /**
  * "Contact us for assistance" -- Lucira's block, under the order summary on every checkout step
@@ -39,7 +39,7 @@ export default function CheckoutHelp({ items = [], total = 0, step = "cart" }) {
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-2.5">
         <a
-          data-promo={`${STEP_NAME[step]}Call`}
+          data-promo={STEP_PLACE[step]}
           href={`tel:+${WHATSAPP_NUMBER}`}
           aria-label={`Call ${FOOTER_CONTACT.phone}`}
           className="flex items-center gap-2 rounded-full bg-paper py-1 pl-1 pr-4 text-xs text-ink transition-colors hover:bg-line"
@@ -50,7 +50,7 @@ export default function CheckoutHelp({ items = [], total = 0, step = "cart" }) {
           Call
         </a>
         <a
-          data-promo={`${STEP_NAME[step]}Whatsapp`}
+          data-promo={STEP_PLACE[step]}
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"

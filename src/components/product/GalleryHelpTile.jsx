@@ -26,7 +26,7 @@ export default function GalleryHelpTile({ href, title, samplePrice }) {
 
   return (
     <a
-      data-promo={sample ? "productGallerySampleWhatsapp" : "productGalleryWhatsapp"}
+      data-promo={sample ? "Product photos sample" : "Product photos"}
       href={href}
       target="_blank"
       rel="noopener noreferrer"

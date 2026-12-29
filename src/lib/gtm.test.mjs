@@ -22,7 +22,9 @@ import {
   pushProductImpression,
   pushViewCart,
   promoClickName,
+  pushCallClick,
   pushPromoClick,
+  pushWhatsappClick,
   pushLogin,
   pushSignup,
   ga4Ecommerce,
@@ -277,6 +279,20 @@ test("promoClick names the click and fills in the page, as Lucira pushes it", ()
 
   const pincode = clickOn("Carrara | Texture House", "/products/carrara", "headerPincode", { promoName: "400001" });
   assert.equal(pincode.promoClick.promo_name, "400001");
+});
+
+test("WhatsApp and call clicks have one creative_name each, and promo_name says where it was", () => {
+  globalThis.document = { title: "Carrara | Texture House" };
+  try {
+    for (const [push, name] of [[pushWhatsappClick, "whatsappClick"], [pushCallClick, "callClick"]]) {
+      const [{ promoClick }] = withDataLayer(() => push("Floating button", { productId: "gid://shopify/Product/771" }));
+      assert.equal(promoClick.creative_name, name);
+      assert.equal(promoClick.promo_name, "Floating button");
+      assert.equal(promoClick.promo_id, "771");
+    }
+  } finally {
+    delete globalThis.document;
+  }
 });
 
 test("checkout steps: eventModel cleared, then { event, eventModel } as Lucira pushes it", () => {
