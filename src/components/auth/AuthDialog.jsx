@@ -5,6 +5,13 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import AuthForm from "./AuthForm";
 
+// Focus the panel, not its first control: this dialog often opens by itself, and a focus ring already
+// drawn round one of its buttons looks like a fault. AuthForm focuses its own first field on desktop.
+const focusPanel = (e) => {
+  e.preventDefault();
+  e.currentTarget.focus();
+};
+
 /**
  * Centred dialog on desktop, bottom sheet on a phone -- the same split BuySheet, HelpMeChoose and
  * CategorySheet already use here, so auth does not arrive as a third kind of overlay.
@@ -27,7 +34,7 @@ export default function AuthDialog({ open, onOpenChange, redirectPath, mode = "l
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="max-h-[95dvh] overflow-y-auto bg-surface p-0">
+        <SheetContent side="bottom" onOpenAutoFocus={focusPanel} className="max-h-[95dvh] overflow-y-auto bg-surface p-0 outline-none">
           <SheetTitle className="sr-only">Sign in to Texture House</SheetTitle>
           <AuthForm onClose={close} onSuccess={close} redirectPath={redirectPath} mode={mode} />
         </SheetContent>
@@ -37,10 +44,10 @@ export default function AuthDialog({ open, onOpenChange, redirectPath, mode = "l
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`w-full ${width} gap-0 overflow-hidden border-line bg-surface p-0`}>
+      <DialogContent onOpenAutoFocus={focusPanel} className={`w-full ${width} gap-0 overflow-hidden border-line bg-surface p-0`}>
         <DialogTitle className="sr-only">Sign in to Texture House</DialogTitle>
         <DialogDescription className="sr-only">
-          Sign in or create an account with your mobile number.
+          Sign in or create an account with a code sent to your email.
         </DialogDescription>
         <AuthForm onClose={close} onSuccess={close} redirectPath={redirectPath} mode={mode} />
       </DialogContent>

@@ -6,9 +6,14 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { openAuthModal } from "@/redux/features/user/userSlice";
 import { useRehydrated } from "@/hooks/useRehydrated";
+import { hasPrompted, markPrompted } from "@/lib/authPrompt";
 
 const SHOW_AFTER_MS = 15000;
-const SEEN_KEY = "material_auth_popup_seen";
+const RETRY_MS = 5000;
+
+const isBusy = () =>
+  Boolean(document.querySelector('[role="dialog"]')) ||
+  Boolean(document.activeElement?.matches("input, textarea, select, [contenteditable=true]"));
 
 // Places the popup must not interrupt. /login and /checkout already ask for the same thing, and
 // interrupting someone reading the terms with a discount wheel is the worst possible moment.
@@ -31,9 +36,11 @@ const EXCLUDED = [/^\/login$/, /^\/checkout(\/|$)/, /^\/pages\/(terms|privacy)/]
  * returning customers with a signup offer. The jewelry build's version has this bug and is only
  * saved by PersistGate blocking its whole tree.
  *
- * ONCE PER SESSION, and never again once dismissed -- sessionStorage, so it does not follow someone
- * across days. An offer that reappears on every page load is not a conversion tool, it is a reason
- * to leave.
+ * ONCE, THEN A QUIET PERIOD shared with every other sign-in prompt -- see lib/authPrompt.js.
+ *
+ * NEVER OVER SOMETHING ELSE. It used to open on top of the quantity panel, between a customer and
+ * "Add to cart", and take their tap. If a dialog or sheet is open, or a field is being typed in when
+ * the time comes, it waits and asks again shortly after.
  */
 export default function AutoAuthPopup() {
   const dispatch = useDispatch();
@@ -42,26 +49,34 @@ export default function AutoAuthPopup() {
   const isAuthenticated = useSelector((state) => state.user.isAuthenticated);
   const isAuthModalOpen = useSelector((state) => state.user.isAuthModalOpen);
 
-  // Signing in at any point retires the popup for the rest of the session.
+  // Signing in starts the quiet period too, so logging out is not answered with a signup offer.
   useEffect(() => {
-    if (isAuthenticated) sessionStorage.setItem(SEEN_KEY, "true");
+    if (isAuthenticated) markPrompted();
   }, [isAuthenticated]);
 
   useEffect(() => {
     if (!rehydrated || isAuthenticated || isAuthModalOpen) return;
-    if (sessionStorage.getItem(SEEN_KEY) === "true") return;
+    if (hasPrompted()) return;
     if (EXCLUDED.some((pattern) => pattern.test(pathname || ""))) return;
 
-    const timer = setTimeout(() => {
+    let timer;
+    const show = () => {
+      // Another tab may have asked while this one was waiting.
+      if (hasPrompted()) return;
+      if (isBusy() || document.hidden) {
+        timer = setTimeout(show, RETRY_MS);
+        return;
+      }
       // Re-checked on fire: fifteen seconds is long enough for the customer to have signed in from
       // the header, or opened the dialog themselves, since the timer was set.
       dispatch((_, getState) => {
         const { user } = getState();
         if (user.isAuthenticated || user.isAuthModalOpen) return;
-        sessionStorage.setItem(SEEN_KEY, "true");
+        markPrompted();
         dispatch(openAuthModal({ redirectPath: null, mode: "signup", source: "auto-popup-15s" }));
       });
-    }, SHOW_AFTER_MS);
+    };
+    timer = setTimeout(show, SHOW_AFTER_MS);
 
     return () => clearTimeout(timer);
   }, [pathname, rehydrated, isAuthenticated, isAuthModalOpen, dispatch]);

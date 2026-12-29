@@ -426,7 +426,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
           <p className="text-sm text-subtle">Use the code below at checkout on your first order.</p>
         </header>
 
-        <ScratchCard prize={prize} startRevealed className="max-w-[260px]" />
+        <ScratchCard prize={prize} startRevealed />
 
         {scratched && prize && (
           <button
@@ -466,43 +466,26 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
     return (
       <div className="grid md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <OfferPanel />
-        <div className="flex flex-col items-center gap-5 px-5 pb-6 pt-7 text-center md:px-8 md:py-9">
-          <header className="flex flex-col gap-1.5">
-            <h2 className="font-display text-2xl leading-tight text-ink">
-              {cardScratched ? "You've won!" : "Scratch your card"}
+        <div className="flex flex-col items-center justify-center gap-6 px-5 pb-6 pt-8 text-center md:px-10 md:py-10">
+          <header className="flex flex-col gap-2 px-6 md:px-0">
+            <h2 className="font-display text-[22px] leading-tight text-ink md:text-2xl">
+              {cardScratched ? "Your offer is ready" : "A welcome offer for you"}
             </h2>
-            <p className="text-sm leading-snug text-subtle">
+            <p className="text-sm leading-relaxed text-subtle">
               {cardScratched
-                ? "Claim it in 30 seconds. We reveal the amount the moment your email is verified."
-                : "Every card wins ₹250 to ₹750 off your first order."}
+                ? "Verify your email and we'll show you the amount."
+                : "Scratch the card to open it."}
             </p>
           </header>
 
-          <ScratchCard
-            sealed
-            onRevealed={() => setCardScratched(true)}
-            onUnlock={() => setStep("details")}
-            className="max-w-[260px]"
-          />
+          <ScratchCard sealed onRevealed={() => setCardScratched(true)} onUnlock={() => setStep("details")} />
 
-          {cardScratched ? (
-            <Button onClick={() => setStep("details")} className="h-12 w-full max-w-[300px] text-[15px] md:h-11">
-              Claim my reward
-              <ArrowRight className="size-4" />
-            </Button>
-          ) : (
-            // Nobody is made to play. The same reward is waiting behind the form either way.
-            <button
-              type="button"
-              onClick={() => {
-                setCardScratched(true);
-                setStep("details");
-              }}
-              className="text-sm text-subtle underline underline-offset-2 hover:text-ink"
-            >
-              Skip and sign up
-            </button>
-          )}
+          {/* One button, in one place, before and after the scratch. Nobody is made to play: the
+              same reward is waiting behind the form either way. */}
+          <Button onClick={() => setStep("details")} className="h-12 w-full max-w-[320px] text-[15px] md:h-11">
+            Claim my offer
+            <ArrowRight className="size-4" />
+          </Button>
 
           <p className="w-full border-t border-line pt-4 text-sm text-subtle">
             Already have an account?{" "}
@@ -572,9 +555,9 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
               />
             ) : signup ? (
               <FormHeader
-                title="Claim your reward"
+                title="Claim your offer"
                 icon={Mail}
-                text="Verify your email to reveal it."
+                text="We'll email you a code to confirm it's you."
               />
             ) : wishlist ? (
               // CENTRED, with the mark above the words. The dialog opened by itself, so the first
@@ -839,7 +822,7 @@ export default function AuthForm({ onSuccess, onClose, redirectPath, mode = "log
             <Button type="submit" disabled={busy || otpValue.length < OTP_LENGTH} className="h-12 w-full text-[15px] md:h-11">
               {/* Names what happens next, not the mechanism. "Verify" is a chore; the card is the
                   reason they typed six digits. */}
-              {busy ? <Loader2 className="size-4 animate-spin" /> : signup || otpProof ? "Verify & reveal my reward" : "Verify & sign in"}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : signup || otpProof ? "Verify and see my offer" : "Verify & sign in"}
             </Button>
 
             <p className="text-center text-sm text-subtle">
@@ -908,15 +891,14 @@ function Field({ id, label, hint, error, children }) {
 }
 
 const PERKS = [
-  <>Every card wins — <span className="text-white">₹250 or more</span></>,
   "Track orders and delivery in one place",
   "Your saved list on every device",
 ];
 
 /**
  * The signup's left half: the offer, set dark so it reads as a deliberate panel rather than a cream
- * gap beside the form (user, 2026-12-06). The laminate photograph sits under it, faint, so the panel
- * is a surface and not a flat block.
+ * gap beside the form (user, 2026-12-06). The laminate photograph fills it at full strength and fades
+ * into charcoal where the words are: the product does the selling, and the type stays readable.
  *
  * `held` -- after the card is scratched: the sealed ticket they uncovered stays in view while they
  * type, so the form reads as claiming something already won rather than as a toll. On a PHONE that
@@ -933,31 +915,30 @@ function OfferPanel({ held = false }) {
             <Lock className="size-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <p className="font-display text-[15px] leading-tight text-ink">Your reward is held</p>
-            <p className="text-xs leading-snug text-subtle">Verify to reveal ₹250–₹750 off your first order.</p>
+            <p className="font-display text-[15px] leading-tight text-ink">Your offer is reserved</p>
+            <p className="text-xs leading-snug text-subtle">₹250 to ₹750 off your first order.</p>
           </div>
         </div>
       )}
 
-      <aside className="relative hidden overflow-hidden bg-ink p-8 text-white md:flex md:flex-col md:justify-between md:gap-7">
-        <Image src={LOGIN_IMAGE.src} alt="" fill sizes="320px" className="object-cover opacity-[0.16]" />
+      <aside className="relative hidden overflow-hidden bg-ink p-8 text-white md:flex md:min-h-[460px] md:flex-col md:justify-end md:gap-5">
+        <Image src={LOGIN_IMAGE.src} alt="" fill sizes="480px" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink from-35% via-ink/75 via-60% to-ink/10" />
+        {held && <ScratchCard sealed startRevealed className="relative mb-auto" />}
+
         <div className="relative">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-action">
-            {held ? "Reward held for you" : "Welcome offer"}
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/70">
+            {held ? "Reserved for you" : "Welcome offer"}
           </p>
-          <h2 className="mt-3 font-display text-[26px] leading-[1.12] tracking-[-0.02em] text-white">
-            Win up to ₹750 off your first order
+          <h2 className="mt-2.5 font-display text-2xl leading-[1.15] tracking-[-0.015em] text-white">
+            Save on your first order
           </h2>
         </div>
 
-        {held && <ScratchCard sealed startRevealed className="relative max-w-[220px]" />}
-
-        {/* The objection to a scratch card is "I'll get the worst one", so the FLOOR leads. ₹250 is
-            a fact about the prize table, not a claim. */}
         <ul className="relative flex flex-col gap-2.5 text-[13px] leading-snug text-white/75">
           {PERKS.map((item, i) => (
             <li key={i} className="flex gap-2.5">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-action" strokeWidth={2.5} />
+              <Check className="mt-0.5 size-3.5 shrink-0 text-white/60" strokeWidth={2} />
               <span>{item}</span>
             </li>
           ))}
