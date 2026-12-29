@@ -18,6 +18,7 @@ import {
   gtmItem,
   pushAddToWishlist,
   pushProductClick,
+  pushPromoClick,
   pushRemoveFromWishlist,
 } from "@/lib/gtm";
 import { formatPrice } from "@/utils/formatPrice";
@@ -49,6 +50,12 @@ import "swiper/css/pagination";
  * Controls on the PAGE rather than on a photo (the rail arrows) stay solid white.
  */
 const CONTROL = "z-10 rounded-sm bg-surface/60 text-ink backdrop-blur-md";
+
+/** Shelves whose card clicks are ALSO a promoClick (user, 2026-12-29), by `list`. */
+const PROMO_LISTS = {
+  "rail:related": "relatedProduct",
+  "rail:recently-viewed": "recentlyViewedProduct",
+};
 
 /**
  * `list` and `index` are analytics only and both optional -- a card renders identically without
@@ -126,6 +133,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
     rememberProduct(product.handle);
     if (!event.target.closest?.("a")) return;
     pushProductClick(gtmItem({ ...product, listName: list }, index));
+    if (PROMO_LISTS[list]) pushPromoClick(PROMO_LISTS[list], { productId: product.id });
   };
 
   // Same wording as the PDP's sample row. Built from env + handle only, so server and client agree.
@@ -264,6 +272,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
           <button
             type="button"
             onClick={() => {
+              pushPromoClick("productCardSimilarItems", { productId: product.id });
               setSimilarUsed(true);
               setSimilarOpen(true);
             }}
@@ -383,6 +392,8 @@ export default function ProductCard({ product, priority = false, list = "", inde
           from being logged as a product click by onCardClick. */}
       {sampleLink && (
         <a
+          data-promo="productCardSampleWhatsapp"
+          data-product-id={product.id ?? ""} // "" and not absent, or a PDP's own product is reported
           href={sampleLink}
           target="_blank"
           rel="noopener noreferrer"

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
+import { promoClickName, pushPromoClick } from "@/lib/gtm";
 import "swiper/css";
 import "swiper/css/pagination";
 
@@ -64,6 +65,7 @@ function TypeCard({ type, sizes, priority = false }) {
     <Link
       href={`/collections/${type.handle}`}
       prefetch={false}
+      onClick={() => pushPromoClick(promoClickName("shopByType", type.title))}
       className="group relative block aspect-[313/362] overflow-hidden rounded-sm bg-line"
     >
       {type.image && (

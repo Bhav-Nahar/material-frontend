@@ -101,6 +101,7 @@ export default async function TradeDesk() {
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 lg:mt-8">
             <a
+              data-promo="tradeDeskWhatsapp"
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
@@ -110,6 +111,7 @@ export default async function TradeDesk() {
               WhatsApp the trade desk
             </a>
             <a
+              data-promo="tradeDeskCall"
               href={`tel:${FOOTER_CONTACT.phone.replace(/\s/g, "")}`}
               className="inline-flex items-center justify-center gap-2 text-sm font-medium text-action-ink underline decoration-line-strong underline-offset-4 hover:decoration-current"
             >

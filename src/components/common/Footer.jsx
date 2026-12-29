@@ -101,6 +101,7 @@ export default async function Footer() {
                       <Phone size={15} strokeWidth={1.5} className="mt-0.5 shrink-0 text-paper/50" />
                       {/* tel: strips spaces -- a dialler cannot parse them. */}
                       <a
+                        data-promo="footerCall"
                         href={`tel:${phone.replace(/\s/g, "")}`}
                         className="underline-offset-4 hover:underline"
                       >

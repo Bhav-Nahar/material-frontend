@@ -20,7 +20,7 @@ function SlideBody({ slide, index }) {
       prefetch={false}
       href={slide.url || "/"}
       className="block w-full"
-      onClick={() => pushPromoClick(gtmPromotion(slide, index))}
+      onClick={() => pushPromoClick("homepageBanner")}
     >
       <div className="relative w-full">
         {/* Desktop Image */}
@@ -115,7 +115,7 @@ export default function HeroBanner({ slides = [] }) {
             prefetch={false} 
             href={videoSlide.url || '/'}
             className="block w-full"
-            onClick={() => pushPromoClick(gtmPromotion(videoSlide, firstShown))}
+            onClick={() => pushPromoClick("homepageBanner")}
           >
             <div className="relative w-full">
               {/* Desktop Video */}

@@ -575,6 +575,7 @@ export default function AboutRaking({ textures = [] }) {
                         line === "{contact}" ? (
                           <li key={line} className="flex flex-wrap gap-3 pr-14 lg:pr-0">
                             <a
+                              data-promo="aboutCall"
                               href={`tel:${FOOTER_CONTACT.phone.replace(/\s/g, "")}`}
                               className="pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-5 text-sm text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
                             >
@@ -583,6 +584,7 @@ export default function AboutRaking({ textures = [] }) {
                             </a>
                             {whatsapp && (
                               <a
+                                data-promo="aboutWhatsapp"
                                 href={whatsapp}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -666,6 +668,7 @@ export default function AboutRaking({ textures = [] }) {
             </Link>
             {whatsapp && (
               <a
+                data-promo="aboutEndWhatsapp"
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -10,6 +10,7 @@ import {
 } from "@/components/product/LightingPreview";
 import GalleryLightbox from "@/components/product/GalleryLightbox";
 import SimilarSheet from "@/components/product/SimilarSheet";
+import { pushPromoClick } from "@/lib/gtm";
 import { useStickyFit } from "@/hooks/useStickyFit";
 
 /**
@@ -48,7 +49,10 @@ export default function ProductGallery({ images, title, tag, wishlisted, onWishl
   const similarPill = productId && (
     <button
       type="button"
-      onClick={() => setSimilarOpen(true)}
+      onClick={() => {
+        pushPromoClick("productSimilarItems", { productId });
+        setSimilarOpen(true);
+      }}
       className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded-full bg-surface/80 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-ink shadow-sm backdrop-blur-md transition-colors hover:bg-surface"
     >
       <Layers2 size={14} strokeWidth={1.5} aria-hidden="true" />

@@ -19,6 +19,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { OPEN_MOBILE_MENU } from "@/lib/events";
+import { promoClickName, pushPromoClick } from "@/lib/gtm";
 import {
   MAX_RESTORE_PAGES,
   plpUrlKey,
@@ -103,6 +104,10 @@ export default function CollectionPage({
     [pathname, router],
   );
 
+  // promoClick names: "collectionSort", "collectionFilterColourBeige" -- "search…" on /search.
+  const promo = (section, choice = "") =>
+    pushPromoClick(promoClickName(`${handle ? "collection" : "search"}${section}`, choice));
+
   const isChecked = (facetId, label) => searchParams.getAll(facetId).includes(label);
 
   // Repeated params, not a comma-joined string: Shopify ORs values within one facet and ANDs
@@ -110,6 +115,12 @@ export default function CollectionPage({
   const toggleValue = (facetId, label) => {
     const params = new URLSearchParams(searchParams);
     const current = params.getAll(facetId);
+    // Choosing a filter counts; taking one off does not.
+    if (!current.includes(label)) {
+      const facet = facets.find((f) => f.id === facetId);
+      const value = facet?.values.find((v) => v.label === label);
+      promo("Filter", `${facet?.label ?? ""} ${value?.display ?? label}`);
+    }
     const next = current.includes(label)
       ? current.filter((v) => v !== label)
       : [...current, label];
@@ -125,10 +136,14 @@ export default function CollectionPage({
     else params.delete("price.gte");
     if (max < bounds.max) params.set("price.lte", String(max));
     else params.delete("price.lte");
+    if ((min > bounds.min || max < bounds.max) && params.toString() !== searchParams.toString()) {
+      promo("Filter", "Price");
+    }
     navigate(params);
   };
 
   const setSort = (value) => {
+    if (value !== sort) promo("Sort", sorts.find((o) => o.value === value)?.label ?? value);
     const params = new URLSearchParams(searchParams);
     if (value === DEFAULT_SORT) params.delete("sort");
     else params.set("sort", value);
@@ -609,14 +624,27 @@ export default function CollectionPage({
         <BarButton
           icon={LayoutGrid}
           label="Categories"
-          onClick={() => window.dispatchEvent(new Event(OPEN_MOBILE_MENU))}
+          onClick={() => {
+            promo("Categories");
+            window.dispatchEvent(new Event(OPEN_MOBILE_MENU));
+          }}
         />
-        <BarButton icon={ListFilter} label="Sort" onClick={() => setSheet("sort")} />
+        <BarButton
+          icon={ListFilter}
+          label="Sort"
+          onClick={() => {
+            promo("Sort");
+            setSheet("sort");
+          }}
+        />
         <BarButton
           icon={SlidersHorizontal}
           label="Filter"
           badge={appliedCount}
-          onClick={() => setSheet("filter")}
+          onClick={() => {
+            promo("Filter");
+            setSheet("filter");
+          }}
         />
       </div>
 

@@ -30,6 +30,7 @@ import {
   pushAddToWishlist,
   pushProductView,
   pushRemoveFromWishlist,
+  pushPromoClick,
 } from "@/lib/gtm";
 import {
   areaForBoxes,
@@ -83,7 +84,6 @@ export default function ProductPage({ product, reviews, offers }) {
   // already-ticked box re-derived the same count and looked broken. Starting off means the first
   // click always does something -- tick adds the 10%, untick takes it away again.
   const [wastage, setWastage] = useState(false);
-  const [pincode, setPincode] = useState("");
   // The buy sheet. ONE state for both placements -- side panel on desktop, bottom sheet on a phone
   // -- because it is one panel, and BuySheet picks the side.
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -284,6 +284,13 @@ export default function ProductPage({ product, reviews, offers }) {
     Number(area) > 0 &&
     boxesForArea(Number(area), variant.coverage, wastage ? 0.1 : 0) === boxes;
 
+  // The FIRST "Add to cart": it only opens the sheet that asks for the area, so it is a promoClick.
+  // The sheet's own button is the real add, and the `addToCart` event belongs to that one.
+  const openSheet = (creativeName) => {
+    pushPromoClick(creativeName, { productId: product.id });
+    setSheetOpen(true);
+  };
+
   const addToCart = async () => {
     setStatus("adding");
     try {
@@ -389,7 +396,8 @@ export default function ProductPage({ product, reviews, offers }) {
     // -- so that padding was 96px of blank paper in the MIDDLE of the page, and it is what kept the
     // detail panels from meeting the promises strip on a phone. The clearance now lives at the end of
     // page.js, where the end of the page actually is.
-    <div>
+    // data-product-*: what ContactClicks reads to report this product.
+    <div data-product-page data-product-id={product.id}>
       <WhatsappMessage lines={askLines} />
       {/* grid-cols-1 is NOT cosmetic: with no explicit track below lg, the implicit `auto` column
           sizes itself to the gallery Swiper's max-content -- a circular measurement that resolves
@@ -602,8 +610,7 @@ export default function ProductPage({ product, reviews, offers }) {
               their pincode is covered assumes it is not. */}
           <div className="mt-5 border-t border-line pt-5">
             <PincodeCheck
-              pincode={pincode}
-              onPincode={setPincode}
+              productId={product.id}
               inStock={variant.inStock}
             />
           </div>
@@ -614,7 +621,7 @@ export default function ProductPage({ product, reviews, offers }) {
               every add in the page goes through it. One configuration surface, reachable from every
               button, which is the whole point of doing it in a sheet. */}
           <div ref={ctaRef} className="mt-5 hidden lg:block">
-            <AddButton inStock={variant.inStock} onClick={() => setSheetOpen(true)} />
+            <AddButton inStock={variant.inStock} onClick={() => openSheet("productAddToCart")} />
             {/* Microcopy, because "Add to cart" that opens a panel instead of adding is a surprise
                 exactly once, and this is cheaper than the surprise. */}
             {variant.inStock && (
@@ -638,6 +645,7 @@ export default function ProductPage({ product, reviews, offers }) {
               person, and a bubble that could equally mean "reviews" or "notes" does not say that. */}
           {product.samplePrice && sampleLink && (
             <a
+              data-promo="productSampleWhatsapp"
               href={sampleLink}
               target="_blank"
               rel="noopener noreferrer"
@@ -840,6 +848,7 @@ export default function ProductPage({ product, reviews, offers }) {
         <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
         {askLink && (
           <a
+            data-promo="productStickyBarWhatsapp"
             href={askLink}
             target="_blank"
             rel="noopener noreferrer"
@@ -858,7 +867,7 @@ export default function ProductPage({ product, reviews, offers }) {
             the label to "Add" is gone -- neither width needs it now, and "Add" on the one control
             that opens a configuration panel was the least informative label on the page. */}
         <div className="min-w-0 flex-1 lg:w-52 lg:flex-none">
-          <AddButton inStock={variant.inStock} onClick={() => setSheetOpen(true)} />
+          <AddButton inStock={variant.inStock} onClick={() => openSheet("productStickyBarAddToCart")} />
         </div>
         </div>
       </div>

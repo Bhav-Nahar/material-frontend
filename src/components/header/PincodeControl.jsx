@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { checkPincode } from "@/lib/delivery";
+import { pushPromoClick } from "@/lib/gtm";
 import { selectPincode, setPincode } from "@/redux/features/user/userSlice";
 
 /**
@@ -60,6 +61,7 @@ export default function PincodeControl({ className = "", compact = false }) {
   const commit = () => {
     if (result.status === "invalid") return;
     dispatch(setPincode(result.pincode));
+    pushPromoClick("headerPincode", { promoName: result.pincode });
     setOpen(false);
   };
 

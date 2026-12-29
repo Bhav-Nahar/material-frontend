@@ -70,6 +70,7 @@ export default function ProductHelp({ product, variant }) {
             customer who would rather ring. Both are the SAME contact, so neither is a new promise. */}
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
           <a
+            data-promo="productOrderWhatsapp"
             href={orderLink}
             target="_blank"
             rel="noopener noreferrer"
@@ -82,6 +83,7 @@ export default function ProductHelp({ product, variant }) {
           </a>
 
           <a
+            data-promo="productHelpCall"
             href={`tel:+${WHATSAPP_NUMBER}`}
             className="flex items-center justify-center gap-2 rounded-sm border border-surface/30 px-5 py-3.5 text-sm text-surface transition-colors hover:border-surface"
           >

@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useHasMounted } from "@/hooks/useHasMounted";
 import { clearRecentlyViewed, selectRecentlyViewed } from "@/redux/features/recentlyViewed/recentlyViewedSlice";
+import { pushPromoClick } from "@/lib/gtm";
 import { formatPrice } from "@/utils/formatPrice";
 
 /**
@@ -79,7 +80,11 @@ export default function RecentlyViewedStrip({ exclude = null, className = "" }) 
       >
         {products.map((p) => (
           <li key={p.handle} className="w-[38%] shrink-0 snap-start sm:w-[24%] lg:w-[17%] xl:w-[14%]">
-            <Link href={`/products/${p.handle}`} className="group block">
+            <Link
+              href={`/products/${p.handle}`}
+              onClick={() => pushPromoClick("recentlyViewedProduct", { productId: p.id })}
+              className="group block"
+            >
               <div className="media-bed relative aspect-swatch overflow-hidden rounded-sm border border-line">
                 {p.images?.[0] && (
                   <Image

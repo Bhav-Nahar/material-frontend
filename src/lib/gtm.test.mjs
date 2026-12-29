@@ -21,6 +21,7 @@ import {
   pushProductView,
   pushProductImpression,
   pushViewCart,
+  promoClickName,
   pushPromoClick,
   pushLogin,
   pushSignup,
@@ -157,7 +158,7 @@ test("gtmCheckout defaults value to the items' total", () => {
   assert.equal(gtmCheckout({ items: [line], coupon: "MATERIAL250" }).coupon, "MATERIAL250");
 });
 
-test("gtmPromotion uses Lucira's promoClick fields", () => {
+test("gtmPromotion describes the banner and its slot", () => {
   assert.deepEqual(gtmPromotion({ id: "feel-the-difference", name: "Feel the difference" }, 1), {
     promo_id: "feel-the-difference",
     promo_name: "Feel the difference",
@@ -238,9 +239,44 @@ test("viewCart sends cart.totalValue and Lucira's cart items", () => {
   assert.equal(i.quantity, 15);
 });
 
-test("promoClick goes under promoClick", () => {
-  const [push] = withDataLayer(() => pushPromoClick(gtmPromotion({ id: "x", name: "X" })));
-  assert.equal(push.promoClick.promo_id, "x");
+test("promoClickName joins the section and the card", () => {
+  assert.equal(promoClickName("topCategory", "All laminates"), "topCategoryAllLaminates");
+  assert.equal(promoClickName("shopByType", "Fluted, Linen & Fabric"), "shopByTypeFlutedLinenFabric");
+});
+
+test("promoClick names the click and fills in the page, as Lucira pushes it", () => {
+  const clickOn = (title, pathname, ...args) => {
+    const [push] = withDataLayer(() => {
+      globalThis.document = { title };
+      globalThis.window.location = { pathname };
+      try {
+        pushPromoClick(...args);
+      } finally {
+        delete globalThis.document;
+      }
+    });
+    return push;
+  };
+
+  assert.deepEqual(clickOn("Texture House — laminates in Mumbai", "/", "homepageBanner"), {
+    event: "promoClick",
+    promoClick: {
+      promo_id: "N/A",
+      promo_name: "Texture House — laminates in Mumbai",
+      creative_name: "homepageBanner",
+      location_id: "/",
+    },
+  });
+
+  const { promoClick } = clickOn("Carrara | Texture House", "/products/carrara", "chatWithExperts", {
+    productId: "gid://shopify/Product/771",
+  });
+  assert.equal(promoClick.promo_id, "771");
+  assert.equal(promoClick.promo_name, "Carrara");
+  assert.equal(promoClick.location_id, "/products/carrara");
+
+  const pincode = clickOn("Carrara | Texture House", "/products/carrara", "headerPincode", { promoName: "400001" });
+  assert.equal(pincode.promoClick.promo_name, "400001");
 });
 
 test("checkout steps: eventModel cleared, then { event, eventModel } as Lucira pushes it", () => {

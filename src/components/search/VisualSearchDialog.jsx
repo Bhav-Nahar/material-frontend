@@ -170,6 +170,7 @@ export default function VisualSearchDialog({ file, onClose }) {
 
         {HELP_LINK && (
           <a
+            data-promo="photoSearchWhatsapp"
             href={HELP_LINK}
             target="_blank"
             rel="noopener noreferrer"
