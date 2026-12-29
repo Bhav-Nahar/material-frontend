@@ -43,6 +43,7 @@ export default function HomeFaqs() {
               moment someone has a question the list does not answer. */}
           {WHATSAPP_NUMBER && (
             <a
+              data-promo="faqWhatsapp"
               href={buildWhatsappLink(WHATSAPP_NUMBER, ["Hi Texture House, I have a question."])}
               target="_blank"
               rel="noopener noreferrer"

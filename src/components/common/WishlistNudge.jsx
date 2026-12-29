@@ -5,11 +5,10 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { openAuthModal } from "@/redux/features/user/userSlice";
 import { useRehydrated } from "@/hooks/useRehydrated";
-
-const SEEN_KEY = "material_wishlist_nudge_seen";
+import { hasPrompted, markPrompted } from "@/lib/authPrompt";
 
 /**
- * First save of the session, as a guest -> open sign-in. CaratLane's PLP behaviour (user,
+ * A guest saves something -> open sign-in. CaratLane's PLP behaviour (user,
  * 2026-08-22), replacing the corner toast this used to draw.
  *
  * WHY THE CENTRED DIALOG AND NOT A TOAST. The toast asked for a sign-in and then made you find and
@@ -26,7 +25,8 @@ const SEEN_KEY = "material_wishlist_nudge_seen";
  * GlobalAuthModal in the root layout, and the "Keep your saved items" headline it shows comes from
  * `source: "wishlist"` below (see AuthForm).
  *
- * ONCE PER SESSION. A modal on every heart tap is not a nudge, it is a fault.
+ * ONCE, THEN A QUIET PERIOD shared with the signup popup (lib/authPrompt.js): the two never arrive
+ * back to back. A modal on every heart tap is not a nudge, it is a fault.
  *
  * WATCHES THE STORE rather than listening for an event, because the heart is toggled from at least
  * four places (ProductCard, ProductGallery, the PDP, the cart). One subscription cannot be forgotten
@@ -55,9 +55,9 @@ export default function WishlistNudge() {
     if (previous === null) return; // first reading is the baseline, not a change
     if (guestCount <= previous) return; // a removal, or no change
     if (isAuthenticated || isAuthModalOpen) return;
-    if (sessionStorage.getItem(SEEN_KEY) === "true") return;
+    if (hasPrompted()) return;
 
-    sessionStorage.setItem(SEEN_KEY, "true");
+    markPrompted();
     // Login face, not the scratch card: the pitch is the list, not a discount. `source` also picks
     // the "Keep your saved items" headline over "Welcome back", and tags the customer with
     // `source:wishlist` if they go on to register -- so you can see what this dialog is worth.

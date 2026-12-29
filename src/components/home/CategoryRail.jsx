@@ -1,6 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
+import PromoLink from "@/components/common/PromoLink";
 import { CATEGORIES } from "@/data/catalog";
+import { promoClickName } from "@/lib/gtm";
 import { getTypes } from "./ShopByType";
 
 // Labels for an 84px tile: one short word each, so no name wraps to three lines.
@@ -21,8 +22,9 @@ export default async function CategoryRail() {
   const all = CATEGORIES.find((c) => c.handle === "laminates");
   const types = (await getTypes()).filter((t) => t.count > 0 && t.image);
   const items = [
-    ...(all ? [{ title: "All laminates", handle: all.handle, image: all.image }] : []),
-    ...types.map((t) => ({ title: SHORT[t.title] ?? t.title, handle: t.handle, image: t.image, zoom: true })),
+    ...(all ? [{ title: "All laminates", name: "All laminates", handle: all.handle, image: all.image }] : []),
+    // `name` is the full title: the click is reported as the Shop by type card is, not shortened.
+    ...types.map((t) => ({ title: SHORT[t.title] ?? t.title, name: t.title, handle: t.handle, image: t.image, zoom: true })),
   ];
   if (items.length === 0) return null;
 
@@ -40,7 +42,8 @@ export default async function CategoryRail() {
       <ul className="container-main flex gap-3 overflow-x-auto overflow-y-clip no-scrollbar">
         {items.map((category) => (
           <li key={category.handle} className="w-[76px] shrink-0">
-            <Link
+            <PromoLink
+              creativeName={promoClickName("topCategory", category.name)}
               href={`/collections/${category.handle}`}
               prefetch={false}
               className="flex flex-col gap-2 active:opacity-70"
@@ -57,7 +60,7 @@ export default async function CategoryRail() {
               <span className="text-center text-xs leading-tight text-ink">
                 {category.title}
               </span>
-            </Link>
+            </PromoLink>
           </li>
         ))}
       </ul>

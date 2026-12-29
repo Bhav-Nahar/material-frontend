@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { pushPromoClick } from "@/lib/gtm";
 import { formatPrice } from "@/utils/formatPrice";
 
 /**
@@ -82,7 +83,10 @@ export default function SimilarSheet({ productId, title, open, onOpenChange }) {
                 <li key={p.handle}>
                   <Link
                     href={`/products/${p.handle}`}
-                    onClick={() => onOpenChange(false)}
+                    onClick={() => {
+                      pushPromoClick("similarProduct", { productId: p.id });
+                      onOpenChange(false);
+                    }}
                     className="group block"
                   >
                     <div className="media-bed relative aspect-swatch w-full overflow-hidden rounded-sm border border-line">

@@ -14,7 +14,7 @@ No event depends on a GTM click trigger. The site's code pushes each one at the 
 | All | `marketingData` | Same, once per URL | `marketing`, `utm_source`, `utm_medium`, `utm_campaign` |
 | All | `customerData` | A signed-in customer is known | `customer` |
 | Banner | `promoView` | Home page loads (and each new carousel slide, once) | `promoView` (array) |
-| Banner | `promoClick` | Banner is clicked | `promoClick` |
+| All | `promoClick` | An important click. So far: every WhatsApp and phone link (see below), a complete pincode given in the header (`headerPincode`, on save) or on a product page (`productPagePincode`, on the sixth digit), both with the pincode as `promo_name`, the homepage banner (`homepageBanner`), the phone category row above it (`topCategoryAllLaminates`, `topCategoryAcrylic`…) and the Shop by type cards, on the homepage and product pages (`shopByTypeAcrylic`, `shopByTypeDigitalPrint`…) | `promoClick` |
 | PLP | `productImpression` | A collection or search page loads; infinite scroll sends only the new products. Not on the homepage or product page. | `products` (array) |
 | PLP | `productClick` | A product card is clicked | `products` |
 | PDP | `productView` | Product page loads (once per product) | `products` |
@@ -70,7 +70,42 @@ No event depends on a GTM click trigger. The site's code pushes each one at the 
             compare_at_price, quantity, item_url, image_url }] }
 ```
 
-**`promoView` / `promoClick`**: `{ promo_id, promo_name, creative_name, promo_position: "home_hero_1", location_id: "home" }`.
+**`promoClick`**: `{ promo_id, promo_name, creative_name, location_id }`: the product id or `"N/A"`, the page's name, what was clicked, and the page's path.
+
+**WhatsApp and call clicks** are `promoClick`s caught by one listener (`components/common/ContactClicks.jsx`), so a new link is counted by itself. Name it with `data-promo` on the link; unnamed ones report `otherWhatsapp` or `otherCall`. `promo_id` is the product on a product page or a product card.
+
+| Where | `creative_name` |
+|---|---|
+| Floating button | `floatingWhatsapp` |
+| Phone menu | `mobileMenuWhatsapp` |
+| Homepage | `helpMeChooseWhatsapp` (form sent), `tradeDeskWhatsapp`, `faqWhatsapp` (also product pages) |
+| Product card | `productCardSampleWhatsapp` |
+| Product page | `productGalleryWhatsapp` / `productGallerySampleWhatsapp`, `productSampleWhatsapp`, `productStickyBarWhatsapp`, `productOrderWhatsapp`, `pincodeFreightWhatsapp` |
+| Search | `searchHelpWhatsapp`, `photoSearchWhatsapp` (dialog), `photoSearchResultsWhatsapp` |
+| Cart and checkout | `emptyCartWhatsapp`, `cartWhatsapp`, `checkoutAddressWhatsapp`, `checkoutPaymentWhatsapp` |
+| Guides | `guideSidebarWhatsapp`, `guideEndWhatsapp` |
+| About, careers | `aboutWhatsapp`, `aboutEndWhatsapp`, `careersWhatsapp` |
+| Phone numbers | `floatingCall`, `footerCall`, `tradeDeskCall`, `productHelpCall`, `searchHelpCall`, `photoSearchResultsCall`, `cartCall`, `checkoutAddressCall`, `checkoutPaymentCall`, `aboutCall` |
+
+**Product browsing clicks** are `promoClick`s with the product's id as `promo_id`:
+
+| Click | `creative_name` |
+|---|---|
+| "Similar items" on the product page photo / the icon on a product card (id = the product they want alternatives to) | `productSimilarItems` / `productCardSimilarItems` |
+| A product inside the "View similar" drawer | `similarProduct` |
+| A product in "More from …" on a product page (also sends `productClick`) | `relatedProduct` |
+| A product in "Recently viewed", anywhere (cards also send `productClick`) | `recentlyViewedProduct` |
+| "Add to cart" that opens the area panel, in the buy box / pinned bar. The panel's button is the real `addToCart` | `productAddToCart` / `productStickyBarAddToCart` |
+
+**Collection page controls** are `promoClick`s too. On `/search` the names start with `search` instead of `collection`:
+
+| Click | `creative_name` |
+|---|---|
+| Categories / Sort / Filter in the phone's bottom bar | `collectionCategories` / `collectionSort` / `collectionFilter` |
+| Choosing a sort order (any screen) | `collectionSort<Option>` |
+| Choosing a filter value (any screen; removing one sends nothing) | `collectionFilter<Group><Value>`, or `collectionFilterPrice` |
+
+**`promoView`**: `[{ promo_id, promo_name, creative_name, promo_position: "home_hero_1", location_id: "home" }]`: here `promo_id` and the names are the banner's own.
 
 **Checkout events** are pushed exactly as Lucira's site pushes them: `{ event, eventModel }`, after `{ eventModel: null }` clears the previous step. That's what `D - eventModel`, `D - grandtotal` (`eventModel.value`), `D- orderId` (`eventModel.transaction_id`) and the Criteo variables read. The **Ecom - GA4** tag reads it too, through "Send Ecommerce data → Data Layer", so GA4 gets the items with no mapping.
 

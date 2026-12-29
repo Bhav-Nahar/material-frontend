@@ -108,6 +108,7 @@ export default function CareersPage() {
             )}
             {whatsapp && (
               <a
+                data-promo="careersWhatsapp"
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"

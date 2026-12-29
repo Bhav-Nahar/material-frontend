@@ -5,6 +5,7 @@ import GlobalAuthModal from '@/components/auth/GlobalAuthModal';
 import { Toaster } from 'sonner';
 import CaptureAttribution from '@/components/common/CaptureAttribution';
 import ScrollToTop from '@/components/ScrollToTop';
+import ContactClicks from '@/components/common/ContactClicks';
 // The container id. Defaults to the Texture House container; NEXT_PUBLIC_GTM_ID overrides it, and
 // is read at BUILD time -- set it as a Cloudflare build variable, not a runtime secret.
 import { GTM_ID } from '@/lib/gtm';
@@ -149,6 +150,8 @@ export default function RootLayout({ children }) {
           {/* Root, not shop: the checkout steps are navigations too, and step two should not open
               halfway down the page because step one was scrolled. */}
           <ScrollToTop />
+          {/* Every WhatsApp and phone link on the site, checkout included, reported as a promoClick. */}
+          <ContactClicks />
           {children}
           {/* Both headers call openLogin() from useAuth; this is what it opens. */}
           <GlobalAuthModal />

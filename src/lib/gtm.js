@@ -528,10 +528,7 @@ export const pushAddToWishlist = (item) => pushProductEvent("addToWishlist", ite
 /** No GA4 equivalent; the container has no tag for it yet. */
 export const pushRemoveFromWishlist = (item) => pushProductEvent("removeFromWishlist", item);
 
-/**
- * A banner, in Lucira's promoClick fields: promo_id, promo_name, creative_name, promo_position,
- * location_id.
- */
+/** A banner as promoView reports it: which campaign was on screen, and in which slot. */
 export const gtmPromotion = (slide, index = 0, location = "home") => ({
   promo_id: slide?.id || "",
   promo_name: slide?.name || slide?.title || "",
@@ -540,13 +537,45 @@ export const gtmPromotion = (slide, index = 0, location = "home") => ({
   location_id: location,
 });
 
-/** Banner shown. The container has no tag for it yet; promoClick is the one Lucira tracks. */
+/** Banner shown. The container has no tag for it yet; promoClick (below) is the one Lucira tracks. */
 export const pushPromoView = (promotions) =>
   pushToDataLayer({ event: "promoView", promoView: promotions });
 
-/** select_promotion. */
-export const pushPromoClick = (promotion) =>
-  pushToDataLayer({ event: "promoClick", promoClick: promotion });
+/**
+ * ("shopByType", "Digital Print") -> "shopByTypeDigitalPrint". The section AND the card are in the
+ * creative_name, so a report says which one was chosen.
+ */
+export const promoClickName = (section, label) =>
+  section +
+  label
+    .split(/[^a-z0-9]+/i)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join("");
+
+/**
+ * An important click, anywhere on the site, as Lucira's site reports it (user, 2026-12-29):
+ *
+ *   promo_id       the product's id where the click is about one, else "N/A"
+ *   promo_name     the page it happened on: the tab title without its "| Texture House" (or "— …") suffix.
+ *                  `promoName` replaces it where the click carries an answer: the pincode given
+ *   creative_name  WHAT was clicked, in camelCase: "homepageBanner", "chatWithExperts"
+ *   location_id    the page's path, "/" for home
+ *
+ * The page fields are read at the click, so a caller only names the click. Call it from onClick,
+ * which runs before the navigation; any later and it would report the page being opened.
+ */
+export const pushPromoClick = (creativeName, { productId, promoName } = {}) => {
+  if (typeof window === "undefined") return;
+  pushToDataLayer({
+    event: "promoClick",
+    promoClick: {
+      promo_id: productId ? String(getNumericId(productId)) : "N/A",
+      promo_name: promoName || document.title.replace(/\s*[|—]\s*Texture House\s*$/, ""),
+      creative_name: creativeName,
+      location_id: window.location.pathname,
+    },
+  });
+};
 
 /* ------------------------------------------------------------------- checkout funnel */
 

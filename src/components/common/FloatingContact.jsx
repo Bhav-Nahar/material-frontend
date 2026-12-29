@@ -36,6 +36,7 @@ export default function FloatingContact() {
 
       <FloatingWhatsapp />
       <a
+        data-promo="floatingCall"
         href={`tel:${FOOTER_CONTACT.phone.replace(/\s/g, "")}`}
         aria-label={`Call us on ${FOOTER_CONTACT.phone}`}
         className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"

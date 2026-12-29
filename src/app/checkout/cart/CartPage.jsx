@@ -629,6 +629,7 @@ function EmptyCart() {
 
       {help && (
         <a
+          data-promo="emptyCartWhatsapp"
           href={help}
           target="_blank"
           rel="noopener noreferrer"

@@ -1,9 +1,13 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Check, MapPin } from "lucide-react";
 
 import { STOCK_DELIVERY_DAYS, checkPincode } from "@/lib/delivery";
+import { useHasMounted } from "@/hooks/useHasMounted";
+import { pushPromoClick } from "@/lib/gtm";
+import { selectPincode, setPincode } from "@/redux/features/user/userSlice";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { WHATSAPP_NUMBER } from "@/data/footer";
 
@@ -17,12 +21,23 @@ import { WHATSAPP_NUMBER } from "@/data/footer";
  * in-stock variant the 2-3 day window; made to order gets no window (that split is Shopify's own
  * availability, not a guess).
  *
- * Controlled from ProductPage so the buy box and the buy sheet show the same answer -- a customer
- * who checked a pincode in one should not have to type it again in the other.
+ * SHARES THE HEADER'S PINCODE (`state.user.pincode`), both ways: one saved up there is already
+ * filled in here, and one typed here shows up there and on every other product. "You only type it
+ * once" is the header's promise, and this field is where it is kept.
  *
  * ponytail: no API, no debounce, no geolocation. Six digits and a prefix test.
  */
-export default function PincodeCheck({ pincode, onPincode, inStock }) {
+export default function PincodeCheck({ inStock, productId }) {
+  const dispatch = useDispatch();
+  // localStorage, so absent on the server: read only once mounted, as the header does.
+  const hasMounted = useHasMounted();
+  const stored = useSelector(selectPincode) || "";
+  const saved = hasMounted ? stored : "";
+
+  // Half-typed digits stay here; only a complete pincode is saved. `over` is the saved value being
+  // edited, so a pincode saved in the header meanwhile replaces an abandoned half-typed one.
+  const [draft, setDraft] = useState(null);
+  const pincode = draft?.over === saved ? draft.value : saved;
   const result = checkPincode(pincode);
   // htmlFor/id rather than a bare <label>: the label sits OUTSIDE the bordered box (the border is on
   // a wrapper, so the input cannot be nested inside the label without the label owning the frame), and
@@ -30,6 +45,18 @@ export default function PincodeCheck({ pincode, onPincode, inStock }) {
   // label is a bigger target than the field, that is the difference between the control working and
   // not. useId keeps it unique if this ever renders twice on one page.
   const id = useId();
+
+  // There is no button here, so the sixth digit IS the click. Reported only when it changes the
+  // saved pincode: deleting a digit and typing it back is not a second one.
+  const change = (value) => {
+    const next = value.replace(/\D/g, "").slice(0, 6);
+    const complete = checkPincode(next).status !== "invalid";
+    // A complete one needs no draft: from here the saved value is what the field shows.
+    setDraft(complete ? null : { over: saved, value: next });
+    if (!complete || next === saved) return;
+    dispatch(setPincode(next));
+    pushPromoClick("productPagePincode", { productId, promoName: next });
+  };
 
   return (
     <div>
@@ -55,7 +82,7 @@ export default function PincodeCheck({ pincode, onPincode, inStock }) {
           // reject. maxLength rather than type="number", which lets a phone paste "400-001" in.
           maxLength={6}
           value={pincode}
-          onChange={(e) => onPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          onChange={(e) => change(e.target.value)}
           placeholder="Enter 6-digit pincode"
           className="num w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-meta"
         />
@@ -88,6 +115,7 @@ export default function PincodeCheck({ pincode, onPincode, inStock }) {
           We don’t deliver to <span className="num">{result.pincode}</span> yet.{" "}
           {WHATSAPP_NUMBER ? (
             <a
+              data-promo="pincodeFreightWhatsapp"
               href={buildWhatsappLink(WHATSAPP_NUMBER, [
                 `Hi Texture House, do you deliver to ${result.pincode}?`,
               ])}

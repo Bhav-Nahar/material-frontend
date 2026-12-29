@@ -6,11 +6,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 const REVEAL_AT = 0.5; // fraction scratched before the rest clears itself
 const BRUSH_RADIUS = 22;
 const GRID = 20; // coverage tracked on a 20x20 grid -- no getImageData per stroke
-const TILE = 28; // the foil is ruled into "tiles", px
-const SPARK_COLORS = ["#ffd9c4", "#ffffff", "#f59a6b", "#fbe4d9"];
+const FLUTE = 10; // width of one flute in the foil, px
 
 // The ticket's perforation line, and the two half-circle notches punched at it (lucira's ticket).
-const PERF = "42%";
+const PERF = "30%";
 const NOTCH_MASK =
   `radial-gradient(circle at 0 ${PERF}, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,` +
   `radial-gradient(circle at 100% ${PERF}, transparent 11px, #000 11.5px) right / 51% 100% no-repeat`;
@@ -53,20 +52,20 @@ function Ticket({ prize, countUp, onUnlock }) {
       style={{ WebkitMask: NOTCH_MASK, mask: NOTCH_MASK }}
     >
       <div className="flex items-center justify-center bg-ink" style={{ flex: `0 0 ${PERF}` }}>
-        <span className="font-display text-lg font-bold uppercase leading-none tracking-[-0.02em] text-action">
+        <span className="font-display text-[13px] font-semibold uppercase leading-none tracking-[0.14em] text-white">
           Texture House
         </span>
       </div>
-      <div className="absolute inset-x-4 border-t-2 border-dashed border-line-strong" style={{ top: PERF }} />
+      <div className="absolute inset-x-4 border-t border-dashed border-line-strong" style={{ top: PERF }} />
       {prize ? (
         <div className="flex flex-1 flex-col items-center justify-center bg-surface px-3 text-center">
           <p className="text-sm text-subtle">You won</p>
-          <p className="num mt-1 font-display text-[32px] font-bold leading-none text-ink">₹{shown} OFF</p>
+          <p className="num mt-1 font-display text-[28px] font-bold leading-none text-ink">₹{shown} OFF</p>
           <p className="mt-1.5 text-xs text-subtle">on your first order</p>
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center bg-surface px-3 text-center">
-          <p className="text-sm font-medium text-action-ink">You&apos;ve won!</p>
+          <p className="text-xs text-subtle">Your first-order offer</p>
           {/* The amount, BLURRED past reading (user, 2026-12-06: "blurry what they have got"). It is
               a shape, not a number: the real amount is drawn by the server at signup, so a readable
               figure here would be a promise the reveal could contradict. "888" because every digit
@@ -74,23 +73,21 @@ function Ticket({ prize, countUp, onUnlock }) {
           <div className="relative mt-1.5">
             <p
               aria-hidden
-              className="num select-none font-display text-[32px] font-bold leading-none text-ink"
+              className="num select-none font-display text-[28px] font-bold leading-none text-ink"
               style={{ filter: "blur(7px)" }}
             >
               ₹888 OFF
             </p>
             {/* TAPPABLE when the dialog says where it leads (onUnlock): a lock reads as something to
-                open, so opening it goes to the form that opens it (user, 2026-12-06). The ring pulses
-                to say so. On the details screen it is a picture -- the form is already there. */}
+                open, so opening it goes to the form that opens it (user, 2026-12-06). On the details screen it is a picture -- the form is already there. */}
             <span className="absolute inset-0 flex items-center justify-center">
               {onUnlock ? (
                 <button
                   type="button"
                   onClick={onUnlock}
                   aria-label="Unlock your reward"
-                  className="relative flex size-9 items-center justify-center rounded-full bg-ink text-white shadow-md transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                  className="relative flex size-9 items-center justify-center rounded-full bg-ink text-white shadow-md transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 >
-                  <span className="absolute inset-0 animate-ping rounded-full bg-action/40 motion-reduce:hidden" />
                   <LockGlyph />
                 </button>
               ) : (
@@ -101,7 +98,7 @@ function Ticket({ prize, countUp, onUnlock }) {
             </span>
             <span className="sr-only">Amount hidden until you sign up</span>
           </div>
-          <p className="mt-2 text-xs text-subtle">₹250–₹750 off · unlocks at sign-up</p>
+          <p className="mt-1.5 text-xs text-subtle">₹250 to ₹750 off</p>
         </div>
       )}
     </div>
@@ -109,11 +106,11 @@ function Ticket({ prize, countUp, onUnlock }) {
 }
 
 /**
- * The signup reward, as a scratch card. Look and feel ported from the jewelry build's scratch
- * ticket (lucira-frontend components/auth/scratch): notched ticket, shimmer on the foil, an animated
- * "scratch here" hand, sparks under the finger, a buzz as it clears, the amount counting up. The
- * foil is ruled into tiles instead of Lucira's photo, so there is no CDN image to wait on (or to
- * need CORS for).
+ * The signup reward, as a scratch card shaped and finished like a gift voucher.
+ *
+ * QUIET ON PURPOSE (user, 2026-12-29: "can be professional"). The foil is a fluted stone laminate --
+ * the thing this shop sells -- and orange is left to the one button beneath it. No sparks, bounce,
+ * pulsing lock or pointing hand: the words on the foil say what to do.
  *
  * WHY NOT A WHEEL. Every Indian phone user has been trained by GPay, PhonePe and Paytm to scratch a
  * card after a transaction, so the gesture needs no explaining -- and it reads as a reward already
@@ -131,13 +128,12 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
   const canvasRef = useRef(null);
   const s = useRef({
     ctx: null, w: 0, h: 0, drawing: false, last: null, scratched: false, done: startRevealed,
-    cells: new Uint8Array(GRID * GRID), count: 0, lastSpark: 0, lastBuzz: 0,
+    cells: new Uint8Array(GRID * GRID), count: 0, lastBuzz: 0,
   });
   const [started, setStarted] = useState(startRevealed);
   // startRevealed: the ticket shows at once, no foil -- the final coupon after signup. The customer
   // already scratched once; a second scratch for the same reward is a chore, not a moment.
   const [revealed, setRevealed] = useState(startRevealed);
-  const [sparks, setSparks] = useState([]);
 
   // Scratchable: a real prize, or the sealed "you've won" card shown before signup.
   const interactive = Boolean(prize) || sealed;
@@ -170,19 +166,19 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const foil = ctx.createLinearGradient(0, 0, w, h);
-      foil.addColorStop(0, "#e4551a");
-      foil.addColorStop(0.5, "#c9440f");
-      foil.addColorStop(1, "#e4551a");
+      foil.addColorStop(0, "#ddd5c8");
+      foil.addColorStop(0.5, "#cdc3b3");
+      foil.addColorStop(1, "#d8cfc1");
       ctx.fillStyle = foil;
       ctx.fillRect(0, 0, w, h);
 
-      // Grout lines. A tile shop's foil, and the texture is what makes the scratch marks read.
-      ctx.strokeStyle = "rgba(255,255,255,0.14)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = TILE; x < w; x += TILE) ctx.moveTo(x + 0.5, 0), ctx.lineTo(x + 0.5, h);
-      for (let y = TILE; y < h; y += TILE) ctx.moveTo(0, y + 0.5), ctx.lineTo(w, y + 0.5);
-      ctx.stroke();
+      // Flutes: a shadow and a highlight per groove, as on the fluted laminates in the catalogue.
+      for (let x = 0; x < w; x += FLUTE) {
+        ctx.fillStyle = "rgba(28,27,25,0.07)";
+        ctx.fillRect(x, 0, 1.5, h);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fillRect(x + 1.5, 0, 1.5, h);
+      }
 
       Object.assign(st, { ctx, w, h });
     };
@@ -248,25 +244,6 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
     if (progress >= REVEAL_AT) finish();
   };
 
-  const spark = (p) => {
-    if (reduce) return;
-    const now = performance.now();
-    if (now - s.current.lastSpark < 45) return;
-    s.current.lastSpark = now;
-    const id = `${now}-${Math.random()}`;
-    const sp = {
-      id,
-      x: p.x,
-      y: p.y,
-      dx: (Math.random() - 0.5) * 40,
-      dy: 18 + Math.random() * 26,
-      size: 3 + Math.random() * 4,
-      color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-    };
-    setSparks((prev) => [...prev.slice(-18), sp]);
-    setTimeout(() => setSparks((prev) => prev.filter((x) => x.id !== id)), 650);
-  };
-
   const toLocal = (e) => {
     const rect = canvasRef.current.getBoundingClientRect();
     const st = s.current;
@@ -298,25 +275,21 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
 
   return (
     <motion.div
-      className={`relative mx-auto aspect-square w-full max-w-[300px] ${className}`}
-      initial={reduce ? false : { opacity: 0, scale: 0.85, y: 24 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 220, damping: 20 }}
+      className={`relative mx-auto aspect-[8/5] w-full max-w-[320px] ${className}`}
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
     >
-      <div className="absolute inset-0 rounded-xl shadow-[0_18px_40px_rgba(28,27,25,0.28)]">
-        <motion.div
-          className="absolute inset-0"
-          animate={revealed && !reduce ? { scale: [1, 1.07, 1] } : { scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-        >
+      <div className="absolute inset-0 rounded-xl shadow-[0_8px_24px_rgba(28,27,25,0.14)]">
+        <div className="absolute inset-0">
           <Ticket prize={prize} countUp={revealed} onUnlock={revealed ? onUnlock : undefined} />
-        </motion.div>
+        </div>
 
         {!startRevealed && (
         <motion.div
           ref={wrapRef}
           className="absolute inset-0 overflow-hidden rounded-xl"
-          animate={revealed ? { opacity: 0, scale: 1.06 } : { opacity: 1, scale: 1 }}
+          animate={revealed ? { opacity: 0 } : { opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.45, ease: "easeOut" }}
           style={{ pointerEvents: revealed ? "none" : "auto" }}
         >
@@ -333,7 +306,6 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
               s.current.last = p;
               setStarted(true);
               scratch(p, p);
-              spark(p);
             }}
             onPointerMove={(e) => {
               if (!s.current.drawing) return;
@@ -341,7 +313,6 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
               const p = toLocal(e);
               scratch(s.current.last, p);
               s.current.last = p;
-              spark(p);
             }}
             onPointerUp={() => (s.current.drawing = false)}
             onPointerCancel={() => (s.current.drawing = false)}
@@ -359,40 +330,29 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
             {!started && (
               <motion.div
                 key="hint"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={false}
                 exit={{ opacity: 0 }}
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-ink"
               >
-                <ScratchHint reduce={reduce} />
-                <span className="mt-1 rounded-full bg-black/40 px-3 py-1 text-xs tracking-[0.5px] text-white backdrop-blur-sm">
-                  Scratch here to reveal
+                <span className="num font-display text-[26px] font-semibold leading-none tracking-[-0.01em]">
+                  ₹250 – ₹750
                 </span>
+                <span className="mt-2 text-xs text-ink/75">off your first order</span>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {sparks.map((sp) => (
-            <motion.span
-              key={sp.id}
-              className="pointer-events-none absolute rounded-full"
-              style={{ left: sp.x, top: sp.y, width: sp.size, height: sp.size, background: sp.color, boxShadow: `0 0 6px ${sp.color}` }}
-              initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              animate={{ opacity: 0, x: sp.dx, y: sp.dy, scale: 0.3 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-            />
-          ))}
         </motion.div>
         )}
       </div>
 
       {/* Pointer events are not guaranteed -- a trackpad, a screen reader, or a browser that swallows
-          them all end at the same dead card. This is the way out, visible from the start. */}
-      {!revealed && (
+          them all end at the same dead card. This is the way out, visible from the start. The sealed
+          card does not need it: "Claim my offer" sits under it and goes to the same place. */}
+      {!revealed && !sealed && (
         <button
           type="button"
           onClick={finish}
-          className="absolute bottom-2 right-3 z-10 text-[11px] text-white/90 underline underline-offset-2"
+          className="absolute bottom-2 right-3 z-10 text-[11px] text-ink/75 underline underline-offset-2"
         >
           Reveal
         </button>
@@ -400,8 +360,8 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
 
       <style>{`
         .th-scratch-shimmer {
-          background: linear-gradient(100deg, transparent 0%, rgba(255,236,220,.32) 50%, transparent 100%);
-          animation: thScratchShimmer 2.6s ease-in-out infinite;
+          background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.38) 50%, transparent 100%);
+          animation: thScratchShimmer 4s ease-in-out infinite;
         }
         @keyframes thScratchShimmer {
           0% { transform: translateX(0); }
@@ -409,64 +369,6 @@ export default function ScratchCard({ prize = null, sealed = false, startReveale
         }
       `}</style>
     </motion.div>
-  );
-}
-
-// The idle hint: a pointing finger dragging a zigzag across the foil, the trail drawn under it as it
-// goes -- it shows the GESTURE, where the old open palm read as "stop" (user, 2026-12-06: "the hand
-// can be better"). Trail and fingertip share one set of points and one clock, so the line is always
-// drawn exactly where the tip is.
-const HINT_W = 170;
-const HINT_H = 84;
-const HINT_PTS = [
-  [18, 64],
-  [62, 22],
-  [106, 64],
-  [150, 22],
-];
-const HINT_PATH = `M${HINT_PTS.map((p) => p.join(" ")).join(" L")}`;
-const HAND = 46; // px; the fingertip sits at (8, 2) of the 24-unit glyph
-const TIP = [(8 / 24) * HAND, (2 / 24) * HAND];
-const HINT_CYCLE = { duration: 1.7, repeat: Infinity, repeatDelay: 0.7, ease: "easeInOut" };
-
-function ScratchHint({ reduce }) {
-  const xs = HINT_PTS.map(([x]) => x - TIP[0]);
-  const ys = HINT_PTS.map(([, y]) => y - TIP[1]);
-  return (
-    <div className="relative" style={{ width: HINT_W, height: HINT_H }} aria-hidden>
-      <svg className="absolute inset-0" width={HINT_W} height={HINT_H} viewBox={`0 0 ${HINT_W} ${HINT_H}`} fill="none">
-        <motion.path
-          d={HINT_PATH}
-          stroke="rgba(255,240,230,0.75)"
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: reduce ? 1 : 0, opacity: reduce ? 0.6 : 1 }}
-          animate={reduce ? {} : { pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
-          transition={{ ...HINT_CYCLE, times: [0, 0.82, 1] }}
-        />
-      </svg>
-      <motion.svg
-        className="absolute left-0 top-0"
-        width={HAND}
-        height={HAND}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ x: xs[reduce ? 1 : 0], y: ys[reduce ? 1 : 0] }}
-        animate={reduce ? {} : { x: [...xs, xs[3]], y: [...ys, ys[3]], scale: [1, 0.94, 0.94, 0.94, 1] }}
-        transition={{ ...HINT_CYCLE, times: [0, 0.27, 0.54, 0.82, 1] }}
-        style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.4))" }}
-      >
-        <path d="M10 9.5V4a2 2 0 0 0-4 0v10" fill="rgba(255,255,255,0.22)" />
-        <path d="M14 10V9a2 2 0 0 0-4 0v1" />
-        <path d="M18 11v-1a2 2 0 0 0-4 0" />
-        <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" fill="rgba(255,255,255,0.22)" />
-      </motion.svg>
-    </div>
   );
 }
 

@@ -8,6 +8,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ProductReviews from "@/components/product/ProductReviews";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import HomeFaqs from "@/components/home/HomeFaqs";
+import OurWork from "@/components/home/OurWork";
 import ShopByType from "@/components/home/ShopByType";
 import WhyMaterial from "@/components/home/WhyMaterial";
 import ProductPage from "./ProductPage";
@@ -180,6 +181,10 @@ export default async function Page({ params }) {
           </div>
         </section>
       )}
+
+      {/* Real installs, after the alternatives: how laminate looks once it is in a room. The same
+          block as the homepage, and absent until a project is published. */}
+      <OurWork className="mt-6 lg:mt-10" />
 
       {/* The customer's own research trail -- for tiles, the shelf they actually come back to.
           Renders nothing on a first visit. */}

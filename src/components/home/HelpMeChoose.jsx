@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { WHATSAPP_NUMBER } from "@/data/footer";
+import { pushPromoClick } from "@/lib/gtm";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import WhatsappIcon from "@/components/common/WhatsappIcon";
 
@@ -45,6 +46,8 @@ export default function HelpMeChoose() {
       ...QUESTIONS.map((question) => `${question.answer}: ${answers.get(question.name)}`),
     ]);
 
+    // A form, not a link, so ContactClicks cannot see it.
+    pushPromoClick("helpMeChooseWhatsapp");
     // noopener because the opened tab is whatsapp.com, not ours.
     window.open(url, "_blank", "noopener");
     setOpen(false);
