@@ -221,7 +221,7 @@ export default async function ArticlePage({ params }) {
             <ArticleToc toc={toc} articleId="article-body" variant="inline" />
             {whatsapp && (
               <a
-                data-promo="guideSidebarWhatsapp"
+                data-promo="Guide sidebar"
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -275,7 +275,7 @@ export default async function ArticlePage({ params }) {
             </Link>
             {whatsapp && (
               <a
-                data-promo="guideEndWhatsapp"
+                data-promo="Guide end"
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"

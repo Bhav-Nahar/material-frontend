@@ -64,7 +64,7 @@ export default function SearchHelp({ query, size = "inline", className = "", pho
 
   const whatsapp = (
     <a
-      data-promo={photo ? "photoSearchResultsWhatsapp" : "searchHelpWhatsapp"}
+      data-promo={photo ? "Photo search results" : "Search help"}
       href={link}
       target="_blank"
       rel="noopener noreferrer"
@@ -78,7 +78,7 @@ export default function SearchHelp({ query, size = "inline", className = "", pho
   );
   const call = (
     <a
-      data-promo={photo ? "photoSearchResultsCall" : "searchHelpCall"}
+      data-promo={photo ? "Photo search results" : "Search help"}
       href={`tel:+${WHATSAPP_NUMBER}`}
       onClick={track("call")}
       className="flex items-center justify-center gap-2 rounded-sm border border-surface/30 px-4 py-3 text-sm text-surface transition-colors hover:border-surface"
@@ -102,7 +102,7 @@ export default function SearchHelp({ query, size = "inline", className = "", pho
           </span>
         </p>
         <a
-          data-promo={photo ? "photoSearchResultsWhatsapp" : "searchHelpWhatsapp"}
+          data-promo={photo ? "Photo search results" : "Search help"}
           href={link}
           target="_blank"
           rel="noopener noreferrer"

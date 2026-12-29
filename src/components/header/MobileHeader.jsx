@@ -917,7 +917,7 @@ export default function MobileHeader({ menuData }) {
           <div className="px-4 space-y-1">
             {/* The REAL number from data/footer.js — this shipped pointing at +91 0000000000, so
                 every enquiry from the menu's most prominent contact card silently died. */}
-            <a data-promo="mobileMenuWhatsapp" href={buildWhatsappLink(WHATSAPP_NUMBER, ["I want to know more about Texture House"])} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 border border-gray-100 rounded-lg group active:bg-gray-50 bg-paper">
+            <a data-promo="Mobile menu" href={buildWhatsappLink(WHATSAPP_NUMBER, ["I want to know more about Texture House"])} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 border border-gray-100 rounded-lg group active:bg-gray-50 bg-paper">
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center">
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">

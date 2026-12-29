@@ -577,6 +577,17 @@ export const pushPromoClick = (creativeName, { productId, promoName } = {}) => {
   });
 };
 
+/**
+ * Any WhatsApp click. ONE creative_name for all of them, so an ads conversion needs a single GTM
+ * trigger, and promo_name says where the button was (user, 2026-12-29). The page is location_id.
+ */
+export const pushWhatsappClick = (place, { productId } = {}) =>
+  pushPromoClick("whatsappClick", { productId, promoName: place });
+
+/** Any phone number click, the same way. */
+export const pushCallClick = (place, { productId } = {}) =>
+  pushPromoClick("callClick", { productId, promoName: place });
+
 /* ------------------------------------------------------------------- checkout funnel */
 
 /**

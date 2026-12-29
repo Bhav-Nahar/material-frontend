@@ -392,7 +392,7 @@ export default function ProductCard({ product, priority = false, list = "", inde
           from being logged as a product click by onCardClick. */}
       {sampleLink && (
         <a
-          data-promo="productCardSampleWhatsapp"
+          data-promo="Product card sample"
           data-product-id={product.id ?? ""} // "" and not absent, or a PDP's own product is reported
           href={sampleLink}
           target="_blank"

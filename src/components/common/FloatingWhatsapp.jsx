@@ -21,7 +21,7 @@ export default function FloatingWhatsapp() {
 
   return (
     <a
-      data-promo="floatingWhatsapp"
+      data-promo="Floating button"
       href={buildWhatsappLink(WHATSAPP_NUMBER, lines)}
       target="_blank"
       rel="noopener noreferrer"
