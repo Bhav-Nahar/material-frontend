@@ -20,7 +20,7 @@
                 {
                   "namespace": "custom",
                   "key": "menu_subtitle",
-                  "value": "767 designs · 2 sizes · 1–2 mm"
+                  "value": "802 designs · 2 sizes · 0.85–2 mm"
                 }
               ]
             }
@@ -82,7 +82,7 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_f65abcfd-0d65-42c5-92d7-39b9fe9d2775.jpg?v=1796321813"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_55b083a8-d782-47b7-9166-569129aa2a65.jpg?v=1797052393"
                     },
                     "metafields": {
                       "nodes": []
@@ -157,13 +157,122 @@
                   "resource": {
                     "__typename": "Collection",
                     "image": {
-                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_16167650-2740-4dd8-9b60-942faba3e6fc.jpg?v=1796321672"
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_97cbc556-dba4-4357-bfa4-35eaa3c2dae0.jpg?v=1797051842"
                     },
                     "metafields": {
                       "nodes": []
                     }
                   },
                   "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by look",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Wood",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden&filter.v.m.custom.finish=Veneer+Wood&filter.v.m.custom.finish=Textured+Wood",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_ad965fc8-f145-4c6e-a23c-5bc89d1720f9.jpg?v=1796321566"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Textured",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Textured+decorative&filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.thickness_mm=1.0&filter.v.m.custom.thickness_mm=2.0",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_8b3138e3-dd44-4b0c-835b-5c2b8702e138.jpg?v=1796321793"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Cork",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.thickness_mm=1.2",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_caca5c44-f9dc-495b-ba62-e9cb6d16d806.jpg?v=1796321732"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Metallic",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Metallic&filter.v.m.custom.finish=Metallic+Matt&filter.v.m.custom.finish=Metallic+Gloss",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_7cec61ee-e27c-4426-a725-996c90cbaf10.jpg?v=1796321522"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Price per sheet",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Under ₹1,000",
+                  "url": "https://material.in/collections/laminates?price.lte=1000",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "₹1,000 – 2,000",
+                  "url": "https://material.in/collections/laminates?price.gte=1000&price.lte=2000",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "₹2,000 – 3,000",
+                  "url": "https://material.in/collections/laminates?price.gte=2000&price.lte=3000",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "₹3,000 – 5,000",
+                  "url": "https://material.in/collections/laminates?price.gte=3000&price.lte=5000",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Above ₹5,000",
+                  "url": "https://material.in/collections/laminates?price.gte=5000",
+                  "resource": null,
+                  "zoom": false,
                   "items": []
                 }
               ]
@@ -204,20 +313,6 @@
                 {
                   "title": "Textured",
                   "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Texture&filter.v.m.custom.finish=Textured+Matte&filter.v.m.custom.finish=Textured+decorative&filter.v.m.custom.finish=Textured+Stone&filter.v.m.custom.finish=Textured+Wood",
-                  "resource": null,
-                  "zoom": false,
-                  "items": []
-                },
-                {
-                  "title": "Woodgrain",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Synchro+Wooden&filter.v.m.custom.finish=Veneer+Wood",
-                  "resource": null,
-                  "zoom": false,
-                  "items": []
-                },
-                {
-                  "title": "Metallic",
-                  "url": "https://material.in/collections/laminates?filter.v.m.custom.finish=Metallic&filter.v.m.custom.finish=Metallic+Matt&filter.v.m.custom.finish=Metallic+Gloss",
                   "resource": null,
                   "zoom": false,
                   "items": []
@@ -446,6 +541,13 @@
               "url": "https://material.in#",
               "resource": null,
               "items": [
+                {
+                  "title": "0.85 mm",
+                  "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=0.85",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
                 {
                   "title": "1 mm",
                   "url": "https://material.in/collections/laminates?filter.v.m.custom.thickness_mm=1.0",
@@ -1021,7 +1123,7 @@
             "handle": "polymer-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_ad965fc8-f145-4c6e-a23c-5bc89d1720f9.jpg?v=1796321566"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_1883da20-c727-4315-bdd8-ddcecf5e70e3.jpg?v=1796321563"
             },
             "metafields": {
               "nodes": [
@@ -1329,14 +1431,14 @@
             "handle": "leather-laminates",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_d90c2aaa-4141-44b8-84bc-2ced322b1ea7.jpg?v=1796321813"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_b5deb2f2-fb29-4036-9bb5-400cfbb70d14.jpg?v=1797052391"
             },
             "metafields": {
               "nodes": [
                 {
                   "namespace": "custom",
                   "key": "menu_subtitle",
-                  "value": "86 designs · 2 sizes · 1.5–1.8 mm"
+                  "value": "93 designs · 2 sizes · 0.85–1.8 mm"
                 }
               ]
             }
@@ -1350,6 +1452,13 @@
                 {
                   "title": "Matte",
                   "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Soft touch",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.finish=Suede",
                   "resource": null,
                   "zoom": false,
                   "items": []
@@ -1563,6 +1672,13 @@
               "url": "https://material.in#",
               "resource": null,
               "items": [
+                {
+                  "title": "0.85 mm",
+                  "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.thickness_mm=0.85",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
                 {
                   "title": "1.5 mm",
                   "url": "https://material.in/collections/leather-laminates?filter.v.m.custom.thickness_mm=1.5",
@@ -2135,27 +2251,78 @@
           ]
         },
         {
-          "title": "Panels",
+          "title": "Louvers & Panels",
           "url": "https://material.in/collections/panels",
-          "zoom": true,
+          "zoom": false,
           "resource": {
             "__typename": "Collection",
             "handle": "panels",
             "productsCount": null,
             "image": {
-              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e203ce8d-55bd-4027-8bae-8c045a8f3036.jpg?v=1796321878"
+              "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/TR_6570_-_Pomelle.png?v=1798523917"
             },
             "metafields": {
               "nodes": [
                 {
                   "namespace": "custom",
                   "key": "menu_subtitle",
-                  "value": "75 designs · 8 × 2 ft · 2 mm"
+                  "value": "154 designs · 2–12 mm"
                 }
               ]
             }
           },
           "items": [
+            {
+              "title": "Shop by type",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Louvers",
+                  "url": "https://material.in/collections/louvers",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/TR_6569_-_American_Walnut.png?v=1798523916"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "Metal panels",
+                  "url": "https://material.in/collections/panels?filter.v.option.size=8X2",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e203ce8d-55bd-4027-8bae-8c045a8f3036.jpg?v=1796321878"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                }
+              ]
+            },
+            {
+              "title": "Shop by finish",
+              "url": "https://material.in#",
+              "resource": null,
+              "items": [
+                {
+                  "title": "Matte",
+                  "url": "https://material.in/collections/panels?filter.v.m.custom.finish=Matte",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                }
+              ]
+            },
             {
               "title": "Shop by colour",
               "url": "https://material.in#",
@@ -2198,6 +2365,21 @@
                     "__typename": "Collection",
                     "image": {
                       "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio.jpg?v=1796321186"
+                    },
+                    "metafields": {
+                      "nodes": []
+                    }
+                  },
+                  "zoom": true,
+                  "items": []
+                },
+                {
+                  "title": "Black",
+                  "url": "https://material.in/collections/panels?filter.p.m.custom.colour_family=Black",
+                  "resource": {
+                    "__typename": "Collection",
+                    "image": {
+                      "url": "https://cdn.shopify.com/s/files/1/0783/9472/0342/files/studio_e8d860f9-6adc-44d7-9a0f-eab3134292e5.jpg?v=1796321190"
                     },
                     "metafields": {
                       "nodes": []
@@ -2336,6 +2518,13 @@
                 {
                   "title": "2 mm",
                   "url": "https://material.in/collections/panels?filter.v.m.custom.thickness_mm=2.0",
+                  "resource": null,
+                  "zoom": false,
+                  "items": []
+                },
+                {
+                  "title": "12 mm",
+                  "url": "https://material.in/collections/panels?filter.v.m.custom.thickness_mm=12.0",
                   "resource": null,
                   "zoom": false,
                   "items": []

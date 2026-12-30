@@ -49,6 +49,10 @@ export const LOOK_IMAGES = {
  *
  * `blurb` is merchandising copy, drafted from the product data -- edit freely. A type with
  * `links` covers several thin collections in one card (11, 11 and 6 products at launch).
+ *
+ * `photo` says which shot stands for the type, matched on alt text; the default is the studio shot.
+ * `filter` makes a type out of part of a collection: Storefront ProductFilter syntax for its count,
+ * price and photo, with `query` as the same filter on the collection page's URL.
  */
 export const LAMINATE_TYPES = [
   {
@@ -84,6 +88,7 @@ export const LAMINATE_TYPES = [
   {
     title: "Fluted, Linen & Fabric", handle: "fluted-laminates",
     blurb: "Small-batch textured finishes",
+    image: `${CDN}/studio_8491babb-49d4-476b-aef7-248666c4fcef.jpg?v=1796321502`,
     links: [
       ["Fluted", "fluted-laminates"],
       ["Linen", "linen-laminates"],
@@ -91,15 +96,30 @@ export const LAMINATE_TYPES = [
     ],
   },
   {
-    title: "Panels", handle: "panels",
-    blurb: "Decorative wall panels",
+    // No studio shots: a louver's "main photo" is the surface itself, edge to edge.
+    title: "Louvers", handle: "louvers",
+    blurb: "Ribbed wood-look wall panels, 12 mm",
+    image: `${CDN}/TR_6568_-_Golden_Teak.png?v=1798523914`,
+    photo: /main photo/i,
+  },
+  {
+    // The panels collection holds the louvers too. 8X2 is the metal panels' sheet size and no louver
+    // has one, so this is the metal panels alone. Drop both filters if they get their own collection.
+    title: "Metal Panels", handle: "panels",
+    blurb: "Decorative metal wall panels, 2 mm",
+    image: `${CDN}/studio_a324220c-7265-440b-a6df-05029b6a5006.jpg?v=1796321878`,
+    query: "filter.v.option.size=8X2",
+    filter: '{ variantOption: { name: "size", value: "8X2" } }',
   },
 ];
 
-/** The search popup's category row: the six main types (they all have a photo to show). */
-export const SEARCH_CATEGORIES = LAMINATE_TYPES.slice(0, 6).map((t) => ({
+export const typeHref = (t) => `/collections/${t.handle}${t.query ? `?${t.query}` : ""}`;
+
+/** The search popup's and empty cart's category tiles: every type. Nine fills their three-across
+ * grid, so each type needs an `image` above. */
+export const SEARCH_CATEGORIES = LAMINATE_TYPES.map((t) => ({
   title: t.title,
-  href: `/collections/${t.handle}`,
+  href: typeHref(t),
   image: t.image,
 }));
 
@@ -120,4 +140,5 @@ export const POPULAR_SEARCHES = [
   { term: "High gloss acrylic", href: "/collections/acrylic-laminate", type: "Acrylic" },
   { term: "Leather finish laminates", href: "/collections/leather-laminates", type: "Leather" },
   { term: "Fluted laminates", href: "/collections/fluted-laminates", type: "ASA" },
+  { term: "Wood-look louvers", href: "/collections/louvers", type: "Louvers" },
 ].map(({ type, ...p }) => ({ ...p, image: SEARCH_CATEGORIES.find((c) => c.title === type)?.image }));

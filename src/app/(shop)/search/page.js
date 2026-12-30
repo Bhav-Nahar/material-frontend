@@ -251,6 +251,7 @@ function Empty({ query }) {
             { label: "Acrylic", href: "/collections/acrylic-laminate" },
             { label: "Leather", href: "/collections/leather-laminates" },
             { label: "Fluted", href: "/collections/fluted-laminates" },
+            { label: "Louvers", href: "/collections/louvers" },
           ].map((c) => (
             <li key={c.href}>
               <Link
