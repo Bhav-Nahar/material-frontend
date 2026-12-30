@@ -85,8 +85,9 @@ export default function Navbar({ hideTop, menuData }) {
           </motion.div>
         </div>
 
-        {/* Navigation Menu - Stays centered */}
-        <ul className="flex items-center lg:text-xs xl:text-sm uppercase transition-all duration-300 gap-8">
+        {/* Navigation Menu - Stays centered. Tighter below xl: nine items at full size run under the
+            sticky logo at 1024px. */}
+        <ul className="flex items-center lg:text-xs xl:text-sm uppercase transition-all duration-300 gap-4 xl:gap-8">
           {MEGA_MENU.map((menu, index) => {
             const isActive =
               pathname === menu.href ||
@@ -119,7 +120,7 @@ export default function Navbar({ hideTop, menuData }) {
                     onFocus={() => handleEnter(index)}
                     aria-expanded={hasDropdown(menu) ? activeMenu === index : undefined}
                     className={cn(
-                      "block py-4 tracking-normal transition-all duration-200 uppercase text-sm leading-none font-medium",
+                      "block py-4 tracking-normal transition-all duration-200 uppercase text-[13px] xl:text-sm leading-none font-medium",
                       isActive || isHovered
                         ? "text-primary"
                         : "text-gray-900 hover:text-primary",
@@ -131,7 +132,7 @@ export default function Navbar({ hideTop, menuData }) {
                 ) : (
                   <span
                     className={cn(
-                      "block py-4 tracking-normal transition-all duration-200 uppercase text-sm leading-none font-medium cursor-default",
+                      "block py-4 tracking-normal transition-all duration-200 uppercase text-[13px] xl:text-sm leading-none font-medium cursor-default",
                       isActive || isHovered
                         ? "text-primary"
                         : "text-gray-900",
@@ -190,6 +191,14 @@ export default function Navbar({ hideTop, menuData }) {
                   menu.type === "image-grid" ||
                   (baseCols === 0 && cardCols > 0);
 
+                // Two short columns share a track where there is a type grid to make room for: price
+                // sits under look, size under thickness.
+                const tracks = (menu.columns ?? []).reduce((out, col) => {
+                  if (!typePanel && out.length && /price|size/i.test(col.title ?? "")) out.at(-1).push(col);
+                  else out.push([col]);
+                  return out;
+                }, []);
+
                 let gridTemplate;
 
                 if (isImageOnly) {
@@ -201,12 +210,12 @@ export default function Navbar({ hideTop, menuData }) {
                   
                   if (hasFeaturedItems) weights.push(1.2); 
 
-                  menu.columns?.forEach(col => {
+                  tracks.forEach(([col]) => {
                     const title = col.title?.toLowerCase();
                     // The picture-led column ("Shop by type", the jewelry build's "Shop by style")
                     // is the wide one, three across -- Lucira's hierarchy. Colour is two across.
                     const isByStyle = /style|type/.test(title ?? "");
-                    weights.push(isByStyle ? 2.6 : /colou?r/.test(title ?? "") ? 1.7 : 1);
+                    weights.push(isByStyle ? 2.6 : /colou?r/.test(title ?? "") ? 2 : 1);
                   });
 
                   for (let i = 0; i < cardCols; i++) {
@@ -340,7 +349,9 @@ export default function Navbar({ hideTop, menuData }) {
                       )}
 
                       {/* TEXT COLUMNS (RESTORED ICON LOGIC) */}
-                      {menu.columns?.map((col, i) => {
+                      {tracks.map((track, t) => (
+                        <div key={t} className="space-y-8">
+                      {track.map((col, i) => {
                         const title = col.title?.toLowerCase();
                         /* Lucira's spacing, in three weights (user, 2026-12-02):
                              - the MAIN column (type): 48px swatches, three across, a 72px row pitch;
@@ -359,9 +370,9 @@ export default function Navbar({ hideTop, menuData }) {
                             <ul className={cn(
                               "font-medium text-zinc-500",
                               isGridCol
-                                ? "grid grid-cols-3 gap-x-6 gap-y-6"
+                                ? "grid grid-cols-2 gap-x-6 gap-y-6 xl:grid-cols-3"
                                 : /colou?r/.test(title ?? "")
-                                  ? "grid grid-cols-2 gap-x-6 gap-y-4"
+                                  ? "grid grid-cols-2 gap-x-3 gap-y-4 xl:gap-x-6"
                                   : "space-y-4"
                             )}>
                               {col.items.map((item, j) => {
@@ -407,6 +418,8 @@ export default function Navbar({ hideTop, menuData }) {
                           </div>
                         );
                       })}
+                        </div>
+                      ))}
 
                       {/* "View all": the type's room look (or full studio shot), its name, the
                           facts that set it apart, one action. */}

@@ -45,6 +45,7 @@ const SEARCH_PLACEHOLDERS = [
   "High gloss acrylic",
   "Leather finish laminates",
   "Fluted laminates",
+  "Wood-look louvers",
 ];
 
 export default function MainHeader() {

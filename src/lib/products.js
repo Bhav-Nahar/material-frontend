@@ -146,9 +146,10 @@ export async function predictiveSearch(term, limit = 6) {
 /**
  * Collections that hold the WHOLE range (or nothing a shopper browses). Every laminate sits in
  * `laminates` AND in its own type -- `leather-laminates`, `digital-laminates`... -- and Shopify
- * lists `laminates` first, so "the product's first collection" meant "all laminates".
+ * lists `laminates` first, so "the product's first collection" meant "all laminates". `panels` is the
+ * same for louvers; a metal panel is in nothing narrower, so it still falls back to `panels`.
  */
-const BROAD_COLLECTIONS = new Set(["laminates", "frontpage"]);
+const BROAD_COLLECTIONS = new Set(["laminates", "panels", "frontpage"]);
 
 /**
  * The collection that says what a product IS: its type collection (Leather Laminates) rather than

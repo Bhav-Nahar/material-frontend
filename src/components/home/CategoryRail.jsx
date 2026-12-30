@@ -5,7 +5,7 @@ import { promoClickName } from "@/lib/gtm";
 import { getTypes } from "./ShopByType";
 
 // Labels for an 84px tile: one short word each, so no name wraps to three lines.
-const SHORT = { "Fluted, Linen & Fabric": "Fluted", "Solid Colour": "Solid colour", "Digital Print": "Digital print" };
+const SHORT = { "Fluted, Linen & Fabric": "Fluted", "Solid Colour": "Solid colour", "Digital Print": "Digital print", "Metal Panels": "Metal panels" };
 
 /**
  * Mobile content rail above the hero — the jewelry build's MobileCategorySlider, in Material's
@@ -22,9 +22,9 @@ export default async function CategoryRail() {
   const all = CATEGORIES.find((c) => c.handle === "laminates");
   const types = (await getTypes()).filter((t) => t.count > 0 && t.image);
   const items = [
-    ...(all ? [{ title: "All laminates", name: "All laminates", handle: all.handle, image: all.image }] : []),
+    ...(all ? [{ title: "All laminates", name: "All laminates", handle: all.handle, href: `/collections/${all.handle}`, image: all.image }] : []),
     // `name` is the full title: the click is reported as the Shop by type card is, not shortened.
-    ...types.map((t) => ({ title: SHORT[t.title] ?? t.title, name: t.title, handle: t.handle, image: t.image, zoom: true })),
+    ...types.map((t) => ({ title: SHORT[t.title] ?? t.title, name: t.title, handle: t.handle, href: t.href, image: t.image, zoom: t.zoom })),
   ];
   if (items.length === 0) return null;
 
@@ -44,7 +44,7 @@ export default async function CategoryRail() {
           <li key={category.handle} className="w-[76px] shrink-0">
             <PromoLink
               creativeName={promoClickName("topCategory", category.name)}
-              href={`/collections/${category.handle}`}
+              href={category.href}
               prefetch={false}
               className="flex flex-col gap-2 active:opacity-70"
             >

@@ -14,11 +14,18 @@
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "texture-house-frontend-cache" }
   ],
 
-  // Background regeneration of stale pages (open-next.config.ts: doQueue).
+  // Background regeneration of stale pages (doQueue) and the record of on-demand refreshes from
+  // /api/revalidate (doShardedTagCache) -- see open-next.config.ts. Deploys create both.
   "durable_objects": {
-    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] },
+    { "tag": "v2", "new_sqlite_classes": ["DOShardedTagCache"] }
+  ],
 
   // No "images" binding on purpose: product photos go through the Shopify CDN loader
   // (next.config.mjs), so Cloudflare Images would bill for resizing Shopify already does.

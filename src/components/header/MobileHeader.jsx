@@ -47,6 +47,7 @@ const SEARCH_PLACEHOLDERS = [
   "High gloss acrylic",
   "Leather finish laminates",
   "Fluted laminates",
+  "Wood-look louvers",
 ];
 
 function SafeImage({ src, alt, fallback = null, ...props }) {

@@ -1,4 +1,4 @@
-import { LAMINATE_TYPES } from "@/data/catalog";
+import { LAMINATE_TYPES, typeHref } from "@/data/catalog";
 import { PRODUCT_FIELDS, mapProducts, storefront } from "@/lib/products";
 import ShopByTypeGrid from "./ShopByTypeGrid";
 
@@ -13,17 +13,19 @@ import ShopByTypeGrid from "./ShopByTypeGrid";
  * sheet's per-sq-ft figure. Sheet sizes differ (8x4, 10x4), so a bigger sheet can be slightly
  * cheaper per sq ft -- close enough for "from", and the price of a real product.
  */
-const statsQuery = (handles) => `
+const statsQuery = (handles, typeFilters) => {
+  const where = (h) => (typeFilters[h] ? `, filters: [${typeFilters[h]}]` : "");
+  return `
   query ShopByType {
     ${handles
       .map(
         (h, i) => `t${i}: collection(handle: "${h}") {
       image { url }
-      cheapest: products(first: 1, sortKey: PRICE) {
+      cheapest: products(first: 1, sortKey: PRICE${where(h)}) {
         filters { id values { count } }
         nodes { ${PRODUCT_FIELDS} }
       }
-      top: products(first: 9, sortKey: BEST_SELLING) {
+      top: products(first: 9, sortKey: BEST_SELLING${where(h)}) {
         nodes { featuredImage { url altText } }
       }
     }`
@@ -31,13 +33,15 @@ const statsQuery = (handles) => `
       .join("\n")}
   }
 `;
+};
 
 /** Exported for TradeDesk's material board: same studio-shot choice, and the identical request is
  * deduped by Next's fetch cache, so it costs nothing extra. */
 export async function getTypes() {
   const handlesOf = (t) => t.links?.map(([, h]) => h) ?? [t.handle];
   const handles = [...new Set(LAMINATE_TYPES.flatMap(handlesOf))];
-  const data = await storefront("ShopByType", statsQuery(handles), {});
+  const typeFilters = Object.fromEntries(LAMINATE_TYPES.map((t) => [t.handle, t.filter]));
+  const data = await storefront("ShopByType", statsQuery(handles, typeFilters), {});
 
   const byHandle = Object.fromEntries(
     handles.map((h, i) => {
@@ -67,22 +71,27 @@ export async function getTypes() {
 
     // Photo, in order of preference:
     //  1. the collection's own image in Shopify -- upload one and it wins, no code change;
-    //  2. a STUDIO shot (the sheet against a wall). "In hand" shots carry a caption baked into the
+    //  2. the type's `photo` shot, by default a STUDIO shot (the sheet against a wall). "In hand" shots carry a caption baked into the
     //     image that a crop cuts in half, and mixing the two makes the grid look uneven. The alt
     //     text says which is which ("... – studio shot" / "... – in hand");
     //  3. any photo. Skips each type's top 4 when it can: the Top selling shelf just above shows
     //     exactly those, and the same photo twice on one screen reads as a mistake.
     const top = covered.flatMap((s) => s.top);
     const pool = top.length > 4 ? top.slice(4) : top;
-    const studio = pool.find((img) => /studio/i.test(img.altText ?? "")) ?? top.find((img) => /studio/i.test(img.altText ?? ""));
-    const image = covered.find((s) => s.image)?.image ?? studio?.url ?? pool[0]?.url ?? type.image ?? null;
+    const wanted = (img) => (type.photo ?? /studio shot/i).test(img.altText ?? "");
+    const shot = pool.find(wanted) ?? top.find(wanted) ?? pool[0];
+    const own = covered.find((s) => s.image)?.image;
+    const image = own ?? shot?.url ?? type.image ?? null;
 
     return {
       title: type.title,
       handle: type.handle,
+      href: typeHref(type),
       count: covered.reduce((n, s) => n + s.count, 0),
       from: from ? { price: from.price, unit: from.unit } : null,
       image,
+      // Small tiles crop in on the sheet, which only makes sense on a studio shot.
+      zoom: !own && /studio shot/i.test(shot?.altText ?? ""),
     };
   });
 }
@@ -107,7 +116,7 @@ export default async function ShopByType({ title = "Shop by type" }) {
         <h2 id="shop-by-type" className="text-xl lg:text-3xl">
           {title}
         </h2>
-        <p className="mt-1.5 text-sm text-subtle">Solid colour, acrylic, polymer, leather and more</p>
+        <p className="mt-1.5 text-sm text-subtle">Solid colour, acrylic, leather, louvers and more</p>
       </div>
 
       <ShopByTypeGrid types={types.map((t) => ({ ...t, meta: factLine(t), metaShort: factLine({ ...t, from: null }) }))} />

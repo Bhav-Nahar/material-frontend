@@ -64,16 +64,47 @@ const TYPES = [
   ['Fabric','/collections/fabric-laminates'],
 ];
 
+// All Laminates only. The `look` metafield is not a filter in Search & Discovery (Shopify ignores it
+// and returns everything), so a look is spelled with facets that are, and only where they pick out
+// exactly that look (checked against the metafield 2026-12-30). Marble, stone and liners have no such
+// combination: turn the Look filter on there, then link filter.p.m.custom.look=Marble.
+const LOOKS = [
+  ['Wood', { [FINISH]: ['Synchro Wooden', 'Veneer Wood', 'Textured Wood'] }],
+  ['Textured', { [FINISH]: ['Textured decorative', 'Textured Matte'], [THICKNESS]: ['1.0', '2.0'] }],
+  ['Cork', { [FINISH]: ['Textured Matte'], [THICKNESS]: ['1.2'] }],
+  ['Metallic', { [FINISH]: ['Metallic', 'Metallic Matt', 'Metallic Gloss'] }],
+];
+// Finish groups that would list the same sheets as a look right beside them.
+const FINISHES_IN_LOOKS = ['Woodgrain', 'Metallic'];
+
+// Rupees per sheet, as the collection page's price slider reads them. Both ends are inclusive.
+const PRICES = [
+  ['Under ₹1,000', 'price.lte=1000'],
+  ['₹1,000 – 2,000', 'price.gte=1000&price.lte=2000'],
+  ['₹2,000 – 3,000', 'price.gte=2000&price.lte=3000'],
+  ['₹3,000 – 5,000', 'price.gte=3000&price.lte=5000'],
+  ['Above ₹5,000', 'price.gte=5000'],
+];
+
+// Metal panels have no collection of their own: 8X2 is their sheet size, and no louver has a size.
+// Same link as LAMINATE_TYPES in src/data/catalog.js.
+const PANEL_TYPES = [
+  ['Louvers', '/collections/louvers', /main photo/i],
+  ['Metal panels', `/collections/panels?${SIZE}=8X2`],
+];
+
 // Groups are filled per collection from its live facets (see shopBy below).
 const CATEGORIES = [
-  { title: 'All Laminates', handle: 'laminates', image: `${CDN}/Laminates.jpg`, types: true },
+  { title: 'All Laminates', handle: 'laminates', image: `${CDN}/Laminates.jpg`, types: TYPES, looks: LOOKS, prices: PRICES },
   { title: 'Solid Colour', handle: 'solid-colour-laminates' },
   { title: 'Acrylic', handle: 'acrylic-laminate' },
   { title: 'Polymer', handle: 'polymer-laminates' },
   { title: 'Leather', handle: 'leather-laminates' },
   { title: 'ASA', handle: 'asa-laminates' },
   { title: 'Digital Print', handle: 'digital-laminates' },
-  { title: 'Panels', handle: 'panels' },
+  // One item for both (user, 2026-12-30): the panels collection already holds every louver. Its
+  // pictures are louvers' "main photo", the bare surface, since louvers have no studio shot.
+  { title: 'Louvers & Panels', handle: 'panels', shot: /main photo/i, types: PANEL_TYPES },
 ];
 
 /* ---------------------------------------------------------------- pictures (user, 2026-12-02)
@@ -130,8 +161,9 @@ const PICTURE_QUERY = `
 function toFilters(query) {
   const filters = [];
   for (const [key, value] of new URLSearchParams(query)) {
+    if (key === SIZE) { filters.push({ variantOption: { name: 'size', value } }); continue; }
     const m = key.match(/^filter\.(p|v)\.m\.([^.]+)\.(.+)$/);
-    if (!m) return null; // size/option links: no picture
+    if (!m) return null; // no picture
     const field = m[1] === 'p' ? 'productMetafield' : 'variantMetafield';
     filters.push({ [field]: { namespace: m[2], key: m[3], value } });
   }
@@ -152,7 +184,7 @@ const PATTERNED = /digital|fabric|fluted|linen|textured|\b&\b/i;
 // vein, which is not what someone tapping "Blue" expects to see.
 const PRINT = /marble|statuario|onyx|stone|granite|wood|oak|walnut|teak|vein/i;
 
-async function picture(handle, filters = [], { preferCollectionImage = true, word = null } = {}) {
+async function picture(handle, filters = [], { preferCollectionImage = true, word = null, shot = null } = {}) {
   const data = await gql(PICTURE_QUERY, { handle, filters });
   const c = data?.collection;
   if (!c) return null;
@@ -163,11 +195,12 @@ async function picture(handle, filters = [], { preferCollectionImage = true, wor
   const wordRe = word ? new RegExp(`\\b${word}\\b`, 'i') : null;
   const candidates = c.products.nodes.flatMap((p, rank) =>
     p.images.nodes.map((img) => {
-      const studio = /studio/i.test(img.altText ?? '');
+      const studio = /studio shot/i.test(img.altText ?? ''); // not /studio/: "Studio Clay" is a colour
       const score =
         (wordRe ? (PRINT.test(p.title) ? -8 : wordRe.test(p.title) ? 8 : 0) : 0) +
         (PLAIN.test(p.title) && !PATTERNED.test(p.title) ? 4 : 0) +
-        (studio ? 2 : 0) -
+        (studio ? 2 : 0) +
+        (shot?.test(img.altText ?? '') ? 2 : 0) -
         rank / 1000; // ties keep best-seller order
       return { url: img.url, studio, score };
     })
@@ -226,10 +259,12 @@ async function shopBy(handle) {
   // The "View all" card's fact line: "120 designs · 8 × 4 ft · 1 mm". Products counted from the
   // availability facet (in stock + out of stock = every product in the collection).
   const designs = Object.values(facets['filter.v.availability'] ?? {}).reduce((a, b) => a + b, 0);
+  // Louvers have no size option, so Panels (which holds them) cannot claim one size for the lot.
+  const allSized = values(SIZE).reduce((n, v) => n + count(SIZE, v), 0) >= designs;
   const mmRange = thickness.length > 1 ? `${thickness[0][0].replace(' mm', '')}–${thickness.at(-1)[0]}` : thickness[0]?.[0];
   const facts = [
     designs ? `${designs} designs` : null,
-    size.length === 1 ? size[0][0] : size.length > 1 ? `${size.length} sizes` : null,
+    !allSized ? null : size.length === 1 ? size[0][0] : size.length > 1 ? `${size.length} sizes` : null,
     mmRange || null,
   ].filter(Boolean).join(' · ');
 
@@ -244,7 +279,14 @@ async function shopBy(handle) {
 
 for (const c of CATEGORIES) {
   const { groups, facts } = await shopBy(c.handle);
-  c.groups = { ...(c.types ? { 'Shop by type': TYPES } : {}), ...groups };
+  if (c.looks) groups['Shop by finish'] = groups['Shop by finish']?.filter(([label]) => !FINISHES_IN_LOOKS.includes(label)) ?? [];
+  // Key order is column order; Navbar stacks price under look, and size under thickness.
+  c.groups = {
+    ...(c.types ? { 'Shop by type': c.types } : {}),
+    ...(c.looks ? { 'Shop by look': c.looks.map(([label, by]) => [label, Object.entries(by).map(([k, v]) => q(k, v)).join('&')]) } : {}),
+    ...(c.prices ? { 'Price per sheet': c.prices } : {}),
+    ...groups,
+  };
   c.facts = facts;
 }
 if (stray.size) console.warn(`finish values not in any group (not in the menu): ${[...stray].join(', ')}`);
@@ -278,19 +320,23 @@ const items = [];
 for (const c of CATEGORIES) {
   // The bar's own icon (used by the phone menu's first screen): the category's image if it has
   // one, else a studio shot from its collection.
-  const own = c.image ? { url: c.image, zoom: false } : await picture(c.handle);
+  const own = c.image ? { url: c.image, zoom: false } : await picture(c.handle, [], { shot: c.shot });
   if (own && c.image) used.add(clean(c.image));
 
   const groups = [];
   for (const [group, links] of Object.entries(c.groups)) {
     const leaves = [];
-    for (const [label, q] of links) {
+    for (const [label, q, shot] of links) {
       const path = q.startsWith('/');
       const url = path ? `${ORIGIN}${q}` : `${ORIGIN}/collections/${c.handle}?${q}`;
       let pic = null;
-      if (path) pic = await picture(q.replace('/collections/', ''), [], { preferCollectionImage: false });
+      if (path) {
+        const [handle, query = ''] = q.replace('/collections/', '').split('?');
+        pic = await picture(handle, toFilters(query), { preferCollectionImage: false, shot });
+      }
       else {
         const filters = toFilters(q);
+        if (filters && group === 'Shop by look') pic = await picture(c.handle, filters, { preferCollectionImage: false });
         // Colour links pass their word, so "Blue" prefers a product NAMED blue.
         if (filters && group === 'Shop by colour') {
           // A colour swatch comes from the SOLID COLOUR collection first: those are flat colours

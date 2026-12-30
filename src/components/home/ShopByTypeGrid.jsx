@@ -12,24 +12,29 @@ import "swiper/css/pagination";
 /**
  * Shop by type's cards, laid out the way lucirajewelry.com lays out its "Shop Diamond Jewellery
  * Online" block (user, 2026-12-02):
- *   desktop -- a 4-column grid, every card visible;
+ *   desktop -- a 5-column grid, every card visible;
  *   phone   -- a swiper whose every PAGE is a 2x2 grid, dots underneath. Four to a page keeps the
- *              cards big enough to read the surface, and two pages is the whole range.
+ *              cards big enough to read the surface.
+ * Nine types leave one over in both, so a card that would sit beside a gap grows into it: the last
+ * one takes two columns on desktop, and the whole page on a phone.
  * The card is theirs too: full-bleed photo, a dark fade at the foot, the name in white bottom-left,
  * a round arrow bottom-right. Radius stays ours (rounded-sm, §06).
  */
 const PER_PAGE = 4;
+const COLUMNS = 5; // desktop; matches grid-cols-5 below
 
 export default function ShopByTypeGrid({ types }) {
   const pages = [];
   for (let i = 0; i < types.length; i += PER_PAGE) pages.push(types.slice(i, i + PER_PAGE));
 
+  const fillsRow = (i) => i === types.length - 1 && types.length % COLUMNS === COLUMNS - 1;
+
   return (
     <>
-      <ul className="hidden grid-cols-4 gap-4 lg:grid xl:gap-5">
+      <ul className="hidden grid-cols-5 gap-4 lg:grid xl:gap-5">
         {types.map((t, i) => (
-          <li key={t.handle}>
-            <TypeCard type={t} sizes="25vw" priority={i < 4} />
+          <li key={t.handle} className={fillsRow(i) ? "col-span-2" : undefined}>
+            <TypeCard type={t} sizes={fillsRow(i) ? "40vw" : "20vw"} priority={i < 5} fill={fillsRow(i)} />
           </li>
         ))}
       </ul>
@@ -45,8 +50,8 @@ export default function ShopByTypeGrid({ types }) {
             <SwiperSlide key={p}>
               <ul className="grid grid-cols-2 gap-3">
                 {page.map((t) => (
-                  <li key={t.handle}>
-                    <TypeCard type={t} sizes="50vw" />
+                  <li key={t.handle} className={page.length === 1 ? "col-span-2" : undefined}>
+                    <TypeCard type={t} sizes={page.length === 1 ? "100vw" : "50vw"} />
                   </li>
                 ))}
               </ul>
@@ -60,13 +65,13 @@ export default function ShopByTypeGrid({ types }) {
   );
 }
 
-function TypeCard({ type, sizes, priority = false }) {
+function TypeCard({ type, sizes, priority = false, fill = false }) {
   return (
     <Link
-      href={`/collections/${type.handle}`}
+      href={type.href}
       prefetch={false}
       onClick={() => pushPromoClick(promoClickName("shopByType", type.title))}
-      className="group relative block aspect-[313/362] overflow-hidden rounded-sm bg-line"
+      className={`group relative block overflow-hidden rounded-sm bg-line ${fill ? "h-full" : "aspect-[313/362]"}`}
     >
       {type.image && (
         <Image

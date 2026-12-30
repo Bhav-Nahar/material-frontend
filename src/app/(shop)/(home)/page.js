@@ -17,6 +17,14 @@ import { BANNER_SLIDES } from "@/data/banners";
 
 export const revalidate = 86400;
 
+/** The homepage's own. Pages that set no title of their own keep the site-wide one in app/layout.js. */
+export const metadata = {
+  title: "Buy Decorative Laminate Sheets Online | Texture House",
+  description:
+    "Shop decorative laminate sheets, including acrylic, ASA, solid colour and polymer designs. " +
+    "Explore finishes, compare prices and check delivery options.",
+};
+
 export default function Home() {
   return (
     // ONE vertical rhythm for the whole page: the gap between every pair of sections is the main's
