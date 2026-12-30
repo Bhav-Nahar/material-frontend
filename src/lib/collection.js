@@ -3,6 +3,7 @@
 import { PRODUCT_FIELDS, mapProducts, storefront } from "./products.js";
 import { attachRatings } from "./reviews.js";
 import { SEARCH_SORTS, SORTS } from "./sorts.js";
+import { safeHtml } from "./safeHtml.js";
 import { codeOf } from "./visualSearch.shared.js";
 
 /**
@@ -142,9 +143,9 @@ const COLLECTION_QUERY = `
   ) {
     collection(handle: $handle) {
       title
-      # Feeds the <meta description> only -- the page itself does not print the collection blurb.
-      # descriptionHtml is deliberately not fetched: nothing renders it.
+      # The <meta description>'s fallback. The page prints descriptionHtml, under the grid.
       description
+      descriptionHtml @include(if: $withFacets)
       image @include(if: $withFacets) { url altText }
       seo @include(if: $withFacets) { title description }
       products(first: $first, after: $after, sortKey: $sortKey, reverse: $reverse, filters: $filters) {
@@ -253,6 +254,7 @@ export async function getCollection({
     handle,
     title: collection.title,
     description: collection.description ?? "",
+    descriptionHtml: safeHtml(collection.descriptionHtml),
     image: collection.image ?? null,
     seo: collection.seo ?? null,
     sort: sort.value,

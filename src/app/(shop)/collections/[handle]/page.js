@@ -63,6 +63,17 @@ export default async function Page({ params, searchParams }) {
       pageInfo={collection.pageInfo}
       totalCount={collection.totalCount}
       priorityCards={PRIORITY_CARDS}
+      about={
+        // Written in Shopify (Collections > Description), sanitised in lib/safeHtml.js. Rendered here
+        // on the server and passed through, so the copy is in the HTML and costs the client no code.
+        collection.descriptionHtml ? (
+          <section
+            aria-label={`About ${collection.title}`}
+            className="policy-prose max-w-3xl border-t border-line pt-8"
+            dangerouslySetInnerHTML={{ __html: collection.descriptionHtml }}
+          />
+        ) : null
+      }
       />
     </>
   );

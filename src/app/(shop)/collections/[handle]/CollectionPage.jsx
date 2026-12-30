@@ -58,6 +58,9 @@ import { cleanRange, priceChipLabel, priceStep, pricedPer } from "@/lib/priceFil
  * `banner` sits above the grid and `inlineHelp` inside it, after the fourth row (or at the end of a
  * shorter listing, and under the empty state when filters leave nothing). Search passes its
  * "can't find it?" nudge through one or the other -- see SearchHelp.
+ *
+ * `about` sits under the whole listing: the collection's written copy, below the products so it
+ * never pushes them down.
  */
 export default function CollectionPage({
   handle,
@@ -75,6 +78,7 @@ export default function CollectionPage({
   intro = null,
   banner = null,
   inlineHelp = null,
+  about = null,
 }) {
   // The mobile Filter/Sort bar is pinned to the bottom; the floating contact stack rides above it.
   useEffect(() => {
@@ -613,6 +617,8 @@ export default function CollectionPage({
           </div>
         </section>
       </div>
+
+      {about && <div className="container-main mt-6 lg:mt-10">{about}</div>}
 
       {/* ============================== MOBILE ACTION BAR ==============================
           Pinned to the viewport for the whole page, as CaratLane's is -- it is the only way to
